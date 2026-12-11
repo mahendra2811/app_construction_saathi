@@ -27,6 +27,8 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 8. [Android build decisions](08-android-build-decisions.md) — stack, TechBuilder parity, performance, Android downloads and the AI development workflow.
 9. [Parity ledger](09-parity-ledger.md) — source references and verification expectations by stage.
 10. [Stage 1 handoff](10-stage-1-handoff.md) — Android development build and local Supabase evidence.
+11. [Stage 2 handoff](11-stage-2-handoff.md) — company administration, field records and Android draft recovery.
+12. [Stage 3 handoff](12-stage-3-handoff.md) — fleet, fuel and money implementation and deferred verification.
 
 ## Handoff prompt for the new repository
 

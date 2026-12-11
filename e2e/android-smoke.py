@@ -1,4 +1,4 @@
-import argparse, html, json, os, re, subprocess as sp, time, urllib.parse as url, urllib.request as web
+import argparse, json, os, re, subprocess as sp, time
 from xml.etree import ElementTree as ET
 from uuid import uuid4
 
@@ -6,16 +6,16 @@ args = argparse.ArgumentParser(description="Run a signup and field smoke on a lo
 args.add_argument("--field", action="store_true", help="Also verify encrypted progress draft recovery and save.")
 args.add_argument("--already-open", action="store_true", help="Start from the visible Welcome screen.")
 args.add_argument("--resume-owner", action="store_true", help="Resume from a new Owner home before site creation.")
+args.add_argument("--fleet-money", action="store_true", help="Log in with the local Stage 3 fixture and verify fleet and money writes.")
 options = args.parse_args()
 PKG = "com.pooniya.constructionsaathi.development"
 DEVICE = os.environ.get("ANDROID_SERIAL", "emulator-5554")
 SUFFIX = uuid4().hex[:10]
 EMAIL = f'android-{SUFFIX}@example.test'
 PASSWORD = f'FieldPass{SUFFIX}'
-MAIL = 'http://127.0.0.1:54324'
 
 def adb(*args):
-    return sp.run(['adb', '-s', DEVICE, *args], check=True, text=True, capture_output=True).stdout
+    return sp.run(['adb', '-s', DEVICE, *args], check=True, text=True, capture_output=True, timeout=24).stdout
 
 def screen():
     adb('shell', 'uiautomator', 'dump', '/sdcard/construction-saathi-window.xml')
@@ -25,7 +25,7 @@ def find(label, *, button=False, edit=False):
     for _ in range(24):
         try:
             root = screen()
-        except (sp.CalledProcessError, ET.ParseError):
+        except (sp.CalledProcessError, sp.TimeoutExpired, ET.ParseError):
             time.sleep(.5)
             continue
         for node in root.iter('node'):
@@ -63,37 +63,49 @@ def type_value(label, value):
 def link(uri):
     return adb('shell','am','start','-a','android.intent.action.VIEW','-d', "'" + uri.replace("'", "%27") + "'",PKG)
 
-def read_json(address):
-    with web.urlopen(address,timeout=8) as response:
-        return json.load(response)
-
-def auth_link(email, subject):
-    params = url.urlencode({'query':f'to:{email}'})
-    for _ in range(20):
-        messages = read_json(MAIL+'/api/v1/search?'+params).get('messages') or []
-        record = next((item for item in messages if re.search(subject,item['Subject'],re.I)),None)
-        if record:
-            detail = read_json(MAIL+'/api/v1/message/'+record['ID'])
-            match = re.search(r'href="([^"]+/verify\?[^"]+)"', detail.get('HTML',''))
-            if not match:
-                raise RuntimeError('No verification link.')
-            class NoRedirect(web.HTTPRedirectHandler):
-                def redirect_request(self,*args,**kwargs):
-                    return None
-            try:
-                web.build_opener(NoRedirect).open(html.unescape(match.group(1)),timeout=8)
-            except web.HTTPError as exc:
-                if exc.code in (301,302,303,307,308):
-                    return exc.headers['location']
-                raise
-        time.sleep(.6)
-    raise RuntimeError('Email did not arrive.')
-
 def launch():
     adb('shell','input','keyevent','KEYCODE_WAKEUP')
     adb('shell','wm','dismiss-keyguard')
     adb('shell','svc','power','stayon','true')
     link('exp+construction-saathi://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081%2F&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1')
+
+if options.fleet_money:
+    with open(".android-build/qa-owner.json", encoding="utf-8") as fixture_file:
+        fixture = json.load(fixture_file)
+    if not options.already_open:
+        launch()
+        time.sleep(3)
+    tap("Log in", button=True)
+    type_value("Email", fixture["email"])
+    type_value("Password", fixture["password"])
+    adb("shell","input","keyevent","4")
+    tap("Log in", button=True)
+    find("Owner Home")
+    tap("Fleet", button=True)
+    tap("Add vehicle type", button=True)
+    type_value("Type name", f"Android type {SUFFIX}")
+    adb("shell","input","keyevent","4")
+    tap("Save", button=True)
+    find("Saved.")
+    reveal_lower_actions()
+    tap("Trip history", button=True)
+    find("No historical trips for this workspace.")
+    tap("Back", button=True)
+    reveal_lower_actions()
+    tap("Back", button=True)
+    find("Owner Home")
+    tap("Khata", button=True)
+    tap("Add expense", button=True)
+    tap("Foundation Site A", button=True)
+    tap("supplies", button=True)
+    reveal_lower_actions()
+    type_value("Amount (₹)", "17.50")
+    adb("shell","input","keyevent","4")
+    reveal_lower_actions()
+    tap("Save", button=True)
+    find("Saved.")
+    print("PASS: Android vehicle-type save, trip history and exact-paise expense entry.")
+    raise SystemExit(0)
 
 if not options.resume_owner:
     if not options.already_open:
@@ -106,8 +118,6 @@ if not options.resume_owner:
     type_value('Password',PASSWORD)
     adb('shell','input','keyevent','4')
     tap('Create account',button=True)
-    find('Check your email')
-    link(auth_link(EMAIL,r'confirm|verify'))
     find('Create your company')
     type_value('Company name','Android Fixture Company')
     adb('shell','input','keyevent','4')
@@ -146,4 +156,4 @@ tap('Settings',button=True)
 find('Settings')
 tap('Log out',button=True)
 find('Construction Saathi')
-print('PASS: Android signup, Mailpit verification deep link, company and first site creation, process restart and logout.')
+print('PASS: Android signup without email confirmation, company and first site creation, process restart and logout.')

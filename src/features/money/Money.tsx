@@ -4,6 +4,7 @@ import { useState } from "react";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { useAction } from "@/src/ui/useAction";
+import { ProofPhoto, ViewProof, discardProof, uploadProof, type ProofKind } from "@/src/ui/ProofPhoto";
 import { Amount, Choices, dateToday, option, type Choice } from "@/src/ui/workflowFields";
 import { roleLabels, type Role, type Workspace } from "../foundation/choices";
 import { rupees, toPaise } from "./paise";
@@ -40,6 +41,7 @@ export function Money({ account,workspace,onBack }:Props) {
   const [site,setSite]=useState<string>();
   const [vendorId,setVendorId]=useState<string>();
   const [form,setForm]=useState<Form>();
+  const [proof,setProof]=useState<string>();
   const [tab,setTab]=useState("ledger");
   const [entry,setEntry]=useState<Entry>();
   const [expense,setExpense]=useState<Request>();
@@ -61,6 +63,8 @@ export function Money({ account,workspace,onBack }:Props) {
   const data=query.data?.pages[0];
   const feedback=<>{job.error?<Copy error>{job.error}</Copy>:null}{job.message?<Copy>{job.message}</Copy>:null}{job.busy?<Loading/>:null}</>;
   function start(action:Action,values:Record<string,string>={}) {
+    discardProof(proof);
+    setProof(undefined);
     setForm({action,id:Crypto.randomUUID(),values:{date:dateToday(),site:workspace.site_id??site??(data?.sites.length===1?data.sites[0]?.id??"":""),method:"CASH",...values}});
   }
 
@@ -91,6 +95,17 @@ export function Money({ account,workspace,onBack }:Props) {
     const needsMoney=["expense_request","direct_expense","transfer","vendor_payment","salary_rate"].includes(action);
     const chooseSite=["direct_expense","transfer","vendor","vendor_payment","salary_rate"].includes(action)&&!workspace.site_id;
     const methodInput=["direct_expense","transfer","vendor_payment"].includes(action);
+    const proofKind:ProofKind|undefined=action==="expense_request"?"request":action==="direct_expense"?"expense":
+      action==="transfer"&&role!=="accountant"?"transfer":undefined;
+    const required={
+      expense_request:[values.category],direct_expense:[values.site,values.category,values.method!=="VENDOR_CREDIT"||values.vendor],
+      decide_expense:[values.request,values.decision],transfer:[values.recipient,values.kind],
+      vendor:[values.name?.trim()],vendor_edit:[values.vendor,values.name?.trim()],vendor_payment:[values.vendor,values.site,values.kind],
+      review:[values.entry,values.decision],void:[values.entry,values.note?.trim()],salary_rate:[values.person,values.site],
+      khata_access:[values.staff,values.enabled],
+    };
+    const invalid=required[action].some((value)=>!value)||(needsMoney&&(!values.amount?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(values.date??"")))||
+      (["FLAGGED","REJECTED"].includes(values.decision??"")&&!values.note?.trim());
     const rank=moneyRank[role];
     const recipients=data.staff.filter((item)=>{
       if (values.site&&item.siteId&&item.siteId!==values.site) return false;
@@ -119,25 +134,29 @@ export function Money({ account,workspace,onBack }:Props) {
       {needsMoney?<><Amount title={action==="salary_rate"?"Daily rate (₹)":"Amount (₹)"} value={values.amount??""} onChange={(value)=>set("amount",value)}/>
         {field("date",action==="salary_rate"?"Effective date (YYYY-MM-DD)":"Business date (YYYY-MM-DD)")}</>:null}
       {!["vendor","vendor_edit","salary_rate","khata_access"].includes(action)?field("note",["FLAGGED","REJECTED"].includes(values.decision??"")||action==="void"?"Reason":"Notes (optional)"):null}
+      {proofKind?<ProofPhoto uri={proof} onChange={setProof}/>:null}
       {feedback}
-      <Button title={action==="void"?"Confirm void":"Save"} variant={action==="void"?"danger":"primary"} disabled={job.busy}
+      <Button title={action==="void"?"Confirm void":"Save"} variant={action==="void"?"danger":"primary"} disabled={job.busy||invalid}
         onPress={()=>job.run(async()=>{
           const {amount,...rest}=values;
           const payload:Record<string,unknown>=Object.fromEntries(Object.entries(rest).filter(([,value])=>value!==""));
           if (amount) payload.amountPaise=toPaise(amount);
           if (action==="transfer"&&values.kind!=="WORK") payload.decision="GIVE";
           if (action==="direct_expense"&&values.method!=="VENDOR_CREDIT") delete payload.vendor;
-          await queryRpc("money_save",{p_grant:grant,p_action:action,p_id:id,p_data:payload});
+          const record=await queryRpc<string>("money_save",{p_grant:grant,p_action:action,p_id:id,p_data:payload});
+        if (proof&&proofKind) await uploadProof(grant,proofKind,record,proof);
+        setProof(undefined);
           setForm(undefined);setEntry(undefined);setExpense(undefined);
           await cache.invalidateQueries({queryKey:["money",account,grant]});
           return "Saved.";
         })}/>
-      <Button title="Back" variant="secondary" onPress={()=>setForm(undefined)}/>
+      <Button title="Back" variant="secondary" onPress={()=>{discardProof(proof);setProof(undefined);setForm(undefined);}}/>
     </Screen>;
   }
 
   if (expense) return <Screen title="Expense request" eyebrow={workspace.company_name}>
     <Copy>{rupees(expense.amount_paise)} · {words(expense.category)} · {words(expense.status)}</Copy>
+    <ViewProof grant={grant} kind="request" record={expense.id}/>
     {expense.note?<Copy>{expense.note}</Copy>:null}{expense.decision_note?<Copy>{expense.decision_note}</Copy>:null}
     {expense.status==="PENDING"&&reviewer&&expense.can_decide?<>
       <Button title="Approve and verify" onPress={()=>start("decide_expense",{request:expense.id,decision:"APPROVED"})}/>
@@ -150,6 +169,8 @@ export function Money({ account,workspace,onBack }:Props) {
   if (entry) return <Screen title="Ledger entry" eyebrow={workspace.company_name}>
     <Copy>{rupees(entry.amount_paise)} · {words(entry.kind)} · {words(entry.state)}</Copy>
     <Copy>{entry.business_date}{entry.category?` · ${words(entry.category)}`:""}</Copy>
+    {entry.kind==="EXPENSE"?<ViewProof grant={grant} kind="expense" record={entry.id}/>:null}
+    {["WORK","SALARY","PERSONAL"].includes(entry.kind)?<ViewProof grant={grant} kind="transfer" record={entry.id}/>:null}
     {entry.note?<Copy>{entry.note}</Copy>:null}{entry.review_note?<Copy>{entry.review_note}</Copy>:null}
     {!["VERIFIED","VOID"].includes(entry.state)&&reviewer?<Button title="Review" onPress={()=>start("review",{entry:entry.id,decision:"VERIFIED"})}/>:null}
     {!["VERIFIED","VOID"].includes(entry.state)&&["owner","site_manager"].includes(role)?<Button title="Void entry" variant="danger" onPress={()=>start("void",{entry:entry.id})}/>:null}

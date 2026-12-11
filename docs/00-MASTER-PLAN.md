@@ -1,6 +1,6 @@
 # Construction Saathi Android master plan
 
-**Status** — Stage 1 implementation authorized. Stages 1–3 proceed in order through their test checkpoints.
+**Status** — Stages 1 and 2 passed their local checkpoints. Stage 3 workflows are implemented and the final device and migration verification is deferred at the owner’s request.
 
 **Objective** — deliver a production React Native Android app backed by Supabase, publish it to Google Play with approval, and verify that users can install it and complete their daily work.
 

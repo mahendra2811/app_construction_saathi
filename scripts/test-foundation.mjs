@@ -111,9 +111,8 @@ const signedUp = await publicClient.auth.signUp({
   options: { emailRedirectTo: callback, data: { name: "Signup fixture" } },
 });
 assert.ifError(signedUp.error);
-assert.equal(signedUp.data.session, null);
-const unverified = await publicClient.auth.signInWithPassword({ email: publicEmail, password });
-assert.equal(unverified.error?.code, "email_not_confirmed");
+assert(signedUp.data.session, "Local signup should return a session without waiting for email confirmation.");
+assert.deepEqual(await rpc(publicClient, "workspaces"), []);
 
 async function followEmail(email, subject) {
   const inbox = new URL("/api/v1/search", mail);
@@ -147,9 +146,6 @@ async function followEmail(email, subject) {
   throw new Error(`Timed out waiting for ${subject} in Mailpit`);
 }
 
-const verification = await publicClient.auth.exchangeCodeForSession(await followEmail(publicEmail, /confirm|verify/i));
-assert.ifError(verification.error);
-assert(verification.data.user?.email_confirmed_at);
 const recovery = await publicClient.auth.resetPasswordForEmail(publicEmail, { redirectTo: callback });
 assert.ifError(recovery.error);
 const recovered = await publicClient.auth.exchangeCodeForSession(await followEmail(publicEmail, /reset|recovery/i));
@@ -161,7 +157,7 @@ assert.ifError((await publicClient.auth.signOut({ scope: "global" })).error);
 assert.ifError((await publicClient.auth.signInWithPassword({ email: publicEmail, password: newPassword })).error);
 const oldLogin = await publicClient.auth.signInWithPassword({ email: publicEmail, password });
 assert.equal(oldLogin.error?.code, "invalid_credentials");
-console.log("PASS: public signup requires verification, Mailpit verification and recovery, PKCE and password reset.");
+console.log("PASS: local signup returns a session immediately. Mailpit password recovery and PKCE pass.");
 
 if (process.env.CS_TEST_INVITE_DELIVERY === "1") {
   const result = await owner.client.functions.invoke("invite-staff", {
@@ -184,4 +180,4 @@ if (process.env.CS_TEST_INVITE_DELIVERY === "1") {
   console.log("PASS: verified owner sends a staff invitation via Edge Function and Mailpit.");
 }
 
-export { assert, clients, endpoint, grantA, grantB, options, owner, otherOwner, publicKey, rpc, siteA, siteB, denied };
+export { assert, clients, endpoint, grantA, grantB, options, owner, otherOwner, publicKey, rpc, siteA, siteB, denied, password };

@@ -253,7 +253,7 @@ export function FoundationScreen() {
             } else if (signup) {
               const result = await auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() }, emailRedirectTo: callback() } });
               if (result.error) throw new Error(result.error.message);
-              changeMode("check");
+              changeMode(result.data.session ? "welcome" : "check");
             } else {
               const result = await auth.signInWithPassword({ email: email.trim(), password });
               if (result.error) throw new Error(result.error.message);

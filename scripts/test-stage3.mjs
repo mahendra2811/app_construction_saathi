@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import "./test-field.mjs";
-import { assert, clients, denied, grantA, grantB, owner, otherOwner, rpc, siteA, siteB } from "./test-foundation.mjs";
+import { assert, clients, denied, grantA, grantB, owner, otherOwner, rpc, siteA, siteB, password } from "./test-foundation.mjs";
 
 const today = new Intl.DateTimeFormat("en-CA",{ timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit" }).format(new Date());
 const ownerDb=owner.client;
@@ -110,4 +111,20 @@ assert.deepEqual(await rpc(driver,"fleet_trips",{p_grant:driverGrant,p_site:site
 
 assert.equal((await moneyView(ownerDb,grantA,siteA)).salaryRates.find((rate)=>rate.name==="Salary fixture").paise,"65000");
 
+const pendingIssue=fuelRace.find((item)=>item.status==="fulfilled").value;
+await rpc(ownerDb,"void_fuel",{p_grant:grantA,p_kind:"issue",p_record:pendingIssue,p_note:"Fixture correction"});
+await rpc(ownerDb,"void_fuel",{p_grant:grantA,p_kind:"issue",p_record:pendingIssue,p_note:"Fixture correction"});
+assert.equal((await fleetView(ownerDb,grantA,siteA)).stock,450);
+await assert.rejects(rpc(ownerDb,"void_fuel",{p_grant:grantA,p_kind:"issue",p_record:issueId,p_note:"Verified fixture"}),/final/);
+await denied(supervisor,"fleet_save",{p_grant:supervisorGrant,p_action:"assign",p_id:key(),p_data:{vehicle,driver:driverGrant}});
+const vehicleHistory=await rpc(ownerDb,"vehicle_detail",{p_grant:grantA,p_vehicle:vehicle});
+assert(vehicleHistory.assignments.some((item)=>item.endedAt===null));
+await denied(otherOwner.client,"vehicle_detail",{p_grant:grantB,p_vehicle:vehicle});
+await rpc(ownerDb,"update_vehicle",{p_grant:grantA,p_vehicle:vehicle,p_name:"Maintenance fixture",p_status:"MAINTENANCE"});
+assert.equal((await rpc(ownerDb,"vehicle_detail",{p_grant:grantA,p_vehicle:vehicle})).status,"MAINTENANCE");
+
 console.log("PASS: assignment and meters, FIFO pricing and concurrent overspend, driver acknowledgment and damage, fuel payment rules, race-safe expense approval, work cash, vendor credit, salary, and verified finality.");
+
+if (process.env.CS_ANDROID_SMOKE_FIXTURE === "1") {
+  writeFileSync(".android-build/qa-owner.json", JSON.stringify({ email:owner.email,password,company:"Fixture Construction A" }), { mode:0o600 });
+}

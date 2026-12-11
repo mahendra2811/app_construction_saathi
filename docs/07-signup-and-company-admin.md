@@ -1,5 +1,7 @@
 # Public signup and company administration
 
+**Temporary local behavior** — Signup opens company setup or the pending invitation immediately. Email confirmation is disabled in the local Supabase config while OTP is deferred. The hosted verification requirement and password recovery still follow the flow below.
+
 **Launch scope · new Android capability.** Anyone with a verifiable email can create an account and open a new company workspace. This replaces TechBuilder's organization ID and mobile sign-in on Android. TechBuilder remains the reference for construction workflows and role permissions.
 
 ## What the user sees
