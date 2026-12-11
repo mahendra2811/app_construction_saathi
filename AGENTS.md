@@ -1,0 +1,13 @@
+# Construction Saathi Android
+
+The standalone Construction Saathi Android project is linked to TechBuilder as its product and implementation reference.
+
+- **Write here:** `/Users/pooniya0092/Documents/p_project/a_App/10. Construction_saathi/`. Put app code, Supabase migrations and functions, tests, assets, documentation, generated files and Git changes in this project.
+- **Read from here:** `/Users/pooniya0092/Documents/p_project/techBuilder/`. You may read and inspect the live web app and its source, contracts, backend, schema, tests, assets and Git history. You may reuse relevant logic or copy selected source, approved assets and synthetic fixtures into this Android project.
+- Treat the TechBuilder checkout as read-only when working on Construction Saathi. Run any commands that generate files or change state from this project's directory, using this project's local or staging services. Keep credentials, private customer data, database dumps and signing keys in their approved stores.
+- If a chat for this Android app starts in the TechBuilder checkout, use the Android project path above as the working directory for edits and commands that write files.
+- Start with [the Android master plan](docs/00-MASTER-PLAN.md), [the implementation handoff](docs/README.md) and [the live and source audit](docs/06-live-and-code-audit.md). TechBuilder's current source and observed product behavior are the reference for feature parity.
+
+Build Construction Saathi in English only for the first release. Revisit Hindi at the end of the build or later if requested. Implement the core first-release workflows in the master plan, including [public signup and company administration](docs/07-signup-and-company-admin.md). Calculators and the listed add-on pages are held pending a later scope decision.
+
+These instructions guide chats that can access the workspace. The host's folder permissions still apply.

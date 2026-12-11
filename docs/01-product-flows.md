@@ -1,0 +1,87 @@
+# Product flows and mobile feature specifications
+
+See the [live and source audit](06-live-and-code-audit.md) for verified screens, source-only controls and gaps. The [master plan](00-MASTER-PLAN.md#held-for-a-later-stage) determines what ships.
+
+## Daily workflow
+
+A user signs up with email and password, verifies their email and creates a company or accepts an invitation. The Owner can invite staff and set up sites, crews and vehicles. Returning users log in with email and password. If more than one company, role or site is available, the user selects a workspace. Home and work screens show data and actions for that selection. Field staff record progress, materials, fleet or issues, or submit expenses for decision. Managers monitor their sites and assignments. Accountants reconcile money, and the owner reviews the organization across sites and exports reports. Notifications open the authorized destination. At logout, return to login and clear account-scoped local state.
+
+## Role landing and scope
+
+| Role | Primary workflow | Scope and important boundaries |
+| --- | --- | --- |
+| Owner | Organization home, settings, sites, people, fleet and cross-site insights. Management entries, approvals, audit review and export as wired. | Organization-wide. Create and assign only permitted roles and resources. Use authorized override paths. The owner cannot decide their own request. |
+| Site Manager | Assigned-site overview, people, fleet, progress, materials, fuel, expenses, complaints, reports and site settings. | Assigned site or sites, including linked records where authorized. Autonomy and limits come from service and configuration. The money approval path belongs to the Accountant or Owner. |
+| Accountant | Start at the money work queue. Review expense requests, direct expenses, transfers and vendor payments. Use scoped fuel, money-activity feed, complaints and ledger views exposed on the website. | Assigned accounting sites. Decide money requests as allowed, record the separate verification outcome, flag exceptions and keep an audit trail. |
+| Supervisor | Crew home, crew people, site progress and materials, damage/complaints, diesel stock and issuance, assigned fleet and expense requests. | Crew and authorized operational scope. Decide own crew vehicle-switch requests when the service permits. Expense follows the request path. |
+| Driver | Assigned vehicle, meter, fuel, trips/progress, damage, vehicle change, complaints, expense requests and personal ledger. | Own assignment and explicitly scoped history. Recalculate permissions after reassignment. |
+| Worker | Self home, expenses/requests, complaints, personal ledger, profile and notifications. | Self and linked person only except explicitly allowed lookups. Expense request is an active worker action. |
+
+Use the current navigation and service guards together. `shared/src/permissions.ts` gives coarse scope. For example `backend/src/approvals/approvals.service.ts` narrows decision by request type and relationship, and contains the self-decision guard. Route visibility alone grants no access.
+
+## Identity, setup and navigation
+
+| Feature | Native flow and acceptance | Primary TechBuilder source |
+| --- | --- | --- |
+| Boot and login | Restore a protected session, validate active membership and load role, scope and config before opening work screens. Signed-out users see Welcome, Create account and Log in. Verified users enter their role Home after company creation or invite acceptance. | New native flow. See [signup and company admin](07-signup-and-company-admin.md). |
+| Choose and switch workspace | Ask for company, role and site when multiple valid choices exist. Offer Settings → Switch workspace for accounts with multiple choices. Show the active selection and reload the corresponding role Home when changed. | [Workspace chooser](07-signup-and-company-admin.md#choosing-and-switching-access) |
+| Password and sessions | Log in includes Forgot password. Use verified email recovery, offer password change from Profile, and revoke older refresh sessions after reset. Test account switching and stale access on a shared device. | Supabase Auth and [signup and company admin](07-signup-and-company-admin.md) |
+| Role home and navigation | Home, authorized work hubs, the drawer, notifications and profile. Port the actual quick actions, period switches, cards and scoped summaries. Use back navigation and preserve filter/page context on returning from detail. Test deep link before login, cross-role link, stale record and Android system back. | `web/src/lib/nav.ts`, `web/src/features/home`, `backend/src/dashboards` |
+| Profile and contacts | Show identity, site and role and surface personal and org support contacts. Match one-time guardian update and privacy restrictions where available. Expose help, privacy, terms and data-deletion request entry. Never show another user's private contact details through a raw ID. | `web/src/features/profile`, `backend/src/{auth,orgs,users}`, `web/src/app/{privacy,terms,delete-account,contact}` |
+| Notifications | Badge, list, detail/target, read and read-all. Refresh on resume. Route within role scope and handle missing/deleted targets. Only recipients may read or mark their rows. Verify audience, deduplication and badge with decisions, assignments, fuel and complaints. Push is a future enhancement. | `web/src/features/notifications`, `backend/src/notifications` |
+| System screens | Native loading, expired session, access denied, empty, offline, maintenance, missing route and unexpected error. Retry restores prior screen when possible. Never show a blank frame or raw server exception. | `web/src/app/{loading.tsx,error.tsx,global-error.tsx,not-found.tsx,maintenance,~offline}` |
+
+## Organization and personnel
+
+| Feature | Native flow and acceptance | Primary TechBuilder source |
+| --- | --- | --- |
+| Organization and site configuration | Owner organization settings, scoped site settings, branding, typed field/config flags, contract defaults, categories/limits, contacts and cutoff. Audit config edits. Validate hidden/required fields on both client and server. Trace which settings the web actually consumes. For enforced settings, test that changes reach later sessions and stale forms receive a clear validation response. | `web/src/features/settings`, `shared/src/config.ts`, `backend/src/{orgs,config,sites}` |
+| Sites and assignments | Site list → detail → authorized create/edit/status/config/assignment. Preserve site filters, site history and linked workers/vehicles. Change assignments atomically and verify visibility in each affected role. Surface calendar controls only where reachable on current web. | `web/src/features/sites`, `backend/src/sites` |
+| Users, people and crews | Member list, filters, add/edit, detail, link or unlink a person record where supported, activate/deactivate, reset credential, crew and membership. Person and login are distinct objects. Recheck role escalation, assigned site/crew, duplicate login and inactive users on the server. | `web/src/features/people`, `backend/src/{users,people,crews}` |
+| Attendance, leave and historical wage | Port the Owner completeness/read view and Attendance workbook section. Attendance/leave, advance and wage-rate entry have no current web screens identified in the audit. Retain the historical data required by current reports. | `web/src/features/{home,reports}`, `backend/src/{attendance,leave,wage}` |
+| Company and platform administration | New tenant Admin routes let the Owner manage staff invites, roles, assignments and company settings. Cross-org support stays in protected operator tooling. | [Signup and company admin](07-signup-and-company-admin.md). Legacy operator reference in `web/src/app/admin`. |
+
+## Money and reconciliation
+
+| Feature | Native flow and acceptance | Primary TechBuilder source |
+| --- | --- | --- |
+| Expense entry and requests | Choose approved context, category, date, amount, vendor and proof as supported. Apply caps and role/config rules. Owner and Site Manager have direct expense entry. Supervisor, Driver and Worker use the request flow. Show submitted, pending, rejected or booked status and history. A retried submit books once. | `web/src/features/khata`, `backend/src/{records,approvals}` |
+| Decision and withdrawal | Request list → detail → approve or reject with required notes and authorized category override. Allow eligible cancellation while pending. Approved expense materializes the ledger record and notification within the same transaction. Race approve/reject/cancel and verify one winner. Test self-decision and wrong site/crew/type denial. | `web/src/features/approvals`, `backend/src/approvals` |
+| Verification desk | Accountant opens a scoped queue for expenses, cash transfers, salary or vendor payments, then inspects an item and verifies or flags it according to the entity rules. Preserve distinct decision and verification fields even when an eligible approval records both ticks. Update request and dependent expense atomically. Use server rules for verified finality and void/reversal. | `web/src/app/accountant/verify`, `backend/src/{accountant,approvals,records,cash-transfers,vendors}` |
+| Khata, transfers and personal balances | List and filter role-specific ledger, give/receive where allowed, payment mode, associated person/site, transaction details and authorized verify/void. Show role-appropriate totals and self history. Test exact paise arithmetic, direction and reconciliation across both sides of a transfer. | `web/src/features/khata`, `backend/src/{khata,cash-transfers,accountant}` |
+| Salary history, payment and bill | Port People salary history and rate changes (including the optional salary stage of Add member), the Insights salary bill, Khata Give salary, and the Accountant Salary verification queue. Preserve pay-rate records and actual salary cash transfers as distinct events. Maintain scoped totals and source authorization. | `backend/src/{salary,wage,cash-transfers}`, `web/src/features/{khata,people,reports}` |
+| Vendor directory and ledger | Search vendor → detail → ledger, date filters, balance, authorized creation/edit/payment/verify/void. Preserve tenant-wide lookup versus site-scoped payment and management permissions. Test linked and missing vendor, duplicate payment and protected finalized entries. | `web/src/features/khata/screens/vendors`, `backend/src/vendors` |
+
+### Expense request state and authority
+
+1. A request starts **Pending**. The server associates the author, organization and eligible site. Preserve the Khata enablement check for field roles when submitting and again before approval.
+2. Expense decisions are restricted to the scoped Accountant or Owner. Supervisors decide eligible crew vehicle-switch requests. Site Managers decide eligible non-money requests within site scope. Self-decision is denied.
+3. Approval books an expense using the request ID, with the decision actor, chosen category and verification fields. An authorized Accountant or Owner approving an expense can record both ticks in the same operation. Direct entries and other workflows follow their own verification paths. Keep the audit stamps distinct and make related writes transactional.
+4. Rejection of an expense requires a requester-visible reason. Authorized withdrawal makes a pending request **Cancelled** without booking money. Later corrections to booked entries follow their authorized void or verification workflow. Recheck status inside the transaction so concurrent decisions or cancellation cannot both succeed.
+
+## Site work, fleet and fuel
+
+| Feature | Native flow and acceptance | Primary TechBuilder source |
+| --- | --- | --- |
+| Progress | Site/date → typed or configured progress fields → evidence → preview → save → history/detail. Driver Progress is a separate morning/evening meter workflow. Accountant Progress is a money activity view. Verify record type, assigned scope, local date cutoff, permitted edit window and related media and dashboard updates. | `web/src/features/progress`, `backend/src/records` |
+| Materials | Catalog/configured units → receive/use/move flows available in each role → history and balances. Preserve source and destination scope, dispatch/receipt association where exposed, correction rules, stock and mismatch treatment. Compare material movement totals with legacy fixtures. | `web/src/features/materials`, `backend/src/{materials,records,reconciliation}` |
+| Damage and operational issues | Choose site/vehicle, severity, notes and attachment → file issue → scoped timeline → resolve/close/void as allowed. Test status sequence, wrong vehicle and repeated resolution. | `web/src/features/{fleet,progress}`, `web/src/app/driver/damage`, `backend/src/records` |
+| Complaints | Compose, attach and submit → own list or authorized inbox → detail → resolve or withdraw where permitted. Retain timestamps and add notification as configured. Test requester/recipient scope, stale details and forbidden state changes. | `web/src/features/complaints`, `backend/src/complaints` |
+| Fleet and driver assignment | Vehicle/type list → detail, type-driven fields, assignment history and driver detail. Support allowed types, assign/self-switch/ask-to-switch and appropriate decision flows. Test assignment race, role change, historical views and immutable tracking units. | `web/src/features/fleet`, `backend/src/{vehicles,vehicle-types,approvals}` |
+| Meter, vehicle logs and trips | Assigned vehicle → morning/evening reading forms → history. Preserve KM/hour units, meter continuity, scope/reassignment and uniqueness rules. Port trip history in Fleet and trip reporting. Current client code has no identified trip create flow. Cover duplicate submission and backdated corrections. | `web/src/app/driver/{meter,vehicle}`, `web/src/features/fleet`, `backend/src/{records,vehicles}` |
+| Fleet documents and reminders · **Held** | Vehicle → document list/detail, attach and securely view; add expiry/reminder, acknowledge or manage according to source. Test missing files, expired entries, expired URLs and new access after assignment changes. | `web/src/features/fleet`, `backend/src/vehicle-docs` |
+| Diesel stock and issuance | Supervisor/scoped operator records purchase → issue to authorized vehicle/driver → driver acknowledges where required → quantity and FIFO reconciliation. Cover same-request retry, insufficient remaining stock, invalid role/site and void with dependent entries. | `web/src/features/fuel`, `backend/src/fuel-stock` |
+| Fuel fills, review and analytics | Driver records fill with context, quantity/readings/proof → scoped review app reveals match flags, approves or flags and rolls up cost/variance. Validate fleet units, duplicate fills, actor scope, stock/FIFO allocations and consistency of charts with source rows. | `web/src/features/fuel`, `backend/src/{fuel-stock,records,reconciliation}` |
+
+## Reporting and evidence
+
+| Feature | Native flow and acceptance | Primary TechBuilder source |
+| --- | --- | --- |
+| Dashboards and completeness | Keep role Home summaries and the filters needed for the daily work queues and reports. Standalone Insights and custom graphs are held. Scope aggregations in SQL, use business date consistently, distinguish empty from failed, and verify both chart and accessible list totals. | `web/src/features/{home,insights}`, `backend/src/{dashboards,insights,reconciliation}` |
+| Reports and Excel | Select date scope and sections → generate workbook → download/share through Android. Report email delivery is held. Reconcile sheet names, totals, dates, privacy and permissions with reference fixtures. Add failure feedback and clean temporary exports. | `web/src/features/reports`, `backend/src/exports` |
+| Media capture and viewing | Photo picker/camera/file selection → compress as applicable → show preview and retry → attach to an authorized parent → thumbnail and detail on the linked record. Standalone Photo Gallery is held. Match parent/tag visibility and active org flags. Current active entry flows mount photo evidence. Preserve the org gate and source-specific photo slots. Voice code survives without a mounted entry path and complaint video is a placeholder. Test interrupted uploads, denied access, deleted parents and orphan cleanup. | `web/src/features/gallery`, `web/src/components`, `backend/src/media` |
+| Public website and store content | Native help/contact, onboarding, privacy, terms and data-deletion links serve mobile tasks. Link the website for marketing, blog and full docs. Track public web pages in the ledger as external, with browser back behavior verified. | `web/src/features/site`, `web/src/app/{blog,docs,features,get-started,download,roadmap}` |
+
+## Acceptance for launch actions
+
+Record the exposed roles, required scope, config gates, controls, inputs, validation, before/after data, related writes, authorization denials, empty and error states, offline behavior and evidence. For destructive or final decisions show the scope and the consequences before confirmation. Every list needs loading, empty, error and refresh. Add paging/search where current behavior or volume requires it. Every form needs a labeled keyboard-friendly input, field feedback, duplicate-submit protection and clear saved/draft states. Test English text layout with TalkBack, large system text, 48 dp touch targets and low-end devices.
