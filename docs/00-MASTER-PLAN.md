@@ -1,6 +1,6 @@
 # Construction Saathi Android master plan
 
-**Status** — implementation is paused until the owner explicitly asks to start.
+**Status** — Stage 1 implementation authorized. Stages 1–3 proceed in order through their test checkpoints.
 
 **Objective** — deliver a production React Native Android app backed by Supabase, publish it to Google Play with approval, and verify that users can install it and complete their daily work.
 
@@ -32,7 +32,7 @@ Defer implementation, dependencies, navigation entries and release testing for h
 
 | Layer | Selected default and validation |
 | --- | --- |
-| Android app | **Expo SDK 58, React Native 0.88, React 19.3 and strict TypeScript** as the initial compatible set confirmed against the Expo SDK matrix. Pin patch versions and Node 22 LTS in the repo at bootstrap. Recheck stable release compatibility and Android constraints at that point. Use Expo's supported Android toolchain, Hermes and a custom dev client. [Expo SDK 58 release](https://expo.dev/sdk/58) · [Expo compatibility matrix](https://docs.expo.dev/versions/v58.0.0/) |
+| Android app | **Expo SDK 58, React Native 0.88, React 19.3 and strict TypeScript** as the initial compatible set confirmed against the Expo SDK matrix. The local verified toolchain uses Node 24 and the lockfile pins compatible patch versions. Recheck stable release compatibility and Android constraints at that point. Use Expo's supported Android toolchain, Hermes and a custom dev client. [Expo SDK 58 release](https://expo.dev/sdk/58) · [Expo compatibility matrix](https://docs.expo.dev/versions/v58.0.0/) |
 | Navigation and UI | **Expo Router**, React Native primitives, a shared native theme, safe-area handling, and accessible lists and inputs. Use authenticated route groups, a role-aware shell and validated deep links. Build reusable form, loading, error and list components. [Expo Router](https://docs.expo.dev/versions/latest/sdk/router/) |
 | Client data and forms | **TanStack Query** for scoped server state, **React Hook Form and Zod** for forms, and shared English message definitions for reusable labels and errors. Store query keys by account, environment and scope. Keep UI state local until cross-screen state is needed. |
 | Local data and Android features | **Expo SecureStore** for session protection, **Expo SQLite** for approved local drafts, and Expo modules for image selection, compression, file handling and sharing. Prototype session storage with realistic token sizes and validate app kill, refresh and logout before committing to the adapter. |
@@ -102,4 +102,4 @@ Keep these artifacts in the standalone repository as their phases land.
 | Release evidence | Release tag, selected Play listing, production versionCode and SHA, AAB checksum, policy declarations and private reviewer instructions in approved storage, testing and review results. |
 | Launch record | Play approval and availability, install/upgrade evidence, production smoke checks, incidents and owners for any follow-up. |
 
-After explicit authorization to start, begin Stage 1 with the baseline and clean local Android and Supabase bootstrap. The project is complete when the launch workflows are verified, the signed app has passed Play review, and installation and daily workflows work on the authorized production release.
+Begin Stage 1 with the baseline and clean local Android and Supabase bootstrap. The project is complete when the launch workflows are verified, the signed app has passed Play review, and installation and daily workflows work on the authorized production release.

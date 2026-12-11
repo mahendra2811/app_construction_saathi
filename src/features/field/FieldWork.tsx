@@ -1,0 +1,305 @@
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
+import { File } from "expo-file-system";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
+import { useState } from "react";
+import { Image } from "react-native";
+import { clearDrafts, readDraft, saveDraft } from "@/src/infra/drafts";
+import { queryRpc, workspaceStorage } from "@/src/infra/supabase";
+import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
+import { useAction } from "@/src/ui/useAction";
+import type { Workspace } from "../foundation/choices";
+
+export type FieldKind = "progress" | "damage" | "complaint" | "materials" | "notifications";
+type RecordKind = Exclude<FieldKind, "materials" | "notifications">;
+type Site = { id: string; name: string };
+type Material = { id: string; name: string; unit: string };
+type Bootstrap = { sites: Site[]; transferSites: Site[]; materials: Material[]; photosEnabled: boolean };
+type Entry = { id: string; number: number; own: boolean; text: string; business_date: string; siteName: string | null;
+  status: string; severity: string | null; target: string | null; resolution_note: string | null; created_at: string; photos: string[] };
+type Draft = { id: string; text: string; date: string; site: string | null; severity: string; target: string; photos: Record<string, string> };
+type Movement = { id: string; name: string; quantity: number; unit: string; kind: string; business_date: string; created_at: string };
+type MaterialPage = { rows: Movement[]; incoming: (Material & { quantity: number })[]; balances: (Material & { quantity: number })[] };
+type Notice = { id: string; message: string; read_at: string | null; record_id: string };
+
+const titles: Record<FieldKind, string> = { progress: "Site progress", damage: "Damage reports", complaint: "Complaints", materials: "Materials", notifications: "Notifications" };
+const siteDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+const businessDate = () => siteDate.format(new Date());
+const dateLabel = (value: string) => value.split("-").reverse().join("/");
+
+export function FieldWork({ kind, ...props }: { kind: FieldKind; account: string; workspace: Workspace; onBack: () => void }) {
+  if (kind === "notifications") return <Notifications {...props} />;
+  if (kind === "materials") return <Materials {...props} />;
+  return <FieldRecords {...props} kind={kind} />;
+}
+
+type Props = { account: string; workspace: Workspace; onBack: () => void };
+
+function useBootstrap(props: Props, site: string | null) {
+  return useQuery({
+    queryKey: ["field-bootstrap", props.account, props.workspace.grant_id, site],
+    queryFn: ({ signal }) => queryRpc<Bootstrap>("field_bootstrap", { p_grant: props.workspace.grant_id, p_site: site }, signal),
+  });
+}
+
+function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
+  const { workspace, account, onBack } = props;
+  const grant = workspace.grant_id;
+  const cache = useQueryClient();
+  const action = useAction();
+  const [draft, setDraft] = useState<Draft>();
+  const [active, setActive] = useState<Entry>();
+  const [number, setNumber] = useState("");
+  const [filter, setFilter] = useState<number>();
+  const [note, setNote] = useState("");
+  const [confirmation, setConfirmation] = useState<"RESOLVED" | "WITHDRAWN">();
+  const [viewPhoto, setViewPhoto] = useState<string>();
+  const bootstrap = useBootstrap(props, workspace.site_id);
+  const queryKey = ["field-history", account, grant, kind, filter];
+  const history = useInfiniteQuery({
+    queryKey,
+    initialPageParam: null as { date: string; id: string } | null,
+    queryFn: ({ pageParam, signal }) => queryRpc<Entry[]>("field_history", {
+      p_grant: grant, p_kind: kind, p_before: pageParam?.date ?? null, p_before_id: pageParam?.id ?? null, p_number: filter ?? null,
+    }, signal),
+    getNextPageParam: (page) => {
+      const last = page.at(-1);
+      return page.length === 30 && last ? { date: last.created_at, id: last.id } : undefined;
+    },
+  });
+  const canCreate = !(kind === "complaint" && workspace.role === "owner");
+
+  function choosePhoto(slot: string, camera: boolean) {
+    if (!draft) return;
+    action.run(async () => {
+      if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new Error("Allow camera access or choose an existing photo.");
+      const input = camera ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"] }) : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"] });
+      const asset = input.assets?.[0];
+      if (!asset) return;
+      const editor = ImageManipulator.manipulate(asset.uri);
+      if (asset.width > 1280) editor.resize({ width: 1280, height: null });
+      const image = await (await editor.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.65 });
+      setDraft({ ...draft, photos: { ...draft.photos, [slot]: image.uri } });
+    });
+  }
+
+  function cleanPhotos(photos: Record<string, string>) {
+    for (const uri of Object.values(photos)) {
+      const file = new File(uri);
+      if (file.exists) file.delete();
+    }
+  }
+
+  const feedback = <>{action.error ? <Copy error>{action.error}</Copy> : null}{action.message ? <Copy>{action.message}</Copy> : null}{action.busy ? <Loading /> : null}</>;
+  if (draft) {
+    const slots = kind === "progress" ? ["site","bill"] : ["evidence"];
+    return <Screen title={kind === "progress" ? "Record progress" : kind === "damage" ? "Report damage" : "Submit complaint"} eyebrow={workspace.company_name}>
+      {kind === "complaint" ? <>
+        <Copy>Send to</Copy>
+        <Button title="Owner only" variant={draft.target === "OWNER" ? "primary" : "secondary"} onPress={() => setDraft({ ...draft,target:"OWNER" })} />
+        {workspace.role !== "site_manager" && (workspace.site_id || Boolean(bootstrap.data?.sites.length)) ?
+          <Button title="Site Manager" variant={draft.target === "SITE_MANAGER" ? "primary" : "secondary"} onPress={() => setDraft({ ...draft,target:"SITE_MANAGER" })} /> : null}
+      </> : null}
+      {workspace.site_name ? <Copy>{workspace.site_name}</Copy> : bootstrap.data?.sites.map((site) =>
+        <Button key={site.id} title={site.name} variant={draft.site === site.id ? "primary" : "secondary"} onPress={() => setDraft({ ...draft, site: site.id })} />)}
+      {kind === "damage" ? <><Copy>Severity</Copy>
+        {["LOW","MEDIUM","HIGH"].map((item) => <Button key={item} title={item.toLowerCase()} variant={draft.severity === item ? "primary" : "secondary"} onPress={() => setDraft({ ...draft, severity: item })} />)}
+      </> : null}
+      {kind !== "complaint" ? <Field label="Business date (YYYY-MM-DD)" value={draft.date} onChangeText={(date) => setDraft({ ...draft, date })} /> : null}
+      <Field label={kind === "progress" ? "What work was completed?" : "Describe the issue"} multiline value={draft.text}
+        maxLength={4000} onChangeText={(text) => setDraft({ ...draft,text })} />
+      {bootstrap.data?.photosEnabled ? slots.map((slot) => <PhotoInput key={slot} slot={slot} uri={draft.photos[slot]}
+        onPick={(camera) => choosePhoto(slot,camera)} onRemove={() => {
+          const photos = { ...draft.photos };
+          const removed = photos[slot];
+          if (removed) cleanPhotos({ [slot]: removed });
+          delete photos[slot];
+          setDraft({ ...draft, photos });
+        }} />) : null}
+      {feedback}
+      <Button title="Submit" disabled={action.busy || !draft.text.trim()} onPress={() => action.run(async () => {
+        const result = await queryRpc<{ photos: Record<string, string> }>("save_field_record", {
+          p_grant: grant, p_kind: kind, p_id: draft.id, p_site: draft.site, p_date: draft.date, p_text: draft.text.trim(),
+          p_severity: kind === "damage" ? draft.severity : null, p_target: kind === "complaint" ? draft.target : null, p_slots: Object.keys(draft.photos),
+        });
+        for (const [slot, uri] of Object.entries(draft.photos)) {
+          const path = result.photos[slot];
+          if (!path) throw new Error("The photo slot is unavailable.");
+          const file = new File(uri);
+          if (!file.exists) throw new Error("A draft photo is missing. Add the photo again before retrying.");
+          const { error } = await workspaceStorage(grant).upload(path, await file.arrayBuffer(), { contentType: "image/jpeg", upsert: true });
+          if (error) throw new Error(`The record was saved. Retry the photo upload. ${error.message}`);
+        }
+        await clearDrafts(account,grant,kind);
+        cleanPhotos(draft.photos);
+        setDraft(undefined);
+        await cache.invalidateQueries({ queryKey: ["field-history",account,grant,kind] });
+        return "Record saved.";
+      })} />
+      <Button title="Save local draft" variant="secondary" disabled={action.busy} onPress={() => action.run(async () => {
+        await saveDraft(account,grant,kind,draft);
+        setDraft(undefined);
+        return "Draft saved on this device.";
+      })} />
+      <Button title="Back" variant="secondary" disabled={action.busy} onPress={() => setDraft(undefined)} />
+    </Screen>;
+  }
+
+  if (active) return <Screen title={`${titles[kind]} · #${active.number}`} eyebrow={active.siteName ?? workspace.company_name}>
+    <Copy>{dateLabel(active.business_date)} · {active.status.toLowerCase()}</Copy>
+    {active.severity ? <Copy>Severity {active.severity.toLowerCase()}</Copy> : null}
+    {active.target ? <Copy>{active.target === "OWNER" ? "Owner only" : "Site Manager"}</Copy> : null}
+    <Copy>{active.text}</Copy>
+    {active.resolution_note ? <Copy>{active.resolution_note}</Copy> : null}
+    {active.photos.map((path, index) => <Button key={path} title={`View photo ${index + 1}`} variant="secondary" onPress={() => action.run(async () => {
+      const { data, error } = await workspaceStorage(grant).createSignedUrl(path,30);
+      if (error || !data) throw new Error("This photo is unavailable.");
+      setViewPhoto(data.signedUrl);
+    })} />)}
+    {viewPhoto ? <Image source={{ uri: viewPhoto }} accessibilityLabel="Record photo" style={{ height: 240, width: "100%" }} resizeMode="contain" /> : null}
+    {active.status === "OPEN" && kind !== "progress" && !active.own && ["owner","site_manager"].includes(workspace.role) ?
+      <Button title="Resolve" onPress={() => setConfirmation("RESOLVED")} /> : null}
+    {active.status === "OPEN" && kind === "complaint" && active.own ? <Button title="Withdraw" variant="danger" onPress={() => setConfirmation("WITHDRAWN")} /> : null}
+    {confirmation && confirmation === "RESOLVED" && kind === "damage" ? <Field label="Resolution note" value={note} onChangeText={setNote} /> : null}
+    {confirmation ? <Button title={confirmation === "RESOLVED" ? "Confirm resolution" : "Confirm withdrawal"} variant="danger"
+      disabled={action.busy || (confirmation === "RESOLVED" && kind === "damage" && !note.trim())}
+      onPress={() => action.run(async () => {
+        await queryRpc("field_decision",{ p_grant:grant,p_id:active.id,p_status:confirmation,p_note:note.trim() || null });
+        setActive(undefined);
+        setConfirmation(undefined);
+        await cache.invalidateQueries({ queryKey });
+        return "Decision recorded.";
+      })} /> : null}
+    {feedback}
+    <Button title="Back" variant="secondary" onPress={() => { setActive(undefined); setConfirmation(undefined); setViewPhoto(undefined); setNote(""); }} />
+  </Screen>;
+
+  const rows = history.data?.pages.flat() ?? [];
+  return <Screen title={titles[kind]} eyebrow={workspace.site_name ?? workspace.company_name}>
+    {canCreate ? <Button title={kind === "progress" ? "Add progress" : kind === "damage" ? "Report damage" : "New complaint"} disabled={action.busy}
+      onPress={() => action.run(async () => {
+        const saved = await readDraft<Draft>(account,grant,kind);
+        setDraft(saved ?? { id:Crypto.randomUUID(),text:"",date:businessDate(),
+          site:workspace.site_id ?? (bootstrap.data?.sites.length === 1 ? bootstrap.data.sites[0]?.id ?? null : null),
+          severity:"MEDIUM",target:workspace.role === "site_manager" || !workspace.site_id ? "OWNER" : "SITE_MANAGER",photos:{} });
+      })} /> : null}
+    {kind === "complaint" && workspace.role === "owner" ? <>
+      <Field label="Complaint number" keyboardType="number-pad" value={number} onChangeText={setNumber} />
+      <Button title="Find complaint" variant="secondary" disabled={number !== "" && !/^\d{1,12}$/.test(number)} onPress={() => setFilter(number ? Number(number) : undefined)} />
+    </> : null}
+    {feedback}
+    {history.isPending ? <Loading /> : history.error ? <Copy error>{history.error.message}</Copy> : !rows.length ? <Copy>No records yet.</Copy> : null}
+    {rows.map((entry) => <Button key={entry.id} title={`#${entry.number} · ${dateLabel(entry.business_date)} · ${entry.text.slice(0,62)}`}
+      variant="secondary" onPress={() => setActive(entry)} />)}
+    {history.hasNextPage ? <Button title="Load more" variant="secondary" disabled={history.isFetchingNextPage} onPress={() => { void history.fetchNextPage(); }} /> : null}
+    <Button title="Refresh" variant="secondary" onPress={() => { void history.refetch(); }} />
+    <Button title="Back" variant="secondary" onPress={onBack} />
+  </Screen>;
+}
+
+function PhotoInput({ slot, uri, onPick, onRemove }: { slot: string; uri?: string; onPick: (camera: boolean) => void; onRemove: () => void }) {
+  const title = slot === "site" ? "Site photo" : slot === "bill" ? "Bill photo" : "Evidence photo";
+  return <>
+    {uri ? <><Image source={{ uri }} accessibilityLabel={title} style={{ height: 140, width: "100%" }} resizeMode="contain" />
+      <Button title={`Remove ${title.toLowerCase()}`} variant="secondary" onPress={onRemove} /></> : <>
+      <Button title={`Take ${title.toLowerCase()}`} variant="secondary" onPress={() => onPick(true)} />
+      <Button title={`Choose ${title.toLowerCase()}`} variant="secondary" onPress={() => onPick(false)} />
+    </>}
+  </>;
+}
+
+function Materials(props: Props) {
+  const { workspace,account,onBack } = props;
+  const grant = workspace.grant_id;
+  const action = useAction();
+  const cache = useQueryClient();
+  const [selectedSite,setSite] = useState<string>();
+  const [kind,setKind] = useState<"IN"|"CONSUME"|"DISPATCH"|"RECEIVE">();
+  const [selectedMaterial,setMaterial] = useState<Material>();
+  const [counterpart,setCounterpart] = useState<string>();
+  const [dispatch,setDispatch] = useState<string>();
+  const [quantity,setQuantity] = useState("");
+  const [date,setDate] = useState(businessDate);
+  const [remark,setRemark] = useState("");
+  const [operation,setOperation] = useState("");
+  const allSites = useBootstrap(props,workspace.site_id);
+  const site = workspace.site_id ?? selectedSite ?? (allSites.data?.sites.length===1 ? allSites.data.sites[0]?.id : undefined);
+  const available = useBootstrap(props,site ?? null);
+  const key = ["material-history",account,grant,site];
+  const history = useInfiniteQuery({
+    queryKey:key, enabled:Boolean(site), initialPageParam:null as { date:string; id:string } | null,
+    queryFn:({ signal,pageParam }) => queryRpc<MaterialPage>("material_history",{ p_grant:grant,p_site:site,
+      p_before:pageParam?.date ?? null,p_before_id:pageParam?.id ?? null },signal),
+    getNextPageParam:(page) => {
+      const last=page.rows.at(-1);
+      return page.rows.length === 30 && last ? { date:last.created_at,id:last.id } : undefined;
+    },
+  });
+  const page=history.data?.pages[0];
+  function start(next: typeof kind) {
+    setKind(next); setMaterial(undefined); setCounterpart(undefined); setDispatch(undefined); setQuantity(""); setRemark(""); setDate(businessDate()); setOperation(Crypto.randomUUID());
+  }
+  const labels={ IN:"Receive stock",CONSUME:"Use material",DISPATCH:"Dispatch material",RECEIVE:"Receive dispatch" };
+  const choices=(kind==="IN" ? available.data?.materials : page?.balances) ?? [];
+  return <Screen title={kind ? labels[kind] : "Materials"} eyebrow={workspace.site_name ?? workspace.company_name}>
+    {!workspace.site_id && !kind ? allSites.data?.sites.map((item) => <Button key={item.id} title={item.name} variant={site===item.id ? "primary":"secondary"} onPress={() => setSite(item.id)} />) : null}
+    {action.error ? <Copy error>{action.error}</Copy> : null}
+    {history.error ? <Copy error>{history.error.message}</Copy> : null}
+    {action.message ? <Copy>{action.message}</Copy> : null}
+    {kind ? <>
+      {kind==="RECEIVE" ? page?.incoming.map((item) => <Button key={item.id} title={`${item.name} · ${item.quantity} ${item.unit}`} variant={dispatch===item.id ? "primary":"secondary"}
+        onPress={() => { setDispatch(item.id);setMaterial(item);setQuantity(String(item.quantity)); }} />)
+        : choices.map((item) => <Button key={item.id} title={`${item.name} · ${item.unit}`} variant={selectedMaterial?.id===item.id ? "primary":"secondary"} onPress={() => setMaterial(item)} />)}
+      {kind==="DISPATCH" ? <><Copy>Destination site</Copy>{allSites.data?.transferSites.filter((item) => item.id!==site).map((item) =>
+        <Button key={item.id} title={item.name} variant={counterpart===item.id ? "primary":"secondary"} onPress={() => setCounterpart(item.id)} />)}</> : null}
+      <Field label="Quantity" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
+      <Field label="Business date (YYYY-MM-DD)" value={date} onChangeText={setDate} />
+      <Field label="Notes (optional)" value={remark} maxLength={2000} onChangeText={setRemark} />
+      <Button title="Save movement" disabled={action.busy || !selectedMaterial || !/^\d+(\.\d{1,3})?$/.test(quantity) || (kind==="DISPATCH" && !counterpart)}
+        onPress={() => action.run(async () => {
+          await queryRpc("save_material_movement",{ p_grant:grant,p_id:operation,p_site:site,p_kind:kind,p_material:kind==="RECEIVE" ? null : selectedMaterial?.id,
+            p_quantity:quantity,p_date:date,p_counterpart:counterpart ?? null,p_dispatch:dispatch ?? null,p_remark:remark.trim() || null });
+          setKind(undefined);
+          await cache.invalidateQueries({ queryKey:key });
+          return "Movement saved.";
+        })} />
+    </> : site ? <>
+      <Button title="Receive stock" onPress={() => start("IN")} />
+      <Button title="Use material" variant="secondary" onPress={() => start("CONSUME")} />
+      {allSites.data && allSites.data.transferSites.length>1 ? <Button title="Dispatch material" variant="secondary" onPress={() => start("DISPATCH")} /> : null}
+      {page?.incoming.length ? <Button title="Receive dispatch" variant="secondary" onPress={() => start("RECEIVE")} /> : null}
+      {history.isPending ? <Loading /> : null}
+      {page?.balances.map((item) => <Copy key={item.id}>{item.name} · {item.quantity} {item.unit} in stock</Copy>)}
+      {history.data?.pages.flatMap((item) => item.rows).map((item) =>
+        <Copy key={item.id}>{dateLabel(item.business_date)} · {labels[item.kind as keyof typeof labels]} · {item.name} · {item.quantity} {item.unit}</Copy>)}
+      {history.hasNextPage ? <Button title="Load more" variant="secondary" onPress={() => { void history.fetchNextPage(); }} /> : null}
+      {!history.isPending && !page?.rows.length && !history.error ? <Copy>No material movements yet.</Copy> : null}
+      <Button title="Refresh" variant="secondary" onPress={() => { void history.refetch(); }} />
+    </> : <Copy>Select a site.</Copy>}
+    <Button title="Back" variant="secondary" onPress={kind ? () => setKind(undefined) : onBack} />
+  </Screen>;
+}
+
+function Notifications({ account,workspace,onBack }: Props) {
+  const action=useAction();
+  const cache=useQueryClient();
+  const key=["notices",account,workspace.grant_id];
+  const notices=useQuery({
+    queryKey:key,
+    queryFn:({ signal }) => queryRpc<Notice[]>("field_notifications",{ p_grant:workspace.grant_id },signal),
+  });
+  return <Screen title="Notifications" eyebrow={workspace.company_name}>
+    {notices.isPending ? <Loading /> : null}
+    {notices.error ? <Copy error>{notices.error.message}</Copy> : null}
+    {action.error ? <Copy error>{action.error}</Copy> : null}
+    {notices.data?.length===0 ? <Copy>You’re up to date.</Copy> : null}
+    {notices.data?.map((notice) => notice.read_at ? <Copy key={notice.id}>{notice.message}</Copy> :
+      <Button key={notice.id} title={`${notice.message} · Mark read`} variant="secondary" onPress={() => action.run(async () => {
+        cache.setQueryData(key,await queryRpc<Notice[]>("field_notifications",{ p_grant:workspace.grant_id,p_read:notice.id }));
+        return undefined;
+      })} />)}
+    <Button title="Refresh" variant="secondary" onPress={() => { void notices.refetch(); }} />
+    <Button title="Back" variant="secondary" onPress={onBack} />
+  </Screen>;
+}

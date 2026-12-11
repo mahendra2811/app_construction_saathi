@@ -1,0 +1,25 @@
+project_id = "construction-saathi"
+[experimental]
+stack = true
+[api]
+port = 54321
+[db]
+port = 54322
+major_version = 17
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+[auth]
+site_url = "constructionsaathi-development://auth/callback"
+additional_redirect_urls = ["constructionsaathi-development://auth/callback"]
+enable_signup = true
+minimum_password_length = 8
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+[local_smtp]
+port = 54324
+smtp_port = 54325
+
+[functions.invite-staff]
+verify_jwt = false

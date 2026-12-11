@@ -1,0 +1,1 @@
+-- Fixture users are created through Auth by scripts/test-foundation.mjs.

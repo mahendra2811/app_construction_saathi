@@ -1,7 +1,7 @@
 # Construction Saathi Android rebuild
 
 **Build brief · 11 December 2026**  
-Build a standalone Android app using **React Native with Expo and TypeScript**. Use **Supabase Auth, Postgres, Storage and Edge Functions** as its backend. The first deliverable is this implementation handoff. A native app repository and build are subsequent work.
+Build a standalone Android app using **React Native with Expo and TypeScript**. Use **Supabase Auth, Postgres, Storage and Edge Functions** as its backend. The Android implementation follows the staged handoff below.
 
 ## What to build from
 
@@ -13,7 +13,7 @@ Build a standalone Android app using **React Native with Expo and TypeScript**. 
 
 ## Start here
 
-Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, and path from local setup to Google Play production. Implementation starts only when authorized. Use the following documents for feature, architecture and release details.
+Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, and path from local setup to Google Play production. Use the following documents for feature, architecture and release details.
 
 ## Supporting documents
 
@@ -24,6 +24,9 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 5. [Data and coexistence](04-data-and-coexistence.md) — source artifacts, mapping, clean pilot, migration rehearsal and rollback.
 6. [Delivery and Google Play](05-delivery-and-play.md) — ordered implementation stages, tests, Android packaging and review.
 7. [Public signup and company admin](07-signup-and-company-admin.md) — first launch, email Auth, company creation, staff invites, workspace selection and account deletion.
+8. [Android build decisions](08-android-build-decisions.md) — stack, TechBuilder parity, performance, Android downloads and the AI development workflow.
+9. [Parity ledger](09-parity-ledger.md) — source references and verification expectations by stage.
+10. [Stage 1 handoff](10-stage-1-handoff.md) — Android development build and local Supabase evidence.
 
 ## Handoff prompt for the new repository
 

@@ -1,0 +1,17 @@
+node_modules/
+.expo/
+.android-build/
+android/
+ios/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.supabase-local/
+supabase/.temp/
+*.apk
+*.aab
+*.jks
+*.keystore
+.supabase-runtime/
