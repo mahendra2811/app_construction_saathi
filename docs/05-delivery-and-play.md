@@ -2,15 +2,9 @@
 
 ## Implementation order
 
-| Stage | Work | Exit evidence |
-| --- | --- | --- |
-| 1. Bootstrap | Initialize the separate private repo, pin compatible Expo/React Native tools, create Android dev application ID and local Supabase config, seed two tenant orgs with all six roles. Start feature ledger from the source inventory. | Fresh checkout can start Supabase and install an Android dev build. CI lints and typechecks app/functions and checks migrations. |
-| 2. First complete slice | Public signup, email verification, password recovery, company creation, staff invites, multi-company/role/site selection and Settings switching, one secured read, one draft-enabled write, audit, English error messages and a notification. | Run two tenants against local and staging. Prove blocked cross-tenant read/write plus revoked and password-reset behavior from real device sessions. |
-| 3. Daily workflows | Port role shells, sites/people/config, progress/materials/complaints, fleet/fuel, money, verification and ledgers. Build one domain end-to-end before the next. | Feature ledger links to native screen, SQL/API and test evidence. Prove transaction rollback, exact figures and parallel-operation safety. |
-| 4. Core launch coverage | In-app notifications, basic Excel reports, in-record photo evidence, supported deep links, privacy/support and error/offline states. Complete device and accessibility coverage. | All launch action rows pass or carry an approved difference. Keep calculators and held add-on pages out of the release candidate. Validate clean installs across the device matrix. |
-| 5. Release candidate | Pin app ID, signing, version and backend environment. Build a staged APK and signed AAB. Perform Play review prep, restore drill and security/telemetry review. | Clean and update install tested as applicable. Reviewer journeys and rollback are reproducible. Production eligibility and publishing require authorization. |
+Follow the [five-stage master plan](00-MASTER-PLAN.md#4-five-implementation-stages-and-test-checkpoints). Use this file for Android device, signing and Play acceptance details. The first three checkpoints use local or development builds, Stage 4 produces a signed staging APK, and Stage 5 uses the actual Play-delivered build.
 
-Before implementation record the repo owner/remote, chosen Expo project, app identity direction and Supabase organization for staging. Before production record the data ownership mode and operator responsible for Play, signing, support, retention and cutover. These decisions can be deferred during local fixture work.
+Before hosted testing, confirm the Supabase and Expo owners and project configuration. Before the production candidate, confirm the Android package and listing, authorized Play track, data ownership mode and operators responsible for signing, support, retention and cutover. The master plan records the Firebase-registered package separately from the legacy TWA package.
 
 ## Test matrix and definition of done
 

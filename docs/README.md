@@ -13,7 +13,7 @@ Build a standalone Android app using **React Native with Expo and TypeScript**. 
 
 ## Start here
 
-Read the [master plan](00-MASTER-PLAN.md) for the stack, phase gates, and path from local setup to Google Play production. Use the following documents for feature, architecture and release details.
+Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, and path from local setup to Google Play production. Implementation starts only when authorized. Use the following documents for feature, architecture and release details.
 
 ## Supporting documents
 
