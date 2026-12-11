@@ -14,5 +14,8 @@ TechBuilder baseline is `2fdf54c0d445ed52601bba51dea06668bc10f8bf`. Android sign
 | 3 | Diesel purchases, issuance, acknowledgment and review | TechBuilder fuel stock services and FIFO fixtures | No negative stock or duplicate issuance. Review and acknowledgment follow scoped transitions. |
 | 3 | Khata, work cash, expenses, approvals and verification | TechBuilder cash transfer, approvals and records services | Exact paise, no self-approval or duplicate booking, correct ledger effects under concurrent updates. |
 | 3 | Salary and vendor payments and history | TechBuilder salary and vendor-ledger services | Reconcile exact totals and enforce authorized roles and finality. |
+| 4 | Scoped Home metrics, notifications and evidence links | Android Stage 4, TechBuilder dashboards and notifications | Role totals and photo access match current grants. A link to another workspace requires confirmation. |
+| 4 | Excel download and share | TechBuilder reports and exports | Check role and date scope, exact paise, formula-like user text, folder save and workbook totals against fixtures. |
+| 4 | Help, policies and account deletion | Android signup and company administration spec | Reauthenticate in app, preserve sole-Owner protection, verify the public request page and operator process. |
 
 See the [held list](00-MASTER-PLAN.md#held-for-a-later-stage) for deferred features. Extend each row into test evidence as its stage is implemented.

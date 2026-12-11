@@ -1,4 +1,4 @@
-import type { EmailOtpType, Session } from "@supabase/supabase-js";
+import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
@@ -6,16 +6,24 @@ import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState } from "react";
 import { Share } from "react-native";
 import { clearDrafts } from "@/src/infra/drafts";
+import { applicationLink, isUuid, linkPath } from "@/src/infra/appLinks";
+import { Activity } from "../notifications/Activity";
+import { Reports } from "../reports/Reports";
+import { DeleteAccount, Support } from "../support/Support";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
 import { Money } from "../money/Money";
-import { db, supabase } from "@/src/infra/supabase";
+import { db, queryRpc, supabase } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { roleLabels, type Role, type Workspace } from "./choices";
 
-type Mode = "welcome" | "signup" | "login" | "forgot" | "reset" | "check" | "choose" | "site" | "invite" | "settings" | "admin" | "fleet" | "fuel" | "money" | FieldKind;
+type Mode = "welcome" | "signup" | "login" | "code-login" | "forgot" | "reset" | "check" | "choose" | "site" | "invite" | "settings" | "admin" | "fleet" | "fuel" | "money" | "reports" | "help" | "delete-account" | "notifications" | FieldKind;
+type CodeFlow = "signup" | "recovery" | "email";
+const codeEntryModes = { signup: "signup", recovery: "forgot", email: "code-login" } as const;
 type Site = { id: string; name: string };
+type ActivityLink = { grant: string; notice: string };
+type HomeMetrics = { progressToday?: number; pendingExpenses?: number; pendingVerification?: number; dieselToAcknowledge?: number };
 
 export function FoundationScreen() {
   const cache = useQueryClient();
@@ -30,15 +38,18 @@ export function FoundationScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [codeFlow, setCodeFlow] = useState<CodeFlow>("signup");
   const [staffEmail, setStaffEmail] = useState("");
   const [staffRole, setStaffRole] = useState<Role>("worker");
   const [staffSite, setStaffSite] = useState<string>();
   const [invite, setInvite] = useState<string>();
+  const [activityLink, setActivityLink] = useState<ActivityLink>();
+  const [deletionReceipt, setDeletionReceipt] = useState<string>();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [forceChoice, setForceChoice] = useState(false);
-  const [checkingRecovery, setCheckingRecovery] = useState(false);
 
   function run(action: () => Promise<void>) {
     if (submitting.current) return;
@@ -61,41 +72,21 @@ export function FoundationScreen() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    const auth = supabase.auth;
     function handleLink(url: string | null) {
-    if (!url || seenUrl.current === url) return;
-    const parts = Linking.parse(url);
-    const route = [parts.hostname, parts.path].filter(Boolean).join("/");
-    const values = parts.queryParams ?? {};
-    if (route === "join" && typeof values.token === "string") {
-      if (/^[0-9a-f]{64}$/.test(values.token)) {
+      if (!url || seenUrl.current === url) return;
+      const route = linkPath(url);
+      const values = Linking.parse(url).queryParams ?? {};
+      if (route === "activity" && isUuid(values.grant) && isUuid(values.notice)) {
+        seenUrl.current = url;
+        setInvite(undefined);
+        setActivityLink({ grant: values.grant, notice: values.notice });
+      }
+      if (route === "join" && typeof values.token === "string" && /^[0-9a-f]{64}$/.test(values.token)) {
         seenUrl.current = url;
         setInvite(values.token);
+        setActivityLink(undefined);
         setActive(undefined);
       }
-      return;
-    }
-    if (route !== "auth/callback") return;
-    seenUrl.current = url;
-    const code = typeof values.code === "string" ? values.code : undefined;
-    const tokenHash = typeof values.token_hash === "string" ? values.token_hash : undefined;
-    const type = values.type;
-    if (type === "recovery") setCheckingRecovery(true);
-    void (async () => {
-      try {
-        if (!code && !tokenHash) throw new Error("This email link has expired. Request a new link.");
-        const confirmed = tokenHash
-          ? await auth.verifyOtp({ token_hash: tokenHash, type: (type === "recovery" ? "recovery" : "signup") as EmailOtpType })
-          : await auth.exchangeCodeForSession(code!);
-        if (confirmed.error) throw new Error(confirmed.error.message);
-        if (type === "recovery" || ("redirectType" in confirmed.data && confirmed.data.redirectType === "recovery")) setMode("reset");
-      } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Could not open the email link.");
-      } finally {
-        setCheckingRecovery(false);
-      }
-    })();
     }
     const subscription = Linking.addEventListener("url", ({ url }) => handleLink(url));
     void Linking.getInitialURL().then(handleLink);
@@ -131,8 +122,13 @@ export function FoundationScreen() {
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspace_home", { p_grant: selection }).abortSignal(signal);
       if (result.error) throw new Error(result.error.message);
-      return result.data as { companyName: string; siteName: string | null; role: Role; unread?: number; openComplaints?: number; siteCount?: number | null };
+      return result.data as { companyName: string; siteName: string | null; role: Role; unread?: number; openComplaints?: number; siteCount?: number | null; metrics?: HomeMetrics };
     },
+  });
+  const pendingDeletion = useQuery({
+    queryKey: ["pending-account-deletion", user],
+    enabled: Boolean(user && workspaces.data?.length === 0),
+    queryFn: ({ signal }) => queryRpc<string | null>("my_account_deletion", {}, signal),
   });
   const invitation = useQuery({
     queryKey: ["invitation", user, invite],
@@ -159,7 +155,25 @@ export function FoundationScreen() {
     setError("");
     setMessage("");
     setPassword("");
+    setCode("");
     setMode(nextMode);
+  }
+
+  async function sendCode(flow: CodeFlow) {
+    const address = email.trim();
+    const auth = db().auth;
+    const result = flow === "signup"
+      ? await auth.resend({ type: "signup", email: address })
+      : flow === "recovery"
+        ? await auth.resetPasswordForEmail(address)
+        : await auth.signInWithOtp({ email: address, options: { shouldCreateUser: false } });
+    const reason = result.error;
+    if (reason && !["otp_disabled", "user_not_found", "invalid_credentials"].includes(reason.code ?? "")) {
+      throw new Error(reason.message);
+    }
+    setCodeFlow(flow);
+    changeMode("check");
+    setMessage("If this address can receive a code, it will arrive shortly.");
   }
 
   async function openWorkspace(grant: string) {
@@ -187,18 +201,40 @@ export function FoundationScreen() {
     }
     setActive(undefined);
     setForceChoice(false);
+    setActivityLink(undefined);
     changeMode("welcome");
   }
 
-  const callback = () => Linking.createURL("auth/callback");
   const feedback = <>{error ? <Copy error>{error}</Copy> : null}{message ? <Copy>{message}</Copy> : null}{busy ? <Loading /> : null}</>;
   const emailField = <Field label="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />;
   const passwordField = <Field label={mode === "reset" ? "New password" : "Password"} autoCapitalize="none" secureTextEntry value={password} onChangeText={setPassword} />;
 
-  if (!supabase) return <Screen title="Construction Saathi"><Copy>Configure the local Supabase URL and publishable key to start.</Copy></Screen>;
-  if (session === undefined || checkingRecovery) return <Screen title="Construction Saathi"><Loading /></Screen>;
+  if (!supabase) return <Screen title="Construction Saathi"><Copy>Configure the hosted Supabase URL and publishable key to start.</Copy></Screen>;
+  if (session === undefined) return <Screen title="Construction Saathi"><Loading /></Screen>;
 
-  if (mode === "reset") return (
+  if (mode === "check") return (
+    <Screen title={codeFlow === "signup" ? "Verify your email" : "Enter your code"}>
+      <Copy>Enter the one-time code sent to {email.trim()}.</Copy>
+      <Field label="Email code" autoComplete="one-time-code" keyboardType="number-pad" value={code}
+        onChangeText={(value) => setCode(value.replace(/[^0-9]/g, "").slice(0, 10))} />
+      {feedback}
+      <Button title="Verify code" disabled={busy || code.length < 6} onPress={() => run(async () => {
+        const result = await db().auth.verifyOtp({
+          email: email.trim(), token: code, type: codeFlow === "recovery" ? "recovery" : "email",
+        });
+        if (result.error) throw new Error(result.error.message);
+        if (!result.data.session) throw new Error("Could not open a session. Request a new code.");
+        setSession(result.data.session);
+        setForceChoice(codeFlow === "email");
+        changeMode(codeFlow === "recovery" ? "reset" : "welcome");
+      })} />
+      <Button title="Resend code" variant="secondary" disabled={busy} onPress={() => run(() => sendCode(codeFlow))} />
+      <Button title="Change email" variant="secondary" disabled={busy} onPress={() => changeMode(codeEntryModes[codeFlow])} />
+      <Button title="Back to log in" variant="secondary" disabled={busy} onPress={() => changeMode("login")} />
+    </Screen>
+  );
+
+  if (mode === "reset" && session) return (
     <Screen title="Set new password">
       {passwordField}{feedback}
       <Button title="Save password" disabled={busy || password.length < 8} onPress={() => run(async () => {
@@ -214,6 +250,19 @@ export function FoundationScreen() {
     </Screen>
   );
 
+  if (deletionReceipt) return <Screen title="Deletion requested">
+    <Copy>Your request was received. Reference {deletionReceipt}.</Copy>
+    <Button title="Back to welcome" onPress={() => setDeletionReceipt(undefined)} />
+  </Screen>;
+
+  if (mode === "help") return <Support authenticated={Boolean(user)} onBack={() => changeMode(user ? "settings" : "welcome")}
+    onDeletion={() => changeMode("delete-account")} />;
+
+  if (mode === "delete-account" && user) return <DeleteAccount onBack={() => changeMode("help")} onSubmitted={async (reference) => {
+    setDeletionReceipt(reference);
+    try { await logOut(); } finally { setSession(null); setMode("welcome"); }
+  }} />;
+
   if (!session) {
     if (mode === "welcome" || mode === "choose") return (
       <Screen title="Construction Saathi">
@@ -221,48 +270,45 @@ export function FoundationScreen() {
         {feedback}
         <Button title="Create account" onPress={() => { setName(""); changeMode("signup"); }} />
         <Button title="Log in" variant="secondary" onPress={() => changeMode("login")} />
-      </Screen>
-    );
-
-    if (mode === "check") return (
-      <Screen title="Check your email">
-        <Copy>Open the verification link sent to {email} on this device.</Copy>{feedback}
-        <Button title="Resend link" disabled={busy} onPress={() => run(async () => {
-          const result = await db().auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: callback() } });
-          if (result.error) throw new Error(result.error.message);
-          setMessage("Verification email sent.");
-        })} />
-        <Button title="Change email" variant="secondary" onPress={() => changeMode("signup")} />
-        <Button title="Log in" variant="secondary" onPress={() => changeMode("login")} />
+        <Button title="Help and privacy" variant="secondary" onPress={() => changeMode("help")} />
       </Screen>
     );
 
     const signup = mode === "signup";
     const forgot = mode === "forgot";
+    const codeLogin = mode === "code-login";
+    const useCode = forgot || codeLogin;
     return (
-      <Screen title={signup ? "Create account" : forgot ? "Reset your password" : "Log in"}>
+      <Screen title={signup ? "Create account" : forgot ? "Reset your password" : codeLogin ? "Log in with an email code" : "Log in"}>
         {signup ? <Field label="Name" autoComplete="name" value={name} onChangeText={setName} /> : null}
-        {emailField}{forgot ? null : passwordField}{feedback}
-        <Button title={signup ? "Create account" : forgot ? "Send reset link" : "Log in"}
-          disabled={busy || !email.trim() || (!forgot && password.length < (signup ? 8 : 1)) || (signup && !name.trim())}
+        {emailField}{useCode ? null : passwordField}{feedback}
+        <Button title={signup ? "Create account" : useCode ? "Send code" : "Log in"}
+          disabled={busy || !email.trim() || (!useCode && password.length < (signup ? 8 : 1)) || (signup && !name.trim())}
           onPress={() => run(async () => {
             const auth = db().auth;
-            if (forgot) {
-              await auth.resetPasswordForEmail(email.trim(), { redirectTo: callback() });
-              setMessage("If the address can receive a reset link, you’ll get an email shortly.");
+            if (useCode) {
+              await sendCode(forgot ? "recovery" : "email");
             } else if (signup) {
-              const result = await auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() }, emailRedirectTo: callback() } });
+              const result = await auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim() } } });
               if (result.error) throw new Error(result.error.message);
+              setCodeFlow("signup");
               changeMode(result.data.session ? "welcome" : "check");
             } else {
               const result = await auth.signInWithPassword({ email: email.trim(), password });
+              if (result.error?.code === "email_not_confirmed") {
+                setCodeFlow("signup");
+                changeMode("check");
+                setMessage("Verify your email first. You can request a new code here.");
+                return;
+              }
               if (result.error) throw new Error(result.error.message);
               setForceChoice(true);
               changeMode("welcome");
             }
           })} />
-        {mode === "login" ? <Button title="Forgot password?" variant="secondary" onPress={() => changeMode("forgot")} /> : null}
-        <Button title="Back" variant="secondary" onPress={() => changeMode(forgot ? "login" : "welcome")} />
+        {mode === "login" ? <Button title="Forgot password?" variant="secondary" disabled={busy} onPress={() => changeMode("forgot")} /> : null}
+        {mode === "login" ? <Button title="Log in with an email code" variant="secondary" disabled={busy} onPress={() => changeMode("code-login")} /> : null}
+        <Button title="Back" variant="secondary" disabled={busy} onPress={() => changeMode(useCode ? "login" : "welcome")} />
       </Screen>
     );
   }
@@ -285,6 +331,31 @@ export function FoundationScreen() {
 
   if (workspaces.isPending || storedWorkspace.isPending) return <Screen title="Checking access"><Loading /></Screen>;
   if (workspaces.error) return <Screen title="Checking access"><Copy error>{workspaces.error.message}</Copy><Button title="Retry" onPress={() => { void workspaces.refetch(); }} /><Button title="Log out" variant="secondary" onPress={() => run(logOut)} /></Screen>;
+
+  if (!options.length && pendingDeletion.isPending) return <Screen title="Checking access"><Loading /></Screen>;
+  if (!options.length && pendingDeletion.error) return <Screen title="Checking access">
+    <Copy error>{pendingDeletion.error.message}</Copy>
+    <Button title="Retry" onPress={() => { void pendingDeletion.refetch(); }} />
+    <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
+  </Screen>;
+  if (pendingDeletion.data) return <Screen title="Deletion requested">
+    <Copy>Your account deletion request is pending. Reference {pendingDeletion.data}.</Copy>
+    <Button title="Help and privacy" variant="secondary" onPress={() => changeMode("help")} />
+    <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
+  </Screen>;
+
+  if (activityLink && user) {
+    const target = options.find((item) => item.grant_id === activityLink.grant);
+    if (!target || chosen?.grant_id !== target.grant_id) return <Screen title={target ? "Open in another workspace" : "Notification unavailable"}>
+      {target ? <Copy>{[target.company_name, roleLabels[target.role], target.site_name].filter(Boolean).join(" · ")}</Copy> :
+        <Copy>This link is unavailable for your account.</Copy>}
+      {feedback}
+      {target ? <Button title="Switch and open" disabled={busy} onPress={() => run(() => openWorkspace(target.grant_id))} /> : null}
+      <Button title="Back" variant="secondary" onPress={() => { setActivityLink(undefined); changeMode("welcome"); }} />
+    </Screen>;
+    return <Activity key={activityLink.notice} account={user} workspace={target} initialNotice={activityLink.notice}
+      onBack={() => { setActivityLink(undefined); changeMode("notifications"); }} />;
+  }
 
   if (!options.length) return (
     <Screen title="Create your company">
@@ -335,7 +406,7 @@ export function FoundationScreen() {
       }} />
   );
 
-  if (user && (mode === "progress" || mode === "damage" || mode === "complaint" || mode === "materials" || mode === "notifications")) {
+  if (user && (mode === "progress" || mode === "damage" || mode === "complaint" || mode === "materials")) {
     return <FieldWork key={`${chosen.grant_id}:${mode}`} kind={mode} account={user} workspace={chosen} onBack={() => changeMode("welcome")} />;
   }
 
@@ -346,10 +417,16 @@ export function FoundationScreen() {
     return <Money key={chosen.grant_id} account={user} workspace={chosen} onBack={() => changeMode("welcome")} />;
   }
 
+  if (user && mode === "notifications") return <Activity key={chosen.grant_id} account={user} workspace={chosen} onBack={() => changeMode("welcome")} />;
+  if (mode === "reports" && ["owner", "site_manager", "accountant"].includes(chosen.role)) {
+    return <Reports key={chosen.grant_id} workspace={chosen} onBack={() => changeMode("welcome")} />;
+  }
+
   if (mode === "settings") return (
     <Screen title="Settings" eyebrow={home.data.companyName}>
       <Copy>{[roleLabels[home.data.role], home.data.siteName].filter(Boolean).join(" · ")}</Copy>
       {options.length > 1 ? <Button title="Switch workspace" onPress={() => { chooseCompany(undefined); chooseRole(undefined); changeMode("choose"); }} /> : null}
+      <Button title="Help and privacy" variant="secondary" onPress={() => changeMode("help")} />
       <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
       <Button title="Back" variant="secondary" onPress={() => changeMode("welcome")} />
       {feedback}
@@ -399,7 +476,7 @@ export function FoundationScreen() {
       <Button title="Create and share invitation" variant="secondary" disabled={busy || !staffEmail.trim() || (staffRole !== "accountant" && !staffSite)} onPress={() => run(async () => {
         const result = await db().rpc("create_invite", { p_grant: chosen.grant_id, p_email: staffEmail.trim(), p_role: staffRole, p_site: staffSite ?? null });
         if (result.error) throw new Error(result.error.message);
-        const link = Linking.createURL("join", { queryParams: { token: (result.data as { token: string }).token } });
+        const link = applicationLink("join", { token: (result.data as { token: string }).token });
         await Share.share({ message: `Join ${chosen.company_name} on Construction Saathi: ${link}` });
       })} />
       <Button title="Back" variant="secondary" onPress={() => changeMode("welcome")} />
@@ -408,6 +485,12 @@ export function FoundationScreen() {
 
   return (
     <Screen eyebrow={[home.data.companyName, home.data.siteName].filter(Boolean).join(" · ")} title={`${roleLabels[home.data.role]} Home`}>
+      {home.data.metrics ? <>
+        {home.data.metrics.progressToday != null ? <Copy>Progress entries today · {home.data.metrics.progressToday}</Copy> : null}
+        {home.data.metrics.pendingExpenses != null ? <Copy>Pending expense requests · {home.data.metrics.pendingExpenses}</Copy> : null}
+        {home.data.metrics.pendingVerification != null ? <Copy>Entries to verify · {home.data.metrics.pendingVerification}</Copy> : null}
+        {home.data.metrics.dieselToAcknowledge != null ? <Copy>Diesel issues to acknowledge · {home.data.metrics.dieselToAcknowledge}</Copy> : null}
+      </> : null}
       {chosen.role === "owner" ? <>
         {home.data.siteCount === 0 ? <Button title="Add first site" onPress={() => { setName(""); changeMode("site"); }} /> : null}
         <Button title="Invite staff" variant="secondary" onPress={() => { setStaffSite(undefined); changeMode("invite"); }} />
@@ -423,6 +506,7 @@ export function FoundationScreen() {
         <Button title="Diesel and fuel" variant="secondary" onPress={() => changeMode("fuel")} />
       </> : null}
       <Button title="Khata" variant="secondary" onPress={() => changeMode("money")} />
+      {["owner", "site_manager", "accountant"].includes(chosen.role) ? <Button title="Excel reports" variant="secondary" onPress={() => changeMode("reports")} /> : null}
       <Button title={home.data.openComplaints ? `Complaints · ${home.data.openComplaints} open` : "Complaints"} variant="secondary" onPress={() => changeMode("complaint")} />
       <Button title={home.data.unread ? `Notifications · ${home.data.unread} unread` : "Notifications"} variant="secondary" onPress={() => changeMode("notifications")} />
       <Button title="Settings" variant="secondary" onPress={() => changeMode("settings")} />

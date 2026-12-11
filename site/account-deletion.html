@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Construction Saathi account</title>
+<style>
+  body { font: 1.05rem/1.6 system-ui, sans-serif; color: #15251c; background: #f7f8f3; margin: 0; }
+  main { max-width: 38rem; margin: 3rem auto; padding: 0 1.25rem; }
+  input, button { font: inherit; min-height: 3rem; padding: 0 .75rem; box-sizing: border-box; }
+  input { width: 100%; border: 1px solid #87978d; border-radius: .4rem; }
+  button { margin-top: .75rem; background: #195940; color: white; border: 0; border-radius: .4rem; }
+  [hidden] { display: none; }
+</style>
+<main>
+  <h1>Delete your Construction Saathi account</h1>
+  <p>Use the email you signed up with. Support will verify that the account belongs to you before processing the request. A sole Owner must first transfer company ownership.</p>
+  <p>Deleting an account removes personal account data. Company records may be retained where required for business records, audit or legal obligations.</p>
+  <form id="request" data-endpoint="ACCOUNT_DELETION_FUNCTION_HTTPS_URL">
+    <label for="email">Account email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    <input name="website" type="text" tabindex="-1" autocomplete="off" hidden>
+    <button type="submit">Request account deletion</button>
+  </form>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const form = document.querySelector("#request");
+  const status = document.querySelector("#status");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    const data = new FormData(form);
+    button.disabled = true;
+    status.textContent = "Submitting…";
+    try {
+      const endpoint = new URL(form.dataset.endpoint);
+      if (endpoint.protocol !== "https:") throw new Error("The request page is not configured.");
+      const result = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "web", email: data.get("email"), website: data.get("website") })
+      });
+      const response = await result.json();
+      if (!result.ok) throw new Error(response.message || "Could not submit your request.");
+      form.reset();
+      status.textContent = "Request received. Support will verify your account before processing it.";
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Could not submit your request. Try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>

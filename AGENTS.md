@@ -15,3 +15,7 @@ These instructions guide chats that can access the workspace. The host's folder 
 Use [GaadiPulse](docs/08-android-build-decisions.md#use-gaadipulse-as-the-android-implementation-reference) as the read-only Android implementation reference. Use the [parity ledger](docs/09-parity-ledger.md) to trace launch behavior and record deliberate differences.
 
 Work through the authorized stages in order. Run the relevant local checks and Android walkthrough before moving forward. Record the exact result and what remains unverified in the stage handoff. Use the optional project agents for bounded parity research, Supabase review and Android QA when the user requests delegation. CI runs the repeatable checks.
+
+## Authentication email
+
+Send real Construction Saathi OTP emails through Supabase Auth using the project’s configured custom SMTP sender, `app.callnest@gmail.com`. Use the connected Gmail account or Gmail API for a project email only when the user explicitly asks to send through it.

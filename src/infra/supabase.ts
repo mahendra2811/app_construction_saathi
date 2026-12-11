@@ -82,7 +82,7 @@ if (client) {
 }
 
 export function db() {
-  if (!client) throw new Error("Configure the local Supabase URL and publishable key to continue.");
+  if (!client) throw new Error("Configure the hosted Supabase URL and publishable key to continue.");
   return client;
 }
 

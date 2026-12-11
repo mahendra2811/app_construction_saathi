@@ -11,8 +11,8 @@ import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { useAction } from "@/src/ui/useAction";
 import type { Workspace } from "../foundation/choices";
 
-export type FieldKind = "progress" | "damage" | "complaint" | "materials" | "notifications";
-type RecordKind = Exclude<FieldKind, "materials" | "notifications">;
+export type FieldKind = "progress" | "damage" | "complaint" | "materials";
+type RecordKind = Exclude<FieldKind, "materials">;
 type Site = { id: string; name: string };
 type Material = { id: string; name: string; unit: string };
 type Bootstrap = { sites: Site[]; transferSites: Site[]; materials: Material[]; photosEnabled: boolean };
@@ -21,15 +21,13 @@ type Entry = { id: string; number: number; own: boolean; text: string; business_
 type Draft = { id: string; text: string; date: string; site: string | null; severity: string; target: string; photos: Record<string, string>; vehicle?: string };
 type Movement = { id: string; name: string; quantity: number; unit: string; kind: string; business_date: string; created_at: string };
 type MaterialPage = { rows: Movement[]; incoming: (Material & { quantity: number })[]; balances: (Material & { quantity: number })[] };
-type Notice = { id: string; message: string; read_at: string | null; record_id: string };
 
-const titles: Record<FieldKind, string> = { progress: "Site progress", damage: "Damage reports", complaint: "Complaints", materials: "Materials", notifications: "Notifications" };
+const titles: Record<FieldKind, string> = { progress: "Site progress", damage: "Damage reports", complaint: "Complaints", materials: "Materials" };
 const siteDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
 const businessDate = () => siteDate.format(new Date());
 const dateLabel = (value: string) => value.split("-").reverse().join("/");
 
 export function FieldWork({ kind, ...props }: { kind: FieldKind; account: string; workspace: Workspace; onBack: () => void }) {
-  if (kind === "notifications") return <Notifications {...props} />;
   if (kind === "materials") return <Materials {...props} />;
   return <FieldRecords {...props} kind={kind} />;
 }
@@ -296,28 +294,5 @@ function Materials(props: Props) {
       <Button title="Refresh" variant="secondary" onPress={() => { void history.refetch(); }} />
     </> : <Copy>Select a site.</Copy>}
     <Button title="Back" variant="secondary" onPress={kind ? () => setKind(undefined) : onBack} />
-  </Screen>;
-}
-
-function Notifications({ account,workspace,onBack }: Props) {
-  const action=useAction();
-  const cache=useQueryClient();
-  const key=["notices",account,workspace.grant_id];
-  const notices=useQuery({
-    queryKey:key,
-    queryFn:({ signal }) => queryRpc<Notice[]>("field_notifications",{ p_grant:workspace.grant_id },signal),
-  });
-  return <Screen title="Notifications" eyebrow={workspace.company_name}>
-    {notices.isPending ? <Loading /> : null}
-    {notices.error ? <Copy error>{notices.error.message}</Copy> : null}
-    {action.error ? <Copy error>{action.error}</Copy> : null}
-    {notices.data?.length===0 ? <Copy>You’re up to date.</Copy> : null}
-    {notices.data?.map((notice) => notice.read_at ? <Copy key={notice.id}>{notice.message}</Copy> :
-      <Button key={notice.id} title={`${notice.message} · Mark read`} variant="secondary" onPress={() => action.run(async () => {
-        cache.setQueryData(key,await queryRpc<Notice[]>("field_notifications",{ p_grant:workspace.grant_id,p_read:notice.id }));
-        return undefined;
-      })} />)}
-    <Button title="Refresh" variant="secondary" onPress={() => { void notices.refetch(); }} />
-    <Button title="Back" variant="secondary" onPress={onBack} />
   </Screen>;
 }

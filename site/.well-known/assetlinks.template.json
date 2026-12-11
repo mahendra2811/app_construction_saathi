@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "APPROVED_ANDROID_PACKAGE",
+      "sha256_cert_fingerprints": ["APPROVED_SIGNING_SHA256"]
+    }
+  }
+]

@@ -24,3 +24,9 @@ smtp_port = 54325
 
 [functions.invite-staff]
 verify_jwt = false
+
+[functions.export-workbook]
+verify_jwt = false
+
+[functions.account-deletion]
+verify_jwt = false
