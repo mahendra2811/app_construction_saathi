@@ -1,0 +1,18 @@
+const locale = new Intl.NumberFormat("en-IN");
+
+export function toPaise(value: string) {
+  const normalized = value.trim();
+  if (!/^\d{1,13}(\.\d{1,2})?$/.test(normalized)) throw new Error("Enter rupees with up to two decimal places.");
+  const [rupees, fraction = ""] = normalized.split(".");
+  const amount = BigInt(rupees!) * 100n + BigInt(fraction.padEnd(2,"0"));
+  if (amount === 0n) throw new Error("Enter an amount greater than zero.");
+  return amount.toString();
+}
+
+export function rupees(value: string | null | undefined) {
+  if (value == null) return "—";
+  const amount = BigInt(value);
+  const absolute = amount < 0n ? -amount : amount;
+  const fraction = (absolute % 100n).toString().padStart(2,"0");
+  return `${amount < 0n ? "−" : ""}₹${locale.format(absolute / 100n)}${fraction === "00" ? "" : `.${fraction}`}`;
+}

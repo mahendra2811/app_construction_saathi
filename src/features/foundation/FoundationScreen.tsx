@@ -8,11 +8,13 @@ import { Share } from "react-native";
 import { clearDrafts } from "@/src/infra/drafts";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
+import { Fleet } from "../fleet/Fleet";
+import { Money } from "../money/Money";
 import { db, supabase } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { roleLabels, type Role, type Workspace } from "./choices";
 
-type Mode = "welcome" | "signup" | "login" | "forgot" | "reset" | "check" | "choose" | "site" | "invite" | "settings" | "admin" | FieldKind;
+type Mode = "welcome" | "signup" | "login" | "forgot" | "reset" | "check" | "choose" | "site" | "invite" | "settings" | "admin" | "fleet" | "fuel" | "money" | FieldKind;
 type Site = { id: string; name: string };
 
 export function FoundationScreen() {
@@ -337,6 +339,13 @@ export function FoundationScreen() {
     return <FieldWork key={`${chosen.grant_id}:${mode}`} kind={mode} account={user} workspace={chosen} onBack={() => changeMode("welcome")} />;
   }
 
+  if (user && (mode === "fleet" || mode === "fuel")) {
+    return <Fleet key={`${chosen.grant_id}:${mode}`} account={user} workspace={chosen} page={mode} onBack={() => changeMode("welcome")} />;
+  }
+  if (user && mode === "money") {
+    return <Money key={chosen.grant_id} account={user} workspace={chosen} onBack={() => changeMode("welcome")} />;
+  }
+
   if (mode === "settings") return (
     <Screen title="Settings" eyebrow={home.data.companyName}>
       <Copy>{[roleLabels[home.data.role], home.data.siteName].filter(Boolean).join(" · ")}</Copy>
@@ -409,6 +418,11 @@ export function FoundationScreen() {
         <Button title="Materials" variant="secondary" onPress={() => changeMode("materials")} />
       </> : null}
       {["owner","site_manager","supervisor","driver"].includes(chosen.role) ? <Button title="Damage reports" variant="secondary" onPress={() => changeMode("damage")} /> : null}
+      {chosen.role !== "worker" ? <>
+        <Button title="Fleet" variant="secondary" onPress={() => changeMode("fleet")} />
+        <Button title="Diesel and fuel" variant="secondary" onPress={() => changeMode("fuel")} />
+      </> : null}
+      <Button title="Khata" variant="secondary" onPress={() => changeMode("money")} />
       <Button title={home.data.openComplaints ? `Complaints · ${home.data.openComplaints} open` : "Complaints"} variant="secondary" onPress={() => changeMode("complaint")} />
       <Button title={home.data.unread ? `Notifications · ${home.data.unread} unread` : "Notifications"} variant="secondary" onPress={() => changeMode("notifications")} />
       <Button title="Settings" variant="secondary" onPress={() => changeMode("settings")} />

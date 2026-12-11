@@ -15,3 +15,5 @@ supabase/.temp/
 *.jks
 *.keystore
 .supabase-runtime/
+__pycache__/
+*.pyc

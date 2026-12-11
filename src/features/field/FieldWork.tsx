@@ -18,7 +18,7 @@ type Material = { id: string; name: string; unit: string };
 type Bootstrap = { sites: Site[]; transferSites: Site[]; materials: Material[]; photosEnabled: boolean };
 type Entry = { id: string; number: number; own: boolean; text: string; business_date: string; siteName: string | null;
   status: string; severity: string | null; target: string | null; resolution_note: string | null; created_at: string; photos: string[] };
-type Draft = { id: string; text: string; date: string; site: string | null; severity: string; target: string; photos: Record<string, string> };
+type Draft = { id: string; text: string; date: string; site: string | null; severity: string; target: string; photos: Record<string, string>; vehicle?: string };
 type Movement = { id: string; name: string; quantity: number; unit: string; kind: string; business_date: string; created_at: string };
 type MaterialPage = { rows: Movement[]; incoming: (Material & { quantity: number })[]; balances: (Material & { quantity: number })[] };
 type Notice = { id: string; message: string; read_at: string | null; record_id: string };
@@ -68,6 +68,12 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       return page.length === 30 && last ? { date: last.created_at, id: last.id } : undefined;
     },
   });
+  const vehicleDamage = kind === "damage" && workspace.role === "driver";
+  const vehicles = useQuery({
+    queryKey:["fleet",account,grant,undefined],
+    enabled:vehicleDamage,
+    queryFn:({signal}) => queryRpc<{vehicles:{id:string;registration:string;driver_grant:string}[]}>("fleet_snapshot",{p_grant:grant,p_site:workspace.site_id},signal),
+  });
   const canCreate = !(kind === "complaint" && workspace.role === "owner");
 
   function choosePhoto(slot: string, camera: boolean) {
@@ -103,6 +109,15 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       </> : null}
       {workspace.site_name ? <Copy>{workspace.site_name}</Copy> : bootstrap.data?.sites.map((site) =>
         <Button key={site.id} title={site.name} variant={draft.site === site.id ? "primary" : "secondary"} onPress={() => setDraft({ ...draft, site: site.id })} />)}
+      {vehicleDamage ? <>
+        <Copy>Assigned vehicle</Copy>
+        {vehicles.isPending ? <Loading/> : null}
+        {vehicles.error ? <Copy error>{vehicles.error.message}</Copy> : null}
+        {vehicles.data?.vehicles.filter((item) => item.driver_grant === grant).map((item) =>
+          <Button key={item.id} title={item.registration} variant={draft.vehicle === item.id ? "primary":"secondary"}
+            onPress={() => setDraft({ ...draft,vehicle:item.id })} />)}
+        {vehicles.data && !vehicles.data.vehicles.some((item) => item.driver_grant === grant) ? <Copy>Ask your manager to assign a vehicle.</Copy> : null}
+      </> : null}
       {kind === "damage" ? <><Copy>Severity</Copy>
         {["LOW","MEDIUM","HIGH"].map((item) => <Button key={item} title={item.toLowerCase()} variant={draft.severity === item ? "primary" : "secondary"} onPress={() => setDraft({ ...draft, severity: item })} />)}
       </> : null}
@@ -118,10 +133,13 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
           setDraft({ ...draft, photos });
         }} />) : null}
       {feedback}
-      <Button title="Submit" disabled={action.busy || !draft.text.trim()} onPress={() => action.run(async () => {
-        const result = await queryRpc<{ photos: Record<string, string> }>("save_field_record", {
-          p_grant: grant, p_kind: kind, p_id: draft.id, p_site: draft.site, p_date: draft.date, p_text: draft.text.trim(),
-          p_severity: kind === "damage" ? draft.severity : null, p_target: kind === "complaint" ? draft.target : null, p_slots: Object.keys(draft.photos),
+      <Button title="Submit" disabled={action.busy || !draft.text.trim() || (vehicleDamage && !draft.vehicle)} onPress={() => action.run(async () => {
+        const scoped = {
+          p_grant:grant,p_id:draft.id,p_date:draft.date,p_text:draft.text.trim(),p_severity:kind==="damage"?draft.severity:null,p_slots:Object.keys(draft.photos),
+        };
+        const result = await queryRpc<{photos:Record<string,string>}>(vehicleDamage ? "report_vehicle_damage" : "save_field_record", vehicleDamage
+          ? {...scoped,p_vehicle:draft.vehicle} : {
+          ...scoped,p_kind:kind,p_site:draft.site,p_target:kind==="complaint"?draft.target:null,
         });
         for (const [slot, uri] of Object.entries(draft.photos)) {
           const path = result.photos[slot];
@@ -182,7 +200,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
         const saved = await readDraft<Draft>(account,grant,kind);
         setDraft(saved ?? { id:Crypto.randomUUID(),text:"",date:businessDate(),
           site:workspace.site_id ?? (bootstrap.data?.sites.length === 1 ? bootstrap.data.sites[0]?.id ?? null : null),
-          severity:"MEDIUM",target:workspace.role === "site_manager" || !workspace.site_id ? "OWNER" : "SITE_MANAGER",photos:{} });
+          severity:"MEDIUM",vehicle:vehicles.data?.vehicles.find((item)=>item.driver_grant===grant)?.id,target:workspace.role === "site_manager" || !workspace.site_id ? "OWNER" : "SITE_MANAGER",photos:{} });
       })} /> : null}
     {kind === "complaint" && workspace.role === "owner" ? <>
       <Field label="Complaint number" keyboardType="number-pad" value={number} onChangeText={setNumber} />

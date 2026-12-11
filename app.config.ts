@@ -14,8 +14,13 @@ const config: ExpoConfig = {
   platforms: ["android"],
   orientation: "portrait",
   userInterfaceStyle: "light",
+  icon: "./assets/brand/icon.png",
   android: {
     package: profile === "production" ? productionPackage : `com.pooniya.constructionsaathi.${profile}`,
+    adaptiveIcon: {
+      foregroundImage: "./assets/brand/adaptive-icon.png",
+      backgroundColor: "#FFFFFF",
+    },
   },
   plugins: [
     "expo-router",

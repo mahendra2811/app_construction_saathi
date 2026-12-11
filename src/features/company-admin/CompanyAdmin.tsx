@@ -6,7 +6,7 @@ import { useAction } from "@/src/ui/useAction";
 import { roleLabels, type Role, type Workspace } from "../foundation/choices";
 
 type Site = { id: string; name: string; address: string | null; active: boolean };
-type Person = { id: string; site_id: string; name: string; phone: string; email: string | null; skill: string | null; guardian_name: string | null; guardian_phone: string | null; remark: string | null; active: boolean };
+type Person = { id: string; site_id: string; name: string; phone: string; email: string | null; skill: string | null; guardian_name: string | null; guardian_phone: string | null; remark: string | null; user_id: string | null; active: boolean };
 type Crew = { id: string; site_id: string; name: string; supervisor_id: string | null; members: string[]; active: boolean };
 type Grant = { id: string; email: string; role: Role; active: boolean; siteId: string | null; userId: string };
 type Invite = { id: string; email: string; role: Role; expired: boolean; siteId: string | null };
@@ -78,6 +78,24 @@ export function CompanyAdmin({ account, workspace, onBack, onInvite }: {
         {isOwner && (kind === "material" || values.role === "accountant") ? <Button title="Company-wide" variant={!values.siteId ? "primary" : "secondary"} onPress={() => set("siteId", null)} /> : null}
         {activeSites.map((site) => <Button key={site.id} title={site.name} variant={site.id === values.siteId ? "primary" : "secondary"}
           onPress={() => setForm({ kind, values: { ...values, siteId: site.id, members: [], supervisorId: null } })} />)}
+      </> : null}
+      {kind === "person" && isOwner && typeof values.id === "string" && values.active ? <>
+        <Copy>Linked login</Copy>
+        <Button title={values.user_id ? "Unlink login" : "No linked login"} variant="secondary" disabled={!values.user_id || action.busy}
+          onPress={() => action.run(async () => {
+            await queryRpc("set_person_login", { p_grant:workspace.grant_id,p_person:values.id });
+            await cache.invalidateQueries({ queryKey:key });
+            set("user_id",null);
+            return "Login unlinked.";
+          })} />
+        {[...new Map(data.grants.filter((grant) => grant.active && (!grant.siteId || grant.siteId===values.siteId)).map((grant) => [grant.userId,grant])).values()].map((grant) =>
+          <Button key={grant.userId} title={grant.email} variant={grant.userId===values.user_id ? "primary" : "secondary"} disabled={action.busy}
+            onPress={() => action.run(async () => {
+              await queryRpc("set_person_login", { p_grant:workspace.grant_id,p_person:values.id,p_user:grant.userId });
+              await cache.invalidateQueries({ queryKey:key });
+              set("user_id",grant.userId);
+              return "Login linked.";
+            })} />)}
       </> : null}
       {kind === "crew" ? <>
         <Copy>Supervisor and crew members</Copy>

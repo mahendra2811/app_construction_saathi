@@ -15,3 +15,12 @@ supabase/.temp/
 *.jks
 *.keystore
 .supabase-runtime/
+/.git/
+/.github/
+/.codex/
+/docs/
+/e2e/
+/scripts/
+/supabase/
+__pycache__/
+*.pyc

@@ -19,4 +19,4 @@ jobs:
       - run: npm run build:check
       - run: npm run db:start
       - run: npm run db:reset
-      - run: npm run db:test:field
+      - run: npm run db:test:stage3

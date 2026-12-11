@@ -13,7 +13,8 @@
     "db:reset": "supabase db reset --local",
     "db:test": "node scripts/test-foundation.mjs",
     "android:env": "node scripts/setup-android-local.mjs",
-    "db:test:field": "node scripts/test-field.mjs"
+    "db:test:field": "node scripts/test-field.mjs",
+    "db:test:stage3": "node scripts/test-stage3.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
