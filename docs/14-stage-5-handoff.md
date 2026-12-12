@@ -2,7 +2,12 @@
 
 The repository has separate EAS profiles for a signed staging APK and a production AAB. Play submission uses the separate `internal-draft` profile. A draft upload does not send changes for review. Heavy testing was deferred. A Play release has not been created.
 
-The first hosted Android preview build uses the `com.pooniya.constructionsaathi.preview` package and an EAS-managed signing key. [Hosted Android preview build](https://expo.dev/accounts/mahi0092/projects/construction_saathi_app/builds/a1f6e1cc-962d-46db-b13a-9c0f12b36397)
+The current hosted preview uses `com.pooniya.cs.preview`, version `0.1.0` (code `1`). The EAS APK signature, hosted Supabase configuration and bundled OTP screens were verified. It targets Android API 36 and includes `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`. [Current hosted Android preview build](https://expo.dev/accounts/mahi0092/projects/construction_saathi_app/builds/ab929c48-8d39-4202-a663-f7dcdc0b42e4)
+
+- EAS-reported Git revision `1e8d90652c0e4fa643d67cc6cc1b1d3b914c875c`
+- APK SHA-256 `98e751b8e1c38844c541e45e1307c863451edc2205d19e8905470c31378576f6`
+- Preview signing certificate SHA-256 `cc25bc50304aaf3bba8013016d71d0f6d9d2cb2d57f65d82c81eb606562bfecd`
+- A clean Android API 36 emulator installed the signed APK, cold-launched it, and displayed the welcome screen and signup and login controls. Physical-device and full workflow testing remain pending.
 
 ## Hosted backend setup
 
@@ -14,9 +19,9 @@ Invitation email delivery needs `INVITE_RESEND_API_KEY`, `INVITE_FROM_EMAIL` and
 
 ## Decisions and access still needed
 
-- **App identity.** Confirm whether this is an update of the TechBuilder TWA package `com.pooniya.constructionsaathi` or a separate app. The Firebase package `com.pooniya.cs` is a separate candidate and needs Play Console confirmation. If updating, confirm the existing signing chain and set the EAS remote Android version code so the next uploaded version exceeds the highest code in Play Console.
+- **App identity.** The owner confirmed `com.pooniya.cs` as the final production package for the separate Construction Saathi listing. It matches the supplied Firebase registration. Development and staging use `com.pooniya.cs.development` and `com.pooniya.cs.preview`. Verify production package availability and the Play signing setup in Console.
 - **Expo and signing.** This checkout is linked to the `@mahi0092/construction_saathi_app` Expo project and its preview environment uses the hosted Supabase project. Confirm the Android upload key for the production Play listing and keep it in the approved store. [Construction Saathi Expo project](https://expo.dev/accounts/mahi0092/projects/construction_saathi_app)
-- **Backend and official URLs.** Provide the approved staging and production Supabase projects, Auth settings and HTTPS links. Apply the migrations and deploy the functions in the selected projects. Host the public deletion page and Android App Links association file. Confirm account deletion processing and publish the policy for the native app. See the [Stage 4 handoff](13-stage-4-handoff.md).
+- **Backend and official URLs.** The owner approved the existing hosted Supabase project for production. EAS production has its URL and publishable key and the approved [privacy policy](https://www.pooniya.com/privacy/construction-saathi). The owner will publish [support](../site/support.md), [terms](../site/terms.md) and [account deletion](../site/account-deletion.md) and provide their URLs and the App Links origin. Confirm the deletion process and host the association file for Android App Links. See the [Stage 4 handoff](13-stage-4-handoff.md).
 - **Play authorization.** Confirm Play listing access, the initial track and approval to upload, submit for review and publish. Google Play may require a closed test before production for eligible new personal accounts. Check the actual account status in Play Console. [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465)
 
 ## Candidate sequence
@@ -28,7 +33,7 @@ eas env:exec preview 'npm run release:check -- preview'
 eas env:exec production 'npm run release:check -- production'
 ```
 
-The app config provides the linked Expo owner and project ID. Set `ANDROID_PRODUCTION_PACKAGE` in production. Set the appropriate hosted Supabase URL and publishable key in each environment. Production also requires the HTTPS app-link origin, support, privacy, terms and account deletion URLs listed in [the environment example](../.env.example).
+The app config provides the linked Expo owner, project ID and production Android package. Set the appropriate hosted Supabase URL and publishable key in each environment. Production also requires the HTTPS app-link origin, support, privacy, terms and account deletion URLs listed in [the environment example](../.env.example).
 
 Load the EAS environment before invoking the build so the client can evaluate the dynamic Expo config. Use `eas env:exec preview 'eas build --platform android --profile preview'` for the staging APK. Use `eas env:exec production 'eas build --platform android --profile production'` once the production build is authorized. The npm bundle export checks JavaScript and assets. Native signing, manifest and ABI verification require the signed artifact.
 

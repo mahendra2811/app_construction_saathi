@@ -18,5 +18,5 @@ export function useAction() {
       .finally(() => { lock.current = false; setBusy(false); });
   }
 
-  return { busy, error, message, run };
+  return { busy, error, message, run, resetFeedback: () => { setError(""); setMessage(""); } };
 }

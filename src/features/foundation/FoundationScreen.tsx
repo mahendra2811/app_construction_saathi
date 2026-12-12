@@ -21,6 +21,7 @@ import { roleLabels, type Role, type Workspace } from "./choices";
 type Mode = "welcome" | "signup" | "login" | "code-login" | "forgot" | "reset" | "check" | "choose" | "site" | "invite" | "settings" | "admin" | "fleet" | "fuel" | "money" | "reports" | "help" | "delete-account" | "notifications" | FieldKind;
 type CodeFlow = "signup" | "recovery" | "email";
 const codeEntryModes = { signup: "signup", recovery: "forgot", email: "code-login" } as const;
+const validEmail = (value: string) => value.trim().length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 type Site = { id: string; name: string };
 type ActivityLink = { grant: string; notice: string };
 type HomeMetrics = { progressToday?: number; pendingExpenses?: number; pendingVerification?: number; dieselToAcknowledge?: number };
@@ -49,6 +50,7 @@ export function FoundationScreen() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [formChecked, setFormChecked] = useState(false);
   const [forceChoice, setForceChoice] = useState(false);
 
   function run(action: () => Promise<void>) {
@@ -152,6 +154,7 @@ export function FoundationScreen() {
 
 
   function changeMode(nextMode: Mode) {
+    setFormChecked(false);
     setError("");
     setMessage("");
     setPassword("");
@@ -206,8 +209,12 @@ export function FoundationScreen() {
   }
 
   const feedback = <>{error ? <Copy error>{error}</Copy> : null}{message ? <Copy>{message}</Copy> : null}{busy ? <Loading /> : null}</>;
-  const emailField = <Field label="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />;
-  const passwordField = <Field label={mode === "reset" ? "New password" : "Password"} autoCapitalize="none" secureTextEntry value={password} onChangeText={setPassword} />;
+  const emailIssue = validEmail(email) ? undefined : "Enter a valid email address.";
+  const passwordIssue = password.length >= (mode === "signup" || mode === "reset" ? 8 : 1) ? undefined :
+    mode === "signup" || mode === "reset" ? "Enter at least eight characters." : "Enter your password.";
+  const businessNameIssue = name.trim().length>=2 && name.trim().length<=100 ? undefined : "Enter a name with 2 to 100 characters.";
+  const emailField = <Field label="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} error={formChecked?emailIssue:undefined} onChangeText={(value)=>{setError("");setEmail(value);}} />;
+  const passwordField = <Field label={mode === "reset" ? "New password" : "Password"} autoCapitalize="none" secureTextEntry value={password} error={formChecked?passwordIssue:undefined} onChangeText={(value)=>{setError("");setPassword(value);}} />;
 
   if (!supabase) return <Screen title="Construction Saathi"><Copy>Configure the hosted Supabase URL and publishable key to start.</Copy></Screen>;
   if (session === undefined) return <Screen title="Construction Saathi"><Loading /></Screen>;
@@ -216,9 +223,10 @@ export function FoundationScreen() {
     <Screen title={codeFlow === "signup" ? "Verify your email" : "Enter your code"}>
       <Copy>Enter the one-time code sent to {email.trim()}.</Copy>
       <Field label="Email code" autoComplete="one-time-code" keyboardType="number-pad" value={code}
-        onChangeText={(value) => setCode(value.replace(/[^0-9]/g, "").slice(0, 10))} />
+        error={formChecked&&code.length<6?"Enter the full code from your email.":undefined}
+        onChangeText={(value) => {setError("");setCode(value.replace(/[^0-9]/g, "").slice(0, 10));}} />
       {feedback}
-      <Button title="Verify code" disabled={busy || code.length < 6} onPress={() => run(async () => {
+      <Button title="Verify code" disabled={busy} onPress={() => {setFormChecked(true);if(code.length<6)return;run(async () => {
         const result = await db().auth.verifyOtp({
           email: email.trim(), token: code, type: codeFlow === "recovery" ? "recovery" : "email",
         });
@@ -227,7 +235,7 @@ export function FoundationScreen() {
         setSession(result.data.session);
         setForceChoice(codeFlow === "email");
         changeMode(codeFlow === "recovery" ? "reset" : "welcome");
-      })} />
+      });}} />
       <Button title="Resend code" variant="secondary" disabled={busy} onPress={() => run(() => sendCode(codeFlow))} />
       <Button title="Change email" variant="secondary" disabled={busy} onPress={() => changeMode(codeEntryModes[codeFlow])} />
       <Button title="Back to log in" variant="secondary" disabled={busy} onPress={() => changeMode("login")} />
@@ -237,7 +245,7 @@ export function FoundationScreen() {
   if (mode === "reset" && session) return (
     <Screen title="Set new password">
       {passwordField}{feedback}
-      <Button title="Save password" disabled={busy || password.length < 8} onPress={() => run(async () => {
+      <Button title="Save password" disabled={busy} onPress={() => {setFormChecked(true);if(passwordIssue)return;run(async () => {
         const update = await db().auth.updateUser({ password });
         if (update.error) throw new Error(update.error.message);
         const signedOut = await db().auth.signOut({ scope: "global" });
@@ -246,7 +254,7 @@ export function FoundationScreen() {
         setActive(undefined);
         changeMode("login");
         setMessage("Password updated. Log in with your new password.");
-      })} />
+      });}} />
     </Screen>
   );
 
@@ -280,11 +288,11 @@ export function FoundationScreen() {
     const useCode = forgot || codeLogin;
     return (
       <Screen title={signup ? "Create account" : forgot ? "Reset your password" : codeLogin ? "Log in with an email code" : "Log in"}>
-        {signup ? <Field label="Name" autoComplete="name" value={name} onChangeText={setName} /> : null}
+        {signup ? <Field label="Name" autoComplete="name" value={name} error={formChecked&&!name.trim()?"Enter your name.":undefined} onChangeText={(value)=>{setError("");setName(value);}} /> : null}
         {emailField}{useCode ? null : passwordField}{feedback}
         <Button title={signup ? "Create account" : useCode ? "Send code" : "Log in"}
-          disabled={busy || !email.trim() || (!useCode && password.length < (signup ? 8 : 1)) || (signup && !name.trim())}
-          onPress={() => run(async () => {
+          disabled={busy}
+          onPress={() => {setFormChecked(true);if(emailIssue||(!useCode&&passwordIssue)||(signup&&!name.trim()))return;run(async () => {
             const auth = db().auth;
             if (useCode) {
               await sendCode(forgot ? "recovery" : "email");
@@ -305,7 +313,7 @@ export function FoundationScreen() {
               setForceChoice(true);
               changeMode("welcome");
             }
-          })} />
+          });}} />
         {mode === "login" ? <Button title="Forgot password?" variant="secondary" disabled={busy} onPress={() => changeMode("forgot")} /> : null}
         {mode === "login" ? <Button title="Log in with an email code" variant="secondary" disabled={busy} onPress={() => changeMode("code-login")} /> : null}
         <Button title="Back" variant="secondary" disabled={busy} onPress={() => changeMode(useCode ? "login" : "welcome")} />
@@ -359,16 +367,16 @@ export function FoundationScreen() {
 
   if (!options.length) return (
     <Screen title="Create your company">
-      <Field label="Company name" value={name} onChangeText={setName} />
+      <Field label="Company name" value={name} error={formChecked?businessNameIssue:undefined} onChangeText={(value)=>{setError("");setName(value);}} />
       {feedback}
-      <Button title="Create company" disabled={busy || name.trim().length < 2} onPress={() => run(async () => {
+      <Button title="Create company" disabled={busy} onPress={() => {setFormChecked(true);if(businessNameIssue)return;run(async () => {
         const companyName = name.trim();
         if (operation.current?.name !== companyName) operation.current = { name: companyName, id: Crypto.randomUUID() };
         const result = await db().rpc("create_company", { p_name: companyName, p_operation: operation.current.id });
         if (result.error) throw new Error(result.error.message);
         await openWorkspace(result.data as string);
         operation.current = null;
-      })} />
+      });}} />
       <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
     </Screen>
   );
@@ -435,31 +443,39 @@ export function FoundationScreen() {
 
   if (mode === "site") return (
     <Screen title="Add first site">
-      <Field label="Site name" value={name} onChangeText={setName} />{feedback}
-      <Button title="Save site" disabled={busy || name.trim().length < 2} onPress={() => run(async () => {
+      <Field label="Site name" value={name} error={formChecked?businessNameIssue:undefined} onChangeText={(value)=>{setError("");setName(value);}} />{feedback}
+      <Button title="Save site" disabled={busy} onPress={() => {setFormChecked(true);if(businessNameIssue)return;run(async () => {
         const result = await db().rpc("create_first_site", { p_grant: chosen.grant_id, p_name: name.trim() });
         if (result.error) throw new Error(result.error.message);
         void cache.invalidateQueries({ queryKey: ["invite-sites", user, chosen.grant_id] });
         void cache.invalidateQueries({ queryKey: ["home", user, chosen.grant_id] });
         changeMode("welcome");
-      })} />
+      });}} />
       <Button title="Back" variant="secondary" onPress={() => changeMode("welcome")} />
     </Screen>
   );
 
-  if (mode === "invite") return (
+  if (mode === "invite") {
+    const staffEmailIssue=validEmail(staffEmail)?undefined:"Enter a valid staff email address.";
+    const staffSiteIssue=staffRole!=="accountant"&&!sites.data?.some((item)=>item.id===staffSite)?"Choose an active site for this role.":undefined;
+    function submitInvitation(operation: () => Promise<void>) {
+      setFormChecked(true);
+      if (!staffEmailIssue&&!staffSiteIssue) run(operation);
+    }
+    return (
     <Screen title="Invite staff">
-      <Field label="Staff email" autoCapitalize="none" keyboardType="email-address" value={staffEmail} onChangeText={setStaffEmail} />
+      <Field label="Staff email" autoCapitalize="none" keyboardType="email-address" value={staffEmail} error={formChecked?staffEmailIssue:undefined} onChangeText={(value)=>{setError("");setStaffEmail(value);}} />
       <Copy>Role</Copy>
       {(Object.keys(roleLabels) as Role[]).filter((item) => item !== "owner").map((item) =>
-        <Button key={item} title={roleLabels[item]} variant={staffRole === item ? "primary" : "secondary"} onPress={() => setStaffRole(item)} />,
+        <Button key={item} title={roleLabels[item]} variant={staffRole === item ? "primary" : "secondary"} onPress={() => {setError("");setStaffRole(item);}} />,
       )}
       {sites.error ? <Copy error>{sites.error.message}</Copy> : null}
       {sites.data?.length ? <Copy>Site</Copy> : staffRole !== "accountant" ? <Copy>Add a site before inviting site staff.</Copy> : null}
       {staffRole === "accountant" ? <Button title="Company-wide" variant={!staffSite ? "primary" : "secondary"} onPress={() => setStaffSite(undefined)} /> : null}
-      {sites.data?.map((item) => <Button key={item.id} title={item.name} variant={staffSite === item.id ? "primary" : "secondary"} onPress={() => setStaffSite(item.id)} />)}
+      {sites.data?.map((item) => <Button key={item.id} title={item.name} variant={staffSite === item.id ? "primary" : "secondary"} onPress={() => {setError("");setStaffSite(item.id);}} />)}
+      {formChecked&&staffSiteIssue?<Copy error>{staffSiteIssue}</Copy>:null}
       {feedback}
-      <Button title="Send email invitation" disabled={busy || !staffEmail.trim() || (staffRole !== "accountant" && !staffSite)} onPress={() => run(async () => {
+      <Button title="Send email invitation" disabled={busy} onPress={() => submitInvitation(async () => {
         const result = await db().functions.invoke("invite-staff", {
           body: { grant: chosen.grant_id, email: staffEmail.trim(), role: staffRole, site: staffSite ?? null },
         });
@@ -472,16 +488,19 @@ export function FoundationScreen() {
           throw new Error("Invitation email is unavailable. Try again or use the share option.");
         }
         setMessage("Invitation email sent.");
+        await cache.invalidateQueries({ queryKey: ["company-admin", user] });
       })} />
-      <Button title="Create and share invitation" variant="secondary" disabled={busy || !staffEmail.trim() || (staffRole !== "accountant" && !staffSite)} onPress={() => run(async () => {
+      <Button title="Create and share invitation" variant="secondary" disabled={busy} onPress={() => submitInvitation(async () => {
         const result = await db().rpc("create_invite", { p_grant: chosen.grant_id, p_email: staffEmail.trim(), p_role: staffRole, p_site: staffSite ?? null });
         if (result.error) throw new Error(result.error.message);
+        await cache.invalidateQueries({ queryKey: ["company-admin", user] });
         const link = applicationLink("join", { token: (result.data as { token: string }).token });
         await Share.share({ message: `Join ${chosen.company_name} on Construction Saathi: ${link}` });
       })} />
       <Button title="Back" variant="secondary" onPress={() => changeMode("welcome")} />
     </Screen>
-  );
+    );
+  }
 
   return (
     <Screen eyebrow={[home.data.companyName, home.data.siteName].filter(Boolean).join(" · ")} title={`${roleLabels[home.data.role]} Home`}>

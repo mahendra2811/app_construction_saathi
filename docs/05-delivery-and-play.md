@@ -16,10 +16,9 @@ Before hosted testing, confirm the Supabase and Expo owners and project configur
 
 ## Play Console identity decision
 
-The current TWA source declares package `com.pooniya.constructionsaathi` and versionCode 4. These are file values. Get the current Play listing, track histories, app signing and upload certificate fingerprints, highest versionCode, access rights and rollout status from Play Console.
+The owner confirmed `com.pooniya.cs` as the final application ID for the separate Construction Saathi Play listing. It matches the supplied Firebase registration. Verify Play Console access and package availability before production signing.
 
-- **Update the TWA listing** only if the same Play app ID and compatible signing chain are confirmed, with a versionCode greater than every uploaded relevant build. Use the Play test track to install over a real existing TWA build and verify session re-entry, links, shortcuts, boot, app data boundaries, reviewer access and recovery.
-- **Create a separate listing** if the desired release is a separate app identity. Choose an available package ID with approval and keep dev/staging app IDs distinct. Test alongside the existing TWA. Clarify listing names and where existing users should go.
+- **Separate listing** — keep dev and staging app IDs distinct. Test the native app alongside TechBuilder on a device.
 - **Build and handoff** — use an APK for local device installation and a production AAB for Play. Use separate EAS profiles for dev, staging and production, or document the corresponding local Gradle build. Confirm target API, native ABI compatibility and any Play Console warnings on the submission date. Keep signed artifacts accessible to the operator. [Expo Android submission](https://docs.expo.dev/submit/android/) · [Google Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878)
 
 ## Play review and rejection prevention

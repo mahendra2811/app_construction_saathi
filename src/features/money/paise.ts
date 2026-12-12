@@ -1,5 +1,11 @@
 const locale = new Intl.NumberFormat("en-IN");
 
+export function moneyAmountError(value?: string) {
+  try { toPaise(value ?? ""); } catch (reason) {
+    return reason instanceof Error ? reason.message : "Enter a valid amount.";
+  }
+}
+
 export function toPaise(value: string) {
   const normalized = value.trim();
   if (!/^\d{1,13}(\.\d{1,2})?$/.test(normalized)) throw new Error("Enter rupees with up to two decimal places.");

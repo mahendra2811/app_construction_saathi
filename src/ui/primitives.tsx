@@ -33,11 +33,12 @@ export function Button({ title, onPress, variant = "primary", disabled = false }
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput placeholderTextColor="#64716b" {...props} accessibilityLabel={label} style={styles.input} />
+      <TextInput placeholderTextColor="#64716b" {...props} accessibilityLabel={label} style={[styles.input, error && styles.invalidInput]} />
+      {error ? <Copy error>{error}</Copy> : null}
     </View>
   );
 }
@@ -61,6 +62,7 @@ const styles = StyleSheet.create({
   field: { gap: 5 },
   label: { fontSize: 16, fontWeight: "700", color: "#15251c" },
   input: { minHeight: 56, borderRadius: 9, borderWidth: 1, borderColor: "#87978d", backgroundColor: "#fff", color: "#15251c", paddingHorizontal: 13, fontSize: 16 },
+  invalidInput: { borderColor: "#a1202a" },
   button: { minHeight: 56, alignItems: "center", justifyContent: "center", borderRadius: 9, paddingHorizontal: 12, paddingVertical: 10 },
   buttonLabel: { color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "center" },
   secondaryLabel: { color: "#195940" },

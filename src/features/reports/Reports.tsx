@@ -6,9 +6,9 @@ import * as Sharing from "expo-sharing";
 import { useState } from "react";
 import { Platform } from "react-native";
 import { db, queryRpc } from "@/src/infra/supabase";
-import { Button, Copy, Field, Screen } from "@/src/ui/primitives";
+import { Button, Copy, Screen } from "@/src/ui/primitives";
 import { useAction } from "@/src/ui/useAction";
-import { Choices, dateToday } from "@/src/ui/workflowFields";
+import { Choices, DatePeriod, dateError, dateToday, periodError } from "@/src/ui/workflowFields";
 import type { Workspace } from "../foundation/choices";
 
 const sectionLabels = { field: "Field work", materials: "Materials", fleet: "Fleet and diesel", money: "Money entries and totals" };
@@ -22,6 +22,7 @@ export function Reports({ workspace, onBack }: { workspace: Workspace; onBack: (
   const [to, setTo] = useState(dateToday);
   const [site, setSite] = useState(workspace.site_id ?? "");
   const [sections, setSections] = useState<Section[]>(["money"]);
+  const [checked, setChecked] = useState(false);
   const [recent, setRecent] = useState<File>();
   const action = useAction();
   const { grant_id: grant, company_name: company } = workspace;
@@ -31,10 +32,12 @@ export function Reports({ workspace, onBack }: { workspace: Workspace; onBack: (
     queryFn: ({ signal }) => queryRpc<{ sites: Site[] }>("field_bootstrap", { p_grant: grant }, signal),
   });
   const options = workspace.role === "accountant" ? ["money"] as Section[] : Object.keys(sectionLabels) as Section[];
-  const goodDates = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to;
+  const goodDates = !dateError(from) && !dateError(to) && !periodError(from,to,93);
   const canSaveDirectly = Platform.OS === "android" && Number(Platform.Version) >= 29 && Boolean(downloads);
 
   function exportFile(destination: "downloads" | "folder" | "share") {
+    setChecked(true);
+    if (!goodDates || !sections.length) return;
     action.run(async () => {
       const endpoint = process.env.EXPO_PUBLIC_SUPABASE_URL;
       const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -93,18 +96,17 @@ export function Reports({ workspace, onBack }: { workspace: Workspace; onBack: (
   }
 
   return <Screen title="Excel reports" eyebrow={company}>
-    {!workspace.site_id ? <Choices title="Site" items={[{ id: "", name: "All permitted sites" }, ...(choices.data?.sites ?? [])]} value={site} onChange={setSite} /> : null}
+    {!workspace.site_id ? <Choices title="Site" items={[{ id: "", name: "All permitted sites" }, ...(choices.data?.sites ?? [])]} value={site} onChange={(value)=>{action.resetFeedback();setSite(value);}} /> : null}
     {choices.error ? <Copy error>{choices.error.message}</Copy> : null}
-    <Field label="From (YYYY-MM-DD)" value={from} onChangeText={setFrom} />
-    <Field label="To (YYYY-MM-DD)" value={to} onChangeText={setTo} />
-    <Copy>Choose one or more sections.</Copy>
+    <DatePeriod from={from} to={to} showErrors={checked} limit={93} onChange={(nextFrom,nextTo)=>{action.resetFeedback();setFrom(nextFrom);setTo(nextTo);}} />
+    <Copy error={checked&&!sections.length}>Choose one or more sections.</Copy>
     {options.map((section) => <Button key={section} title={sectionLabels[section]} variant={sections.includes(section) ? "primary" : "secondary"}
-      onPress={() => setSections((current) => current.includes(section) ? current.filter((item) => item !== section) : [...current, section])} />)}
+      onPress={() => {action.resetFeedback();setSections((current) => current.includes(section) ? current.filter((item) => item !== section) : [...current, section]);}} />)}
     {action.error ? <Copy error>{action.error}</Copy> : null}
     {action.message ? <Copy>{action.message}</Copy> : null}
-    {canSaveDirectly ? <Button title={action.busy ? "Preparing workbook…" : "Save to Downloads"} disabled={action.busy || !goodDates || !sections.length} onPress={() => exportFile("downloads")} /> : null}
-    <Button title="Choose a save folder" variant="secondary" disabled={action.busy || !goodDates || !sections.length} onPress={() => exportFile("folder")} />
-    <Button title="Share workbook" variant="secondary" disabled={action.busy || !goodDates || !sections.length} onPress={() => exportFile("share")} />
+    {canSaveDirectly ? <Button title={action.busy ? "Preparing workbook…" : "Save to Downloads"} disabled={action.busy} onPress={() => exportFile("downloads")} /> : null}
+    <Button title="Choose a save folder" variant="secondary" disabled={action.busy} onPress={() => exportFile("folder")} />
+    <Button title="Share workbook" variant="secondary" disabled={action.busy} onPress={() => exportFile("share")} />
     <Button title="Back" variant="secondary" disabled={action.busy} onPress={() => { if (recent?.exists) recent.delete(); onBack(); }} />
   </Screen>;
 }

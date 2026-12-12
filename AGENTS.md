@@ -16,6 +16,10 @@ Use [GaadiPulse](docs/08-android-build-decisions.md#use-gaadipulse-as-the-androi
 
 Work through the authorized stages in order. Run the relevant local checks and Android walkthrough before moving forward. Record the exact result and what remains unverified in the stage handoff. Use the optional project agents for bounded parity research, Supabase review and Android QA when the user requests delegation. CI runs the repeatable checks.
 
+## Android package identity
+
+The owner approved `com.pooniya.cs` as the final production Android application ID for Construction Saathi. Use it throughout the Play release and Firebase registration. Derive the development and preview IDs as `com.pooniya.cs.development` and `com.pooniya.cs.preview`.
+
 ## Authentication email
 
 Send real Construction Saathi OTP emails through Supabase Auth using the project’s configured custom SMTP sender, `app.callnest@gmail.com`. Use the connected Gmail account or Gmail API for a project email only when the user explicitly asks to send through it.

@@ -34,15 +34,17 @@ export function Support({ authenticated, onBack, onDeletion }: { authenticated: 
 export function DeleteAccount({ onBack, onSubmitted }: { onBack: () => void; onSubmitted: (reference: string) => Promise<void> }) {
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [checked, setChecked] = useState(false);
   const action = useAction();
   return <Screen title="Delete account">
     <Copy>Submitting a request ends your access to Construction Saathi. Support will process your personal account data. Some company and audit records may be retained.</Copy>
     <Copy>If you are the only Owner of a company, transfer ownership first.</Copy>
-    <Field label="Current password" secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword} />
-    <Button title={confirmed ? "Deletion request confirmed" : "I want to request deletion"} variant={confirmed ? "primary" : "secondary"} onPress={() => setConfirmed(!confirmed)} />
+    <Field label="Current password" secureTextEntry autoCapitalize="none" value={password} error={checked&&!password?"Enter your current password.":undefined} onChangeText={(value)=>{action.resetFeedback();setPassword(value);}} />
+    <Button title={confirmed ? "Deletion request confirmed" : "I want to request deletion"} variant={confirmed ? "primary" : "secondary"} onPress={() => {action.resetFeedback();setConfirmed(!confirmed);}} />
+    {checked&&!confirmed?<Copy error>Confirm that you want to request account deletion.</Copy>:null}
     {action.error ? <Copy error>{action.error}</Copy> : null}
-    <Button title={action.busy ? "Submitting…" : "Request account deletion"} disabled={!password || !confirmed || action.busy} variant="danger"
-      onPress={() => action.run(async () => {
+    <Button title={action.busy ? "Submitting…" : "Request account deletion"} disabled={action.busy} variant="danger"
+      onPress={() => {setChecked(true);if(!password||!confirmed)return;action.run(async () => {
         const response = await db().functions.invoke<{reference: string}>("account-deletion", { body: { source: "app", password } });
         if (response.error) {
           const body = response.error.context instanceof Response
@@ -52,7 +54,7 @@ export function DeleteAccount({ onBack, onSubmitted }: { onBack: () => void; onS
         if (!response.data?.reference) throw new Error("Could not confirm receipt of the request.");
         setPassword("");
         await onSubmitted(response.data.reference);
-      })} />
+      });}} />
     <Button title="Back" variant="secondary" disabled={action.busy} onPress={onBack} />
   </Screen>;
 }

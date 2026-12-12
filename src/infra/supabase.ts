@@ -99,9 +99,30 @@ export function workspaceStorage(grant: string) {
   }).storage.from("field-evidence");
 }
 
+const duplicateRecordMessages: Record<string, string> = {
+  driver_pending_switch: "This driver already has a pending vehicle switch request.",
+  driver_active_vehicle: "This driver already has an active vehicle assignment.",
+  vehicle_active_assignment: "This vehicle already has an active driver assignment.",
+  material_name_scope: "An active material with this name already exists for this scope.",
+  material_receipt_once: "This dispatch has already been received.",
+  salary_rates_person_id_effective_date_key: "A salary rate is already recorded for this person and date.",
+  vehicle_types_company_id_name_key: "A vehicle type with this name already exists.",
+  vehicles_company_id_registration_key: "A vehicle with this registration already exists.",
+};
+
+function rpcErrorMessage(error: { code: string; message: string }) {
+  if (error.code === "23505") {
+    const constraint = error.message.match(/unique constraint "([a-z0-9_]+)"/)?.[1];
+    return (constraint && duplicateRecordMessages[constraint]) || "A matching record already exists. Refresh and check the latest records.";
+  }
+  if (["22P02","22003","22007","22008"].includes(error.code)) return "Check that the values and dates you entered are valid.";
+  if (error.code === "23514" && error.message.includes("violates check constraint")) return "One of the values is outside the allowed limits.";
+  return error.message;
+}
+
 export async function queryRpc<T>(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
   const request = db().rpc(name, args);
   const { data, error } = await (signal ? request.abortSignal(signal) : request);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(rpcErrorMessage(error));
   return data as T;
 }

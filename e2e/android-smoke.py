@@ -8,7 +8,7 @@ args.add_argument("--already-open", action="store_true", help="Start from the vi
 args.add_argument("--resume-owner", action="store_true", help="Resume from a new Owner home before site creation.")
 args.add_argument("--fleet-money", action="store_true", help="Log in with the local Stage 3 fixture and verify fleet and money writes.")
 options = args.parse_args()
-PKG = "com.pooniya.constructionsaathi.development"
+PKG = "com.pooniya.cs.development"
 DEVICE = os.environ.get("ANDROID_SERIAL", "emulator-5554")
 SUFFIX = uuid4().hex[:10]
 EMAIL = f'android-{SUFFIX}@example.test'

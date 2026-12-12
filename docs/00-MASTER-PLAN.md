@@ -51,7 +51,7 @@ Local work can start with the defaults below. Request only the missing decision 
 | Git hosting and ownership | Local Git with internal branches. | Creating a remote or granting CI access. Ask for the private repository owner or URL if missing. |
 | Hosted service ownership and budget | Docker-based Supabase and local Android builds. | Creating hosted Supabase or Expo projects. Confirm account owners, region, budget, backup/retention and who can release. |
 | Production identity | Public email/password signup, company self-setup and invited staff access. One email can select among the companies, roles and sites it is assigned. Use local Mailpit. | Hosted testing needs a sending domain and SMTP provider. Legacy-account migration needs verified email mappings and an approved invitation process. |
-| App identity and listing | Use provisional, distinct dev and staging application IDs. | Signing the production candidate. Decide whether to update the existing TWA listing or create a separate listing. Confirm Play package name, Console access, version history and signing fingerprints. |
+| App identity and listing | Release Construction Saathi as a separate Play listing with package `com.pooniya.cs`. Use `com.pooniya.cs.development` for development and `com.pooniya.cs.preview` for staging. | Confirm package availability, Play Console access and signing fingerprints before signing the production candidate. |
 | Production data | Synthetic records and fresh pilot organizations. | Any real customer import or shared web/mobile use. Confirm source, system of record, access, retention, cutover window and rollback owner. |
 | Publication | Build and validate a production-ready candidate. | Uploading a build to Play or sending for review/releasing, confirm the authorized track and publishing action. Account-specific eligibility comes from Play Console. |
 
@@ -70,7 +70,7 @@ Execute in order once authorized to start. Each stage ends with automated checks
 ### Android registration and Firebase
 
 - The supplied file at `/Users/pooniya0092/Documents/p_project/___credential/construction_saathi_app/google-services (1).json` was checked for its registered Android package. It contains `com.pooniya.cs`. Keep the file in its supplied location until a Firebase integration is needed.
-- The existing TechBuilder TWA source declares `com.pooniya.constructionsaathi`. The Firebase registration identifies a different Android package. It is a candidate for a separate listing if selected and available. Confirm ownership, package and signing in Play Console before setting the production application ID. Firebase registration does not establish Play ownership or access to an existing listing.
+- The owner confirmed `com.pooniya.cs` as the final production application ID for the separate Construction Saathi listing. It matches the supplied Firebase registration.
 - Supabase handles Auth, the database, Storage and the first-release in-app notifications. The Firebase config is only needed if a Firebase service is added. If enabled later, use a config that matches that build's application ID and wire it through Expo's Android config. Push notifications remain held. [Firebase Android package matching](https://firebase.google.com/docs/android/troubleshooting-faq) · [Expo Android app config](https://docs.expo.dev/versions/latest/config/app/)
 
 ## 5. Engineering and verification gates

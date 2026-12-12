@@ -25,10 +25,7 @@ const linkHost = linkOrigin ? new URL(linkOrigin) : undefined;
 if (linkHost && (linkHost.protocol !== "https:" || linkHost.port || linkHost.username || linkHost.password || linkHost.search || linkHost.hash || linkHost.pathname !== "/")) {
   throw new Error("EXPO_PUBLIC_APP_LINK_ORIGIN must be an HTTPS origin.");
 }
-const productionPackage = process.env.ANDROID_PRODUCTION_PACKAGE;
-if (profile === "production" && (!productionPackage || !/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(productionPackage))) {
-  throw new Error("Set the approved ANDROID_PRODUCTION_PACKAGE for a production build.");
-}
+const productionPackage = "com.pooniya.cs";
 
 const owner = process.env.EXPO_PROJECT_OWNER || "mahi0092";
 const projectId = process.env.EAS_PROJECT_ID || "15ddf8cf-c9d2-4f74-b817-0e599aa9e1c5";
@@ -67,14 +64,14 @@ const config: ExpoConfig = {
   slug: "construction_saathi_app",
   owner,
   extra: { eas: { projectId } },
-  version: "0.1.0",
+  version: "1.0.0",
   scheme: profile === "production" ? "constructionsaathi" : `constructionsaathi-${profile}`,
   platforms: ["android"],
   orientation: "portrait",
   userInterfaceStyle: "light",
   icon: "./assets/brand/icon.png",
   android: {
-    package: profile === "production" ? productionPackage : `com.pooniya.constructionsaathi.${profile}`,
+    package: profile === "production" ? productionPackage : `${productionPackage}.${profile}`,
     ...(linkHost ? { intentFilters: [{
       action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"],
       data: ["/join", "/activity"].map((path) => ({ scheme: "https", host: linkHost.hostname, path })),
