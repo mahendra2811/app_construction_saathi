@@ -1,8 +1,11 @@
 import * as Linking from "expo-linking";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { db } from "@/src/infra/supabase";
+import { db, queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Screen } from "@/src/ui/primitives";
+import { EmptyState, Panel, SectionLink } from "@/src/ui/techBuilderViews";
 import { useAction } from "@/src/ui/useAction";
+import type { Workspace } from "../foundation/choices";
 
 const pages = [
   { title: "Contact support", url: process.env.EXPO_PUBLIC_SUPPORT_URL },
@@ -16,18 +19,27 @@ function https(value?: string) {
   catch { return undefined; }
 }
 
-export function Support({ authenticated, onBack, onDeletion }: { authenticated: boolean; onBack: () => void; onDeletion: () => void }) {
+export function Support({ authenticated, workspace, onBack, onDeletion }: { authenticated: boolean; workspace?: Workspace; onBack: () => void; onDeletion: () => void }) {
   const action = useAction();
-  return <Screen title="Help and privacy">
-    <Copy>Account, workspace, and data requests for Construction Saathi.</Copy>
+  const contacts = useQuery({ queryKey:["site-contacts",workspace?.grant_id], enabled:Boolean(workspace?.site_id),
+    queryFn:({signal})=>queryRpc<{id:string;kind:string;label:string;phone:string}[]>("site_contacts_get",{p_grant:workspace?.grant_id},signal) });
+  return <Screen title="Help and privacy" onBack={onBack}>
+    {workspace?.site_id?<Panel title="Site contacts" category="sites">
+      {contacts.isPending?<Copy>Loading site contacts…</Copy>:null}
+      {contacts.error?<Copy error>{contacts.error.message}</Copy>:null}
+      {contacts.data?.map(contact=><SectionLink key={contact.id} title={contact.label} subtitle={`${contact.kind.replaceAll("_"," ")} · ${contact.phone}`}
+        category="sites" icon="buildings" onPress={()=>action.run(async()=>{await Linking.openURL(`tel:${contact.phone}`);})}/>) }
+      {contacts.data?.length===0?<EmptyState category="sites" title="No site contacts available"/>:null}
+    </Panel>:null}
+    <Panel title="Support and policies">
     {pages.flatMap((page) => {
       const url = https(page.url);
-      return url ? [<Button key={page.title} title={page.title} variant="secondary" onPress={() => action.run(async () => { await Linking.openURL(url); })} />] : [];
+      return url ? [<SectionLink key={page.title} title={page.title} category="people" icon="globe" onPress={() => action.run(async () => { await Linking.openURL(url); })} />] : [];
     })}
-    {authenticated ? <Button title="Delete account" variant="danger" onPress={onDeletion} /> : null}
-    {!pages.some((page) => https(page.url)) ? <Copy>Support and policy links will be available once this environment is configured.</Copy> : null}
+    {!pages.some(page=>https(page.url))?<EmptyState category="people" title="Support links unavailable" detail="Try again after the workspace links are configured."/>:null}
+    </Panel>
+    {authenticated?<SectionLink title="Delete account" category="complaints" icon="lock-simple" onPress={onDeletion}/>:null}
     {action.error ? <Copy error>{action.error}</Copy> : null}
-    <Button title="Back" variant="secondary" onPress={onBack} />
   </Screen>;
 }
 
@@ -36,7 +48,8 @@ export function DeleteAccount({ onBack, onSubmitted }: { onBack: () => void; onS
   const [confirmed, setConfirmed] = useState(false);
   const [checked, setChecked] = useState(false);
   const action = useAction();
-  return <Screen title="Delete account">
+  return <Screen title="Delete account" parent="Help and privacy" appearance="form" onBack={()=>{if(!action.busy)onBack();}}>
+    <Panel category="complaints">
     <Copy>Submitting a request ends your access to Construction Saathi. Support will process your personal account data. Some company and audit records may be retained.</Copy>
     <Copy>If you are the only Owner of a company, transfer ownership first.</Copy>
     <Field label="Current password" secureTextEntry autoCapitalize="none" value={password} error={checked&&!password?"Enter your current password.":undefined} onChangeText={(value)=>{action.resetFeedback();setPassword(value);}} />
@@ -55,6 +68,6 @@ export function DeleteAccount({ onBack, onSubmitted }: { onBack: () => void; onS
         setPassword("");
         await onSubmitted(response.data.reference);
       });}} />
-    <Button title="Back" variant="secondary" disabled={action.busy} onPress={onBack} />
+    </Panel>
   </Screen>;
 }

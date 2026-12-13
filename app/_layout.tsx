@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as Network from "expo-network";
 import { AppState } from "react-native";
@@ -18,5 +19,13 @@ onlineManager.setEventListener((setOnline) => {
 });
 
 export default function RootLayout() {
+  const [loaded,error]=useFonts({
+    SaathiInter:require("../assets/fonts/Inter-Regular.ttf"),
+    SaathiInterMedium:require("../assets/fonts/Inter-Medium.ttf"),
+    SaathiInterSemibold:require("../assets/fonts/Inter-Semibold.ttf"),
+    SaathiInterBold:require("../assets/fonts/Inter-Bold.ttf"),
+    SaathiPhosphor:require("../assets/fonts/Phosphor-Regular.ttf"),
+  });
+  if (!loaded&&!error) return null;
   return <QueryClientProvider client={cache}><Stack screenOptions={{ headerShown: false }} /></QueryClientProvider>;
 }

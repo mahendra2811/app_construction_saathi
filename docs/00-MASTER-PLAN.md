@@ -22,11 +22,12 @@
 | Calculators, including all 96 definitions and calculator preferences | Daily construction records and workflow forms. The calculator inventory remains available for a later stage. |
 | Standalone Photo Gallery | Capture and view authorized evidence directly on its expense, fuel, progress, damage or complaint record. |
 | Standalone Insights, custom graphs and advanced analytics | Operational summaries in role Home, work queues, necessary record filters and basic Excel export. |
-| Fleet document vault, expiry and reminder pages | Vehicle and driver assignments, meter and fuel workflows, fleet history and record-level evidence. |
 | Report email delivery and extra delivery settings | Generate and download/share basic reports using Android. |
 | Marketing, blog, full public documentation and install guides | These stay on the website. The native app keeps essential onboarding, help, privacy, terms and account deletion access. |
 
 Defer implementation, dependencies, navigation entries and release testing for held features. Keep their TechBuilder audit references for later. A new add-on goes into the held list unless it is necessary to complete a daily workflow or fulfill a Play release requirement.
+
+The owner later added the fleet document vault and reminders to Android. The [form validation audit](15-form-validation-audit.md) records the implemented workflows.
 
 ## 2. Technology stack
 

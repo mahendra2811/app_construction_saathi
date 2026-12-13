@@ -87,16 +87,16 @@ export function db() {
 }
 
 
-export function workspaceStorage(grant: string) {
+export function workspaceStorage(grant: string, bucket = "field-evidence") {
   if (!url || !publishableKey) throw new Error("Supabase configuration is unavailable.");
   return createClient(url, publishableKey, {
     accessToken: async () => {
       const { data, error } = await db().auth.getSession();
-      if (error || !data.session) throw new Error("Sign in again to access photos.");
+      if (error || !data.session) throw new Error("Sign in again to access files.");
       return data.session.access_token;
     },
     global: { headers: { "x-workspace-grant": grant } },
-  }).storage.from("field-evidence");
+  }).storage.from(bucket);
 }
 
 const duplicateRecordMessages: Record<string, string> = {

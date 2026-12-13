@@ -1,5 +1,3 @@
-const locale = new Intl.NumberFormat("en-IN");
-
 export function moneyAmountError(value?: string) {
   try { toPaise(value ?? ""); } catch (reason) {
     return reason instanceof Error ? reason.message : "Enter a valid amount.";
@@ -20,5 +18,6 @@ export function rupees(value: string | null | undefined) {
   const amount = BigInt(value);
   const absolute = amount < 0n ? -amount : amount;
   const fraction = (absolute % 100n).toString().padStart(2,"0");
-  return `${amount < 0n ? "−" : ""}₹${locale.format(absolute / 100n)}${fraction === "00" ? "" : `.${fraction}`}`;
+  const whole = (absolute / 100n).toString().replace(/\B(?=(\d{2})+\d$)/g, ",");
+  return `${amount < 0n ? "−" : ""}₹${whole}${fraction === "00" ? "" : `.${fraction}`}`;
 }

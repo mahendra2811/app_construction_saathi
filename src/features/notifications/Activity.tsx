@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Image, Share } from "react-native";
 import { queryRpc, workspaceStorage } from "@/src/infra/supabase";
 import { Button, Copy, Loading, Screen } from "@/src/ui/primitives";
-import { ViewProof } from "@/src/ui/ProofPhoto";
+import { ViewProof } from "@/src/ui/ViewProof";
+import { EmptyState, Panel, RecordRow } from "@/src/ui/techBuilderViews";
 import { useAction } from "@/src/ui/useAction";
 import type { Workspace } from "../foundation/choices";
 import { rupees } from "../money/paise";
@@ -37,7 +38,8 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
 
   if (selected) {
     const item = detail.data;
-    return <Screen title={item?.message ?? "Notification"} eyebrow={company}>
+    return <Screen title={item?.message??"Notification"} parent="Notifications" onBack={()=>{setSelected(undefined);setPhoto(undefined);}}>
+      <Panel>
       {detail.isPending ? <Loading /> : null}
       {detail.error ? <Copy error>{detail.error.message}</Copy> : null}
       {action.error ? <Copy error>{action.error}</Copy> : null}
@@ -60,16 +62,17 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
           await Share.share({ message: url });
         })} />
       </> : null}
-      <Button title="Back" variant="secondary" onPress={() => { setSelected(undefined); setPhoto(undefined); }} />
+      </Panel>
     </Screen>;
   }
-  return <Screen title="Notifications" eyebrow={company}>
+  return <Screen title="Notifications" eyebrow={company} onBack={onBack}>
+    <Panel>
     {notices.isPending ? <Loading /> : null}
     {notices.error ? <Copy error>{notices.error.message}</Copy> : null}
-    {notices.data?.length === 0 ? <Copy>You’re up to date.</Copy> : null}
-    {notices.data?.map((item) => <Button key={item.id} title={item.read_at ? item.message : `${item.message} · Unread`}
-      variant="secondary" onPress={() => setSelected(item.id)} />)}
+    {notices.data?.length===0?<EmptyState category="sites" title="You’re up to date"/>:null}
+    {notices.data?.map(item=><RecordRow key={item.id} title={item.message} status={item.read_at?undefined:"Unread"} category="sites" icon="bell"
+      onPress={()=>setSelected(item.id)}/>)}
     <Button title="Refresh" variant="secondary" onPress={() => { void notices.refetch(); }} />
-    <Button title="Back" variant="secondary" onPress={onBack} />
+    </Panel>
   </Screen>;
 }

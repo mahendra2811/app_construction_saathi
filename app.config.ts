@@ -84,7 +84,6 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     "expo-secure-store",
-    ["expo-image-picker", { cameraPermission: "Take photos for construction records.", microphonePermission: false }],
     ["expo-sqlite", { enableFTS: false, useSQLCipher: true }],
     ["expo-build-properties", { android: { usesCleartextTraffic: false } }]
   ],

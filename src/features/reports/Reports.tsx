@@ -4,9 +4,11 @@ import { Directory, File, Paths } from "expo-file-system";
 import { fetch } from "expo/fetch";
 import * as Sharing from "expo-sharing";
 import { useState } from "react";
-import { Platform } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { db, queryRpc } from "@/src/infra/supabase";
-import { Button, Copy, Screen } from "@/src/ui/primitives";
+import { Button, Copy, Icon, Screen } from "@/src/ui/primitives";
+import { Panel } from "@/src/ui/techBuilderViews";
+import { colors, font } from "@/src/ui/techBuilderTheme";
 import { useAction } from "@/src/ui/useAction";
 import { Choices, DatePeriod, dateError, dateToday, periodError } from "@/src/ui/workflowFields";
 import type { Workspace } from "../foundation/choices";
@@ -95,18 +97,40 @@ export function Reports({ workspace, onBack }: { workspace: Workspace; onBack: (
     });
   }
 
-  return <Screen title="Excel reports" eyebrow={company}>
-    {!workspace.site_id ? <Choices title="Site" items={[{ id: "", name: "All permitted sites" }, ...(choices.data?.sites ?? [])]} value={site} onChange={(value)=>{action.resetFeedback();setSite(value);}} /> : null}
-    {choices.error ? <Copy error>{choices.error.message}</Copy> : null}
-    <DatePeriod from={from} to={to} showErrors={checked} limit={93} onChange={(nextFrom,nextTo)=>{action.resetFeedback();setFrom(nextFrom);setTo(nextTo);}} />
-    <Copy error={checked&&!sections.length}>Choose one or more sections.</Copy>
-    {options.map((section) => <Button key={section} title={sectionLabels[section]} variant={sections.includes(section) ? "primary" : "secondary"}
-      onPress={() => {action.resetFeedback();setSections((current) => current.includes(section) ? current.filter((item) => item !== section) : [...current, section]);}} />)}
-    {action.error ? <Copy error>{action.error}</Copy> : null}
-    {action.message ? <Copy>{action.message}</Copy> : null}
-    {canSaveDirectly ? <Button title={action.busy ? "Preparing workbook…" : "Save to Downloads"} disabled={action.busy} onPress={() => exportFile("downloads")} /> : null}
-    <Button title="Choose a save folder" variant="secondary" disabled={action.busy} onPress={() => exportFile("folder")} />
-    <Button title="Share workbook" variant="secondary" disabled={action.busy} onPress={() => exportFile("share")} />
-    <Button title="Back" variant="secondary" disabled={action.busy} onPress={() => { if (recent?.exists) recent.delete(); onBack(); }} />
+  return <Screen title="Excel reports" eyebrow={company} onBack={()=>{if(!action.busy){if(recent?.exists)recent.delete();onBack();}}}>
+    <Panel title="Report period" category="reports">
+      {!workspace.site_id?<Choices title="Site" items={[{id:"",name:"All permitted sites"},...(choices.data?.sites??[])]}
+        value={site} onChange={value=>{action.resetFeedback();setSite(value);}}/>:null}
+      {choices.error?<Copy error>{choices.error.message}</Copy>:null}
+      <DatePeriod from={from} to={to} showErrors={checked} limit={93} onChange={(nextFrom,nextTo)=>{action.resetFeedback();setFrom(nextFrom);setTo(nextTo);}}/>
+    </Panel>
+    <Panel title="Sections">
+      {options.map(section=>{
+        const selected=sections.includes(section);
+        return <Pressable key={section} accessibilityRole="checkbox" accessibilityLabel={sectionLabels[section]} accessibilityState={{checked:selected}}
+          style={[styles.option,selected&&styles.selected]} onPress={()=>{
+            action.resetFeedback();
+            setSections(current=>current.includes(section)?current.filter(item=>item!==section):[...current,section]);
+          }}>
+          <View style={styles.check}>{selected?<Icon name="check-circle" color={colors.primary}/>:null}</View>
+          <Text style={styles.label}>{sectionLabels[section]}</Text>
+        </Pressable>;
+      })}
+      {checked&&!sections.length?<Copy error>Choose one or more sections.</Copy>:null}
+    </Panel>
+    <Panel title="Export workbook">
+      {action.error?<Copy error>{action.error}</Copy>:null}
+      {action.message?<Copy>{action.message}</Copy>:null}
+      {canSaveDirectly?<Button title={action.busy?"Preparing workbook…":"Save to Downloads"} icon="download" disabled={action.busy} onPress={()=>exportFile("downloads")}/>:null}
+      <Button title="Choose a save folder" icon="folder" variant="secondary" disabled={action.busy} onPress={()=>exportFile("folder")}/>
+      <Button title="Share workbook" variant="secondary" disabled={action.busy} onPress={()=>exportFile("share")}/>
+    </Panel>
   </Screen>;
 }
+
+const styles=StyleSheet.create({
+  option:{minHeight:56,borderRadius:8,borderWidth:1,borderColor:colors.border,flexDirection:"row",gap:10,alignItems:"center",paddingHorizontal:12},
+  selected:{backgroundColor:colors.primaryTint,borderColor:colors.primaryBorder},
+  check:{borderRadius:5,width:26,height:26,borderWidth:1,borderColor:colors.strongBorder,alignItems:"center",justifyContent:"center",backgroundColor:colors.surface},
+  label:{fontFamily:font.medium,color:colors.ink,fontSize:15,flex:1},
+});

@@ -32,6 +32,7 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 13. [Stage 4 handoff](13-stage-4-handoff.md) — launch features and hosted staging checklist.
 14. [Stage 5 handoff](14-stage-5-handoff.md) — release profiles, Play draft submission and remaining approvals.
 15. [Form validation audit](15-form-validation-audit.md) — Android forms, TechBuilder references, input rules and remaining gaps.
+16. [TechBuilder UI parity](16-techbuilder-ui-parity.md) — non-Home Android screens and verification.
 
 ## Handoff prompt for the new repository
 

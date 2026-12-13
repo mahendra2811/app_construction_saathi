@@ -1,17 +1,30 @@
 import { useState } from "react";
 import { Button, Copy, Field } from "./primitives";
+import { EmptyState, FilterChips, Panel, SectionLink } from "./techBuilderViews";
 
 export type Choice = { id: string; name: string };
 
 export function Choices({ title, items, value, onChange, error }: {
   title: string; items: Choice[]; value?: string; onChange: (id: string) => void; error?: string;
 }) {
-  return <>
-    <Copy>{title}</Copy>
-    {!items.length ? <Copy>No available options.</Copy> : null}
-    {items.map((item) => <Button key={item.id} title={item.name} variant={item.id===value ? "primary":"secondary"} onPress={() => onChange(item.id)} />)}
-    {error ? <Copy error>{error}</Copy> : null}
-  </>;
+  const [expanded,setExpanded]=useState(false);
+  const [search,setSearch]=useState("");
+  if (items.length>7) {
+    const selected=items.find(item=>item.id===value);
+    const matches=items.filter(item=>item.name.toLowerCase().includes(search.trim().toLowerCase()));
+    return <><SectionLink title={title} subtitle={selected?.name??"Choose an option"} category="sites" icon="list-dashes"
+      onPress={()=>{setExpanded(!expanded);setSearch("");}}/>
+      {expanded?<Panel>
+        <Field label={"Search "+title.toLowerCase()} value={search} onChangeText={setSearch}/>
+        {matches.length?matches.slice(0,30).map(item=><SectionLink key={item.id} title={item.name} category="sites"
+          onPress={()=>{onChange(item.id);setExpanded(false);setSearch("");}}/>):<EmptyState category="sites" title="No matching options"/>}
+        {matches.length>30?<Copy>Refine your search to see more options.</Copy>:null}
+      </Panel>:null}
+      {error?<Copy error>{error}</Copy>:null}
+    </>;
+  }
+  if (!items.length) return <><Copy>{title}</Copy><Copy>No available options.</Copy>{error?<Copy error>{error}</Copy>:null}</>;
+  return <><FilterChips label={title} choices={items} value={value} onChange={onChange}/>{error?<Copy error>{error}</Copy>:null}</>;
 }
 
 export function Amount({ title, value, onChange, error }: { title: string; value: string; onChange: (value: string) => void; error?: string }) {
@@ -53,10 +66,12 @@ export function BusinessDate({ value, onChange, error, label = "Business date", 
   const [editing, setEditing] = useState(false);
   const yesterday = daysAgo(1, today);
   return <>
-    <Copy>{label} · {value || "Select a date"}</Copy>
-    <Button title="Today" variant={value === today && !editing ? "primary" : "secondary"} onPress={() => { setEditing(false); onChange(today); }} />
-    {window!==0?<Button title="Yesterday" variant={value === yesterday && !editing ? "primary" : "secondary"} onPress={() => { setEditing(false); onChange(yesterday); }} />:null}
-    {window!==0&&window!==1?<Button title="Other date" variant="secondary" onPress={() => setEditing(!editing)} />:null}
+    <FilterChips label={label+" · "+(value||"Select a date")}
+      choices={[option(today,"Today"),...(window===0?[]:[option(yesterday,"Yesterday")]),...(window===0||window===1?[]:[option("custom","Other date")])]}
+      value={editing?"custom":value} onChange={choice=>{
+        if(choice==="custom"){setEditing(!editing);return;}
+        setEditing(false);onChange(choice);
+      }}/>
     {editing ? <Field label={`${label} (YYYY-MM-DD)`} value={value} onChangeText={onChange} error={error} maxLength={10} /> : error ? <Copy error>{error}</Copy> : null}
   </>;
 }
