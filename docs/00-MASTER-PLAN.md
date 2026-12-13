@@ -15,19 +15,20 @@
 - Launch with Supabase as the only business-data source of truth, including field drafts. Keep only authentication credentials and non-business device preferences locally. Full offline writes, active audio/video capture and push notifications need their own product scope and verification before release. See the [Supabase-only cutover](17-supabase-only-cutover.md).
 - Default to a separate synthetic staging project and a fresh Supabase pilot. Real organizations may use a fresh Android pilot, move to Supabase with an explicit cutover, or share the same Supabase system of record with a migrated web client. See [data and coexistence](04-data-and-coexistence.md).
 
-### Held for a later stage
+### Scope updated by the owner
+
+The owner subsequently expanded the Android request to include all non-photo pages and features audited from TechBuilder. Calculators and Insights are therefore active scope; the table below records only work still held or lacking a settled product contract. This later direction supersedes their earlier hold in the original plan.
 
 | Held feature | First-release scope |
 | --- | --- |
-| Calculators, including all 96 definitions and calculator preferences | Daily construction records and workflow forms. The calculator inventory remains available for a later stage. |
-| Standalone Photo Gallery | Capture and view authorized evidence directly on its expense, fuel, progress, damage or complaint record. |
-| Standalone Insights, custom graphs and advanced analytics | Operational summaries in role Home, work queues, necessary record filters and basic Excel export. |
+| Standalone Photo Gallery and photo capture/picker actions | The owner explicitly asked to remove “Choose proof photo” and “Take proof photo” controls and to ignore photo-only progress. Do not restore these actions without a new request. Keep existing record-level evidence viewing behavior only where already needed. |
+| Attendance marking and leave entry | The TechBuilder audit found no dedicated client flow and the Android backend has no confirmed write contract. Do not infer attendance writes from reports or calculators. |
 | Report email delivery and extra delivery settings | Generate and download/share basic reports using Android. |
 | Marketing, blog, full public documentation and install guides | These stay on the website. The native app keeps essential onboarding, help, privacy, terms and account deletion access. |
 
 Defer implementation, dependencies, navigation entries and release testing for held features. Keep their TechBuilder audit references for later. A new add-on goes into the held list unless it is necessary to complete a daily workflow or fulfill a Play release requirement.
 
-The owner later added the fleet document vault and reminders to Android. The [form validation audit](15-form-validation-audit.md) records the implemented workflows.
+The owner later added the fleet document vault and reminders, then expanded feature parity to Calculators and Insights. The [form validation audit](15-form-validation-audit.md) records the implemented workflows; the [expanded feature pass](20-expanded-feature-parity.md) records the new pages and their verification limits.
 
 ## 2. Technology stack
 

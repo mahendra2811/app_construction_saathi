@@ -1,97 +1,259 @@
-# Construction Saathi Android
+# Construction Saathi for Android
 
-See the [implementation index](docs/README.md) and [parity ledger](docs/09-parity-ledger.md).
+Construction Saathi is an Expo React Native app. Hosted Supabase is the only business-data backend. The Android package IDs are `com.pooniya.cs.development`, `com.pooniya.cs.preview` and `com.pooniya.cs` for development, preview and Play production.
 
-## Android setup with hosted Supabase
+Read the [implementation index](docs/README.md), [parity ledger](docs/09-parity-ledger.md) and [Supabase-only cutover notes](docs/17-supabase-only-cutover.md) for feature scope and backend status.
 
-1. Run `npm ci`.
-2. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the ignored `.env` file. Use the hosted HTTPS project URL and publishable key. Remove any older Supabase overrides from `.env.local`.
-3. Apply the migrations and deploy the Edge Functions to the hosted project. Configure custom SMTP for Supabase Auth and the email provider for staff invitations. See the [release handoff](docs/14-stage-5-handoff.md).
-4. Install the [Supabase Auth email templates](supabase/email-templates/README.md). Start an Android emulator or connect a device and run `npm run android`. Enter the emailed code in the app for signup verification, code sign-in and password recovery.
+## Requirements
 
-Run `npm run lint`, `npm run typecheck` and `npm run build:check` for basic checks. The separate SQL fixture tests use a disposable loopback database. `npm run db:reset` recreates that local database and removes its fixture and test data.
+- Node.js 24 and npm.
+- Android Studio with an Android SDK and emulator, or an Android phone with USB debugging enabled.
+- Expo account access to `@mahi0092/construction_saathi_app` for EAS builds.
+- Supabase access to `construction_saathi_app` (`bcdxiilhitrozxkbzqjk`) for migrations and function deployment.
 
-## Stage 3 database fixture tests
+Install dependencies from the repository root:
 
-Replay pending migrations against the local fixture database before running `npm run db:test:stage3`.
-
-
-
-
-
-# this is local setup for my use case, not the official instructions
-
-<!-- my use case -->
-cd "/Users/pooniya0092/Documents/p_project/a_App/10. Construction_saathi"
-
-## 1. Run locally on Android
-
-Start an Android emulator or connect a phone with USB debugging enabled.
-
+```bash
 npm ci
-adb devices
+npx expo install --check
+```
+
+## Environment setup
+
+For local development, copy `.env.example` to `.env` and fill in the hosted Supabase project URL and its **publishable** key:
+
+```bash
+cp .env.example .env
+```
+
+Required client values:
+
+```dotenv
+EXPO_PUBLIC_SUPABASE_URL=https://bcdxiilhitrozxkbzqjk.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```
+
+Keep `.env` private. The app must only contain the Supabase publishable/legacy anon key. Never put a Supabase secret or `service_role` key in an `EXPO_PUBLIC_` variable or in the Android app. Production config also requires the approved HTTPS app-link, support, privacy, terms and account-deletion URLs; see [.env.example](.env.example) and the [Stage 5 handoff](docs/14-stage-5-handoff.md).
+
+For EAS cloud builds, create the same variables in the Expo project’s `development`, `preview` and `production` environments. Example:
+
+```bash
+npx eas login
+npx eas env:set --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value 'https://bcdxiilhitrozxkbzqjk.supabase.co' --visibility plaintext
+npx eas env:set --environment preview --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value 'YOUR_SUPABASE_PUBLISHABLE_KEY' --visibility sensitive
+npx eas env:list --environment preview
+```
+
+Repeat for `development` and `production` as needed. The publishable key is designed for client use; database permissions must still be enforced by Supabase functions, RLS and grants.
+
+Production builds also require the approved HTTPS links in the `production` EAS environment:
+
+```bash
+npx eas env:set --environment production --name EXPO_PUBLIC_APP_LINK_ORIGIN --value 'https://your-app-domain.example' --visibility plaintext
+npx eas env:set --environment production --name EXPO_PUBLIC_SUPPORT_URL --value 'https://your-app-domain.example/support' --visibility plaintext
+npx eas env:set --environment production --name EXPO_PUBLIC_PRIVACY_URL --value 'https://your-app-domain.example/privacy' --visibility plaintext
+npx eas env:set --environment production --name EXPO_PUBLIC_TERMS_URL --value 'https://your-app-domain.example/terms' --visibility plaintext
+npx eas env:set --environment production --name EXPO_PUBLIC_ACCOUNT_DELETION_URL --value 'https://your-app-domain.example/account-deletion' --visibility plaintext
+```
+
+To pull an EAS environment into an ignored local file:
+
+```bash
+npx eas env:pull --environment development --path .env.local
+```
+
+## Run on an Android emulator or phone
+
+Start an emulator in Android Studio or connect a phone with USB debugging enabled. Check that ADB sees it:
+
+```bash
+adb devices -l
+```
+
+Build and install the development app (`com.pooniya.cs.development`):
+
+```bash
 npm run android -- --device
+```
 
-This builds and installs the Expo development client. Once it’s installed, use npm start for day-to-day JavaScript changes. To check that your Expo dependencies match the SDK, run npx expo install --check. Expo development builds (https://docs.expo.dev/develop/development-builds/create-a-build/)
+Start Metro for subsequent JavaScript and TypeScript changes:
 
-## 2. Build and install the signed staging APK
+```bash
+npm start
+```
 
-The EAS project is linked, and its preview environment already has the hosted Supabase URL and publishable key.
+Useful development commands:
 
-eas env:exec preview 'npm run release:check -- preview'
-eas env:exec preview 'eas build -p android --profile preview'
+```bash
+npx expo start --dev-client --clear  # restart Metro and clear its cache
+npx expo install --check             # check Expo package compatibility
+npm run lint                         # ESLint
+npm run typecheck                    # TypeScript
+npm run build:check                  # Android JavaScript/assets export
+```
 
-Once the new build finishes, install it on an emulator through Expo or download the APK and install it on your phone with adb. The staging APK runs without Metro. Expo APK installation (https://docs.expo.dev/build-reference/apk/)
+`build:check` creates an export bundle; it is not an installable APK and does not check Android signing.
 
-# Expo install on an emulator
-eas build:run -p android --profile preview --latest
+## Supabase CLI and backend changes
 
-# Install the downloaded APK on a connected phone
-adb install -r ~/Downloads/construction-saathi-preview.apk
+The app connects to hosted Supabase. The `supabase/migrations` files are the versioned source for that hosted schema; keep them in the repository. Local Supabase is used only by the disposable SQL integration tests and CI, not by the installed app.
 
-To build that same preview profile on your Mac instead of in the EAS cloud:
+Log in and link the CLI once per machine:
 
+```bash
+npx supabase login
+npx supabase projects list
+npx supabase link --project-ref bcdxiilhitrozxkbzqjk
+```
+
+The link command may ask for the Supabase **database password**. This is not the publishable key or API secret. Check the linked target and migration history before changing the backend:
+
+```bash
+npx supabase projects list
+npx supabase migration list --linked
+npx supabase db push --linked --dry-run
+```
+
+Apply reviewed, pending migrations to the linked Construction Saathi project:
+
+```bash
+npx supabase db push --linked
+```
+
+Deploy updated Edge Functions when their source changes:
+
+```bash
+npx supabase functions list --project-ref bcdxiilhitrozxkbzqjk
+npx supabase functions deploy --project-ref bcdxiilhitrozxkbzqjk
+```
+
+Set a server-only function secret when required (do not use `EXPO_PUBLIC_`):
+
+```bash
+npx supabase secrets set --project-ref bcdxiilhitrozxkbzqjk SECRET_NAME='secret-value'
+```
+
+Supabase Auth email templates are maintained in [supabase/email-templates](supabase/email-templates/README.md) and pasted into the Supabase Dashboard. Never deploy SQL or functions to another project by mistake; check the project reference before each backend change.
+
+### Optional disposable local SQL tests
+
+The Android app does not connect to this local stack. CI uses a throwaway Supabase database to test migrations with fixtures. Run it locally only when working on SQL tests and Docker is available:
+
+```bash
+npm run db:start
+npm run db:reset
+npm run db:test:stage3
+npx supabase stop
+```
+
+`db:reset` deletes and recreates the **local disposable** database. It does not reset the hosted project.
+
+## EAS builds: development, APK and AAB
+
+Check the Expo account and linked project:
+
+```bash
+npx eas login
+npx eas whoami
+npx eas project:info
+```
+
+The checked-in EAS profiles are:
+
+| Profile | App ID | Artifact | Use |
+| --- | --- | --- | --- |
+| `development` | `com.pooniya.cs.development` | Development client APK | Metro and native development |
+| `preview` | `com.pooniya.cs.preview` | APK | Hosted staging and direct installs |
+| `production-apk` | `com.pooniya.cs` | Production-signed APK | Direct installation of the production package |
+| `production` | `com.pooniya.cs` | AAB | Google Play upload |
+
+Build a development client or hosted preview APK:
+
+```bash
+npx eas build --platform android --profile development
+npx eas build --platform android --profile preview
+```
+
+Run the release preflight, then build the production APK for direct device installation:
+
+```bash
+npx eas env:exec production 'npm run release:check -- production-apk'
+npx eas env:exec production 'eas build --platform android --profile production-apk'
+```
+
+Build the Play Store AAB:
+
+```bash
+npx eas env:exec production 'npm run release:check -- production'
+npx eas env:exec production 'eas build --platform android --profile production'
+```
+
+EAS prints a build URL. Download the artifact from that page or use the commands below for the latest preview APK:
+
+```bash
+npx eas build:list --platform android --limit 10
+npx eas build:run --platform android --profile preview --latest
+```
+
+### Build locally with EAS
+
+EAS local builds require Android build tools and Java installed on the Mac. The output folder is ignored by Git.
+
+```bash
 mkdir -p .android-build
-eas env:exec preview \
-  'eas build -p android --profile preview --local --output .android-build/construction-saathi-preview.apk'
-adb install -r .android-build/construction-saathi-preview.apk
+npx eas env:exec preview 'eas build --platform android --profile preview --local --output .android-build/construction-saathi-preview.apk'
+npx eas env:exec production 'eas build --platform android --profile production-apk --local --output .android-build/construction-saathi-production.apk'
+npx eas env:exec production 'eas build --platform android --profile production --local --output .android-build/construction-saathi-production.aab'
+```
 
-## 3. Host the public account deletion page
+APK files can be installed directly. AAB files cannot; Play generates device-specific APKs from the uploaded bundle. **Google Play submissions use the production AAB, not an APK.** The APK profile is for direct installation and verification. [Expo APK build guide](https://docs.expo.dev/build-reference/apk/) · [Expo Android submission guide](https://docs.expo.dev/submit/android/)
 
-The Supabase backend is already hosted. The public deletion page is the remaining web hosting task. Here’s a Vercel example that prepares the page using the Supabase URL in your .env and uploads only the generated page. Vercel deploy CLI (https://vercel.com/docs/cli/deploy)
+## Install, launch and inspect an APK
 
-mkdir -p .android-build/deletion-site
-node --env-file=.env --input-type=module <<'NODE'
-import { readFileSync, writeFileSync } from 'node:fs';
+Install a downloaded APK on the connected device or emulator:
 
-const endpoint = new URL(
-  '/functions/v1/account-deletion',
-  process.env.EXPO_PUBLIC_SUPABASE_URL
-);
-const page = readFileSync('site/account-deletion.html', 'utf8');
+```bash
+adb devices -l
+adb install -r "$HOME/Downloads/construction-saathi-preview.apk"
+```
 
-writeFileSync(
-  '.android-build/deletion-site/index.html',
-  page.replace('ACCOUNT_DELETION_FUNCTION_HTTPS_URL', endpoint.href)
-);
-NODE
+Launch by package ID:
 
-npx vercel deploy .android-build/deletion-site --prod
+```bash
+adb shell monkey -p com.pooniya.cs.preview 1
+```
 
-After deployment, use the final public HTTPS origin below. Use the scheme and hostname only, with no path or trailing slash. Supabase function secrets (https://supabase.com/docs/guides/functions/secrets)
+Useful device commands:
 
-npx supabase secrets set --project-ref bcdxiilhitrozxkbzqjk \
-  ACCOUNT_DELETION_PUBLIC_ORIGIN=https://your-deletion-site.vercel.app
+```bash
+adb shell pm list packages | grep 'com.pooniya.cs'
+adb logcat -s ReactNativeJS Expo
+```
 
-## 4. Build for Google Play
+Use `adb install -r` only for an update signed with the same Android signing key as the installed app. Do not uninstall a build that may contain legacy drafts; uninstalling erases its private app data.
 
-Once production signing and the final HTTPS URLs are configured, build the AAB for com.pooniya.cs. Use the AAB for Play Console and the preview APK for direct device installation. Expo Android submission (https://docs.expo.dev/submit/android/)
+## Google Play release
 
-eas env:exec production 'npm run release:check -- production'
-eas env:exec production 'eas build -p android --profile production'
+Google Play requires the **production AAB**. Before building, configure production EAS variables and credentials, complete release preflight, and confirm that the Play listing exists for `com.pooniya.cs`. Build the AAB using the `production` profile above.
 
-For the basic checks you requested:
+Submit the AAB as an internal **draft** (the checked-in `internal-draft` profile does not send it for review):
 
+```bash
+npx eas env:exec production 'APP_VARIANT=production eas submit --platform android --profile internal-draft --path .android-build/construction-saathi-production.aab'
+```
+
+If the AAB was built in EAS cloud, download it first and replace the path with the downloaded file. The first Play upload may require completing Play Console and Google service-account setup. Review and rollout are separate actions performed in Play Console. [Expo Play submission guide](https://docs.expo.dev/submit/android/) · [Play Console release overview](https://support.google.com/googleplay/android-developer/answer/9859348)
+
+## Common project checks
+
+```bash
+npm ci
+npx expo install --check
 npm run lint
 npm run typecheck
-npm run build:check 
+npm run build:check
+npm run release:check -- preview
+npx supabase migration list --linked
+```
+
+See the [release handoff](docs/14-stage-5-handoff.md) for release prerequisites, signing and remaining Play Console tasks.

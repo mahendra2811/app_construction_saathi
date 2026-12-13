@@ -69,12 +69,28 @@ await fleet(driver,driverGrant,"fill",{vehicle,date:today,litres:"5",reading:"11
 await fleet(driver,driverGrant,"fill",{vehicle,date:today,litres:"7.5",reading:"113",hours:"25",source:"SELF_PAY",amountPaise:"800"});
 await assert.rejects(fleet(driver,driverGrant,"fill",{vehicle,date:today,litres:"1",reading:"113",hours:"25",source:"SITE_STOCK",amountPaise:"50"}),/payment source/);
 const requestId=await money(worker,workerGrant,"expense_request",{date:today,amountPaise:"12345",category:"SUPPLIES",note:"Fixture supplies"});
-await denied(manager,"money_save",{p_grant:managerGrant,p_action:"decide_expense",p_id:key(),p_data:{request:requestId,decision:"APPROVED"}});
+const ownerNotices=()=>rpc(ownerDb,"field_notifications",{p_grant:grantA});
+const proofPermission=(client,grant)=>rpc(client,"record_proof_upload_allowed",{p_grant:grant,p_kind:"request",p_record:requestId});
+assert.equal(await proofPermission(worker,workerGrant),true);
+assert.equal(await proofPermission(ownerDb,grantA),false);
+
+assert.equal((await ownerNotices()).find((row)=>row.record_id===requestId)?.needs_action,true);
+await denied(ownerDb,"mark_workspace_notifications_read",{p_grant:grantB});
+await rpc(ownerDb,"mark_workspace_notifications_read",{p_grant:grantA});
+const readOwnerNotice=(await ownerNotices()).find((row)=>row.record_id===requestId);
+assert(readOwnerNotice?.read_at);
+assert.equal(readOwnerNotice.needs_action,true);
+const otherNotice=(await rpc(accountant,"field_notifications",{p_grant:accountantGrant})).find((row)=>row.record_id===requestId);
+assert.equal(otherNotice?.read_at,null);
+
+await denied(worker,"money_save",{p_grant:workerGrant,p_action:"decide_expense",p_id:key(),p_data:{request:requestId,decision:"APPROVED"}});
 const approvals=await Promise.allSettled([
   money(accountant,accountantGrant,"decide_expense",{request:requestId,decision:"APPROVED",category:"REPAIR"}),
   money(ownerDb,grantA,"decide_expense",{request:requestId,decision:"APPROVED",category:"REPAIR"}),
 ]);
 assert.equal(approvals.filter((result)=>result.status==="fulfilled").length,1);
+assert.equal((await ownerNotices()).find((row)=>row.record_id===requestId)?.needs_action,false);
+assert.equal(await proofPermission(worker,workerGrant),false);
 const desk=await moneyView(ownerDb,grantA,siteA);
 assert.equal(desk.entries.filter((entry)=>entry.id===requestId).length,1);
 assert.equal(desk.entries.find((entry)=>entry.id===requestId).state,"VERIFIED");

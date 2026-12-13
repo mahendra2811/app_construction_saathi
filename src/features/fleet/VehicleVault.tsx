@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import * as DocumentPicker from "expo-document-picker";
@@ -29,6 +30,8 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
   const action=useAction();
   const [draft,setDraft]=useState<Draft>();
   const [file,setFile]=useState<DocumentPicker.DocumentPickerAsset>();
+  const [dirty, setDirty] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [checked,setChecked]=useState(false);
   const [confirm,setConfirm]=useState(false);
   const key=["vehicle-vault",account,grant,vehicle];
@@ -40,7 +43,7 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
     if (file?.uri) {
       try { const picked=new File(file.uri); if(picked.exists)picked.delete(); } catch { /* Cache can be evicted. */ }
     }
-    setDraft(next);setFile(undefined);setChecked(false);setConfirm(false);action.resetFeedback();
+    setDirty(false);setDraft(next);setFile(undefined);setChecked(false);setConfirm(false);action.resetFeedback();
   }
 
   async function refresh() {
@@ -59,13 +62,13 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
     const leadIssue=draft.mode==="reminder"&&(!Number.isInteger(draft.record.leadDays)||draft.record.leadDays<0||draft.record.leadDays>365)
       ?"Enter a whole number from 0 to 365.":undefined;
     const setDocument=(change:Partial<VaultDocument>)=>{
-      if(draft.mode==="document"){action.resetFeedback();setDraft({...draft,record:{...draft.record,...change}});}
+      if(draft.mode==="document"){setDirty(true);action.resetFeedback();setDraft({...draft,record:{...draft.record,...change}});}
     };
     const setReminder=(change:Partial<Reminder>)=>{
-      if(draft.mode==="reminder"){action.resetFeedback();setDraft({...draft,record:{...draft.record,...change}});}
+      if(draft.mode==="reminder"){setDirty(true);action.resetFeedback();setDraft({...draft,record:{...draft.record,...change}});}
     };
     const store=workspaceStorage(grant,"vehicle-documents");
-    const saveAction=<Button title="Save" disabled={action.busy} onPress={()=>{
+    const saveAction=<Button title={uploading?"Uploading attachment…":action.busy?"Saving…":"Save"} busy={action.busy} onPress={()=>{
         setChecked(true);
         if(titleIssue||dateIssue||leadIssue)return;
         action.run(async()=>{
@@ -73,15 +76,20 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
           if(draft.mode==="document"&&file){
             const picked=new File(file.uri);
             if(!picked.exists)throw new Error("Document details were saved. Choose the attachment again.");
-            const upload=await store.upload(path,await picked.arrayBuffer(),{contentType:file.mimeType,upsert:true});
-            if(upload.error)throw new Error("Document details were saved. Retry the attachment upload. "+upload.error.message);
+            setUploading(true);
+            try {
+              const upload=await store.upload(path,await picked.arrayBuffer(),{contentType:file.mimeType,upsert:true});
+              if(upload.error) throw new Error("Document details were saved. Retry the attachment upload.");
+            } finally {
+              setUploading(false);
+            }
           }
           await refresh();
           open();
         });
       }}/>;
     return <Screen title={draft.mode==="document"?"Vehicle document":"Vehicle reminder"} parent={"Fleet / "+registration}
-      appearance="form" onBack={()=>{if(!action.busy)open();}} footer={saveAction}>
+      appearance="form" unsaved={dirty} navigationDisabled={action.busy} pending={uploading ? "Uploading attachment" : undefined} onBack={()=>open()} footer={saveAction}>
       <Panel category="fleet">
       <Field label="Title" value={record.title} maxLength={120} error={checked?titleIssue:undefined}
         onChangeText={title=>draft.mode==="document"?setDocument({title}):setReminder({title})}/>
@@ -99,6 +107,7 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
             if(!picked.mimeType||!mimes.includes(picked.mimeType))throw new Error("Choose a PDF, JPEG or PNG.");
             if((picked.size??new File(picked.uri).size)>5242880)throw new Error("Choose a file up to 5 MB.");
             if(file) { const oldFile=new File(file.uri); if(oldFile.exists)oldFile.delete(); }
+            setDirty(true);
             setFile(picked);
           })}/>
         {draft.record.path?<Button title="Open attachment" variant="secondary" disabled={action.busy} onPress={()=>action.run(async()=>{
@@ -135,7 +144,7 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
     </Screen>;
   }
 
-  return <Screen title="Documents and reminders" parent={"Fleet / "+registration} onBack={onBack}>
+  return <Screen title="Documents and reminders" parent={"Fleet / "+registration} onBack={onBack} refresh={queryRefresh(query)}>
     {query.isPending?<Loading/>:null}{query.error?<Copy error>{query.error.message}</Copy>:null}
     <Panel title="Vehicle documents">
       <Button title="Add document" icon="plus" onPress={()=>open({mode:"document",record:{id:Crypto.randomUUID(),kind:"INSURANCE",title:"",expiresOn:null,notes:null,path:null}})}/>
@@ -162,14 +171,13 @@ export function FleetReminders({account,grant,site,onBack}:{account:string;grant
     return result;
   }});
   const visible=(query.data??[]).filter(item=>horizon==="all"||(horizon==="late"?item.daysUntilDue<0:item.daysUntilDue<=Number(horizon)));
-  return <Screen title="Fleet reminders" parent="Fleet" onBack={onBack}>
+  return <Screen title="Fleet reminders" parent="Fleet" onBack={onBack} refresh={queryRefresh(query)}>
     <Choices title="When" items={[option("all","Everything"),option("late","Late only"),option("7","Next 7 days"),option("30","Next 30 days"),option("90","Next 90 days")]} value={horizon} onChange={setHorizon}/>
     <Panel title="Upcoming and overdue">
     {query.isPending?<Loading/>:null}{query.error?<Copy error>{query.error.message}</Copy>:null}
     {!query.isPending&&!query.error&&!visible.length?<EmptyState category="fleet" title={horizon==="late"?"No overdue reminders":"No reminders in this period"}/>:null}
     {visible.map(item=><RecordRow key={item.id} title={item.title} subtitle={item.registration+" · "+item.dueOn}
       category="fleet" icon="clock" status={item.daysUntilDue<0?"Overdue":"Upcoming"}/>)}
-    <Button title="Refresh" variant="secondary" onPress={()=>{void query.refetch();}}/>
     </Panel>
   </Screen>;
 }

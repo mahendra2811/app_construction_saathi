@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import * as Crypto from "expo-crypto";
@@ -49,6 +50,8 @@ export function SiteContactsSettings({
   return (
     <Screen
       title="Emergency contacts"
+      refresh={queryRefresh(contacts)}
+      unsaved={Boolean(draft)}
       parent="Company admin"
       onBack={() => {
         if (!action.busy) onBack();
@@ -103,7 +106,7 @@ export function SiteContactsSettings({
             />
           </Panel>
         ))}
-        {!rows.length && !contacts.isPending ? <Copy>No emergency contacts added.</Copy> : null}
+        {!rows.length && contacts.isSuccess ? <Copy>No emergency contacts added.</Copy> : null}
         <Button
           title="Add contact"
           variant="secondary"

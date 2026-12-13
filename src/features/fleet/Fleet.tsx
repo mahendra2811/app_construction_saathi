@@ -1,3 +1,5 @@
+import { useFieldFocus } from "@/src/ui/useFieldFocus";
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
@@ -5,7 +7,7 @@ import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { EmptyState, Metric, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
 import { useAction } from "@/src/ui/useAction";
-import { ViewProof } from "@/src/ui/ViewProof";
+import { ViewProof, type ProofKind } from "@/src/ui/ViewProof";
 import { Amount, BusinessDate, Choices, HistoryPeriod, businessDateError, dateError, dateToday, option, type Choice, type HistoryRange } from "@/src/ui/workflowFields";
 import type { Workspace } from "../foundation/choices";
 import { moneyAmountError, rupees, toPaise } from "../money/paise";
@@ -47,7 +49,10 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
   const role=workspace.role;
   const cache=useQueryClient();
   const job=useAction();
+  const { fieldRef, focusInvalid } = useFieldFocus();
+  const [dirty, setDirty] = useState(false);
   const [site,setSite]=useState<string>();
+  const [proofRecord, setProofRecord] = useState<{ kind: ProofKind; id: string; title: string }>();
   const [fuelView,setFuelView]=useState<"records"|"fills"|undefined>(shortcut?.view);
   const [range,setRange]=useState<HistoryRange>();
   const [tripRange,setTripRange]=useState<HistoryRange>();
@@ -95,10 +100,11 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     Object.values(documentDates).some(value=>value.trim()&&dateError(value.trim()));
   const clean = (values:Record<string,string>) => Object.fromEntries(Object.entries(values).flatMap(([key,value])=>value.trim()?[[key,value.trim()]]:[]));
   const metadata = (fields:VehicleField[]) => <VehicleMetadata fields={fields} values={vehicleValues} documents={documentDates} checked={checked}
-    onValue={(key,value)=>{job.resetFeedback();setVehicleValues(previous=>({...previous,[key]:value}));}}
-    onDate={(key,value)=>{job.resetFeedback();setDocumentDates(previous=>({...previous,[key]:value}));}}/>;
-  const feedback=<>{job.error?<Copy error>{job.error}</Copy>:null}{job.message?<Copy>{job.message}</Copy>:null}{job.busy?<Loading/>:null}</>;
+    onValue={(key,value)=>{job.resetFeedback();setDirty(true);setVehicleValues(previous=>({...previous,[key]:value}));}}
+    onDate={(key,value)=>{job.resetFeedback();setDirty(true);setDocumentDates(previous=>({...previous,[key]:value}));}}/>;
+  const feedback=<>{job.error?<Copy error>{job.error}</Copy>:null}{job.message?<Copy announce>{job.message}</Copy>:null}{job.busy?<Loading/>:null}</>;
   function start(action:Action,values:Record<string,string>={}) {
+    setDirty(false);
     job.resetFeedback();
     setChecked(false);
     setTypeFields([]);setVehicleValues({});setDocumentDates({});
@@ -110,9 +116,8 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       ...(existingDay?.note?{note:existingDay.note}:{}),...values}});
   }
 
-  if (!data) return <Screen title={page==="fleet"?"Fleet":"Diesel and fuel"}>
-    {query.error?<Copy error>{query.error.message}</Copy>:<Loading/>}
-    <Button title="Refresh" onPress={()=>{void query.refetch();}}/>
+  if (!data) return <Screen title={page==="fleet"?"Fleet":"Diesel and fuel"} onBack={onBack} refresh={queryRefresh(query)}>
+    {query.error?<Copy error>{query.error.message}</Copy>:query.isPaused?<Copy>Reconnect to load fleet and fuel records.</Copy>:<Loading label="Loading fleet records" skeleton/>}
     <Button title="Back" variant="secondary" onPress={onBack}/>
   </Screen>;
 
@@ -153,7 +158,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     {feedback}
   </Screen>;
 
-  if (tripsOpen) return <Screen title="Trip history" parent="Fleet" onBack={()=>setTripsOpen(false)}>
+  if (tripsOpen) return <Screen title="Trip history" parent="Fleet" refresh={queryRefresh(trips)} onBack={()=>setTripsOpen(false)}>
     <HistoryPeriod range={tripRange} onChange={setTripRange} today={data.businessDate}/>
     {trips.isPending?<Loading/>:null}{trips.error?<Copy error>{trips.error.message}</Copy>:null}
     <Panel title="Trips">
@@ -161,12 +166,18 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       {trips.data?.map(item=><RecordRow key={item.id} title={item.from_text+" to "+item.to_text}
         subtitle={[item.business_date,nameOf(item.vehicle_id),item.purpose].filter(Boolean).join(" · ")} category="fleet"/>)}
     </Panel>
-    <Button title="Refresh" variant="secondary" onPress={()=>{void trips.refetch();}}/>
+  </Screen>;
+
+  if (proofRecord) return <Screen title={proofRecord.title} parent="Diesel and fuel" onBack={() => setProofRecord(undefined)}>
+    <Panel title="Record evidence" category="fuel">
+      <ViewProof key={proofRecord.id} grant={grant} kind={proofRecord.kind} record={proofRecord.id} />
+    </Panel>
   </Screen>;
 
   if (form) {
     const {action,id,values}=form;
     const set=(key:string,value:string)=>{
+      setDirty(true);
       job.resetFeedback();
       const next={...values,[key]:value};
       if (key==="vehicle") { delete next.driver; delete next.reading; delete next.hours; }
@@ -235,10 +246,10 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       note:(voiding||values.decision==="FLAGGED")&&!values.note?.trim()?"Enter a reason.":
         (values.note?.trim().length??0)>2000?"Keep notes to 2,000 characters.":undefined,
     };
-    const field=(key:string,label:string)=><Field label={label} value={values[key]??""} error={checked?errors[key]:undefined} onChangeText={(value)=>set(key,value)}/>;
-    const amount=(key:string,label:string)=><Amount title={label} value={values[key]??""} error={checked?errors[key]:undefined} onChange={(value)=>set(key,value)}/>;
+    const field=(key:string,label:string)=><Field ref={fieldRef(key)} label={label} value={values[key]??""} error={checked?errors[key]:undefined} onChangeText={(value)=>set(key,value)}/>;
+    const amount=(key:string,label:string)=><Amount inputRef={fieldRef(key)} title={label} value={values[key]??""} error={checked?errors[key]:undefined} onChange={(value)=>set(key,value)}/>;
     const pick=(key:string,title:string,items:Choice[])=><Choices title={title} items={items} value={values[key]} error={checked?errors[key]:undefined} onChange={(value)=>set(key,value)}/>;
-    const saveAction=<Button title={voiding?"Confirm void":"Save"} variant={voiding?"danger":"primary"} disabled={job.busy} onPress={()=>{setChecked(true);if(Object.values(errors).some(Boolean)||(action==="vehicle"&&invalidMetadata(fieldsForVehicle))) return;job.run(async()=>{
+    const saveAction=<Button title={job.busy?"Saving…":voiding?"Confirm void":"Save"} variant={voiding?"danger":"primary"} busy={job.busy} onPress={()=>{setChecked(true);if(Object.values(errors).some(Boolean)||(action==="vehicle"&&invalidMetadata(fieldsForVehicle))) { focusInvalid(errors); return; } job.run(async()=>{
         const {price,total,...rest}=values;
         const payload:Record<string,unknown>=clean(rest);
         if (action==="type") payload.fields=normalizedTypeFields;
@@ -253,11 +264,11 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
         await Promise.all(["fleet","fleet-trips","vehicle-detail","money","home"].map((area)=>cache.invalidateQueries({queryKey:[area,account]})));
         return "Saved.";
       });}}/>;
-    return <Screen title={titles[action]} parent={page==="fleet"?"Fleet":"Diesel and fuel"} appearance="form"
+    return <Screen title={titles[action]} parent={page==="fleet"?"Fleet":"Diesel and fuel"} appearance="form" navigationDisabled={job.busy} unsaved={dirty}
       onBack={()=>{if(!job.busy){setForm(undefined);job.resetFeedback();}}} footer={saveAction}>
       <Panel category={page==="fleet"?"fleet":"fuel"}>
       {action==="type"?<>{field("name","Type name")}{pick("tracking","Meter type",[option("KM","Kilometres"),option("HOURS","Hours"),option("BOTH","Kilometres and hours")])}
-        <VehicleTypeFields fields={typeFields} checked={checked} onChange={(value)=>{job.resetFeedback();setTypeFields(value);}} onAdd={()=>setTypeFields(previous=>[...previous,{key:"field_"+Crypto.randomUUID().replaceAll("-",""),label:"",type:"text",required:false}])}/>
+        <VehicleTypeFields fields={typeFields} checked={checked} onChange={(value)=>{setDirty(true);job.resetFeedback();setTypeFields(value);}} onAdd={()=>{setDirty(true);setTypeFields(previous=>[...previous,{key:"field_"+Crypto.randomUUID().replaceAll("-",""),label:"",type:"text",required:false}]);}}/>
         {checked&&errors.fields?<Copy error>{errors.fields}</Copy>:null}</>:null}
       {action==="vehicle"?<>{field("registration","Registration")}
         <Field label="Vehicle name (optional)" value={values.name??""} onChangeText={(value)=>set("name",value)} error={checked?errors.vehicleName:undefined}/>
@@ -268,7 +279,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       {vehiclePicker?pick("vehicle","Vehicle",candidates.map((item)=>option(item.id,`${item.registration}${item.name?` · ${item.name}`:""}`))):null}
       {action==="assign"?pick("driver","Driver",data.drivers.filter((item)=>item.site_id===vehicle?.site_id)):null}
       {action==="switch_decision"?pick("decision","Decision",role==="driver"?[option("CANCELLED","Cancel my request")]:[option("APPROVED","Approve switch"),option("REJECTED","Reject switch")]):null}
-      {hasDate?<BusinessDate value={values.date??""} today={data.businessDate} window={window} onChange={(value)=>set("date",value)} error={checked?errors.date:undefined}/>:null}
+      {hasDate?<BusinessDate inputRef={fieldRef("date")} value={values.date??""} today={data.businessDate} window={window} onChange={(value)=>set("date",value)} error={checked?errors.date:undefined}/>:null}
       {action==="evening"&&vehicleDay&&vehicle?<Copy>Start reading · {vehicle.tracking==="HOURS"?`${vehicleDay.start_reading} hours`:`${vehicleDay.start_reading} km`}{vehicle.tracking==="BOTH"?` · ${vehicleDay.start_hours} hours`:""}</Copy>:null}
       {["purchase","issue","fill"].includes(action)?amount("litres","Litres"):null}
       {availableStock!==null&&Number(values.litres)>availableStock?<Button title="Refresh diesel stock" variant="secondary" disabled={query.isFetching||job.busy} onPress={()=>{void query.refetch();}}/>:null}
@@ -292,7 +303,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     </Screen>;
   }
 
-  if(page==="fuel"&&!fuelView) return <Screen title="Diesel and fuel" eyebrow={workspace.site_name??workspace.company_name} onBack={onBack}>
+  if(page==="fuel"&&!fuelView) return <Screen title="Diesel and fuel" eyebrow={workspace.site_name??workspace.company_name} onBack={onBack} refresh={queryRefresh(query)}>
     {feedback}{query.error?<Copy error>{query.error.message}</Copy>:null}
     {!workspace.site_id&&data.sites.length>1?<Choices title="Filter site" items={[option("all","All sites"),...data.sites]} value={site??"all"}
       onChange={value=>setSite(value==="all"?undefined:value)}/>:null}
@@ -307,7 +318,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     </Panel>
   </Screen>;
 
-  return <Screen title={page==="fleet"?"Fleet":fuelView==="records"?"Diesel records":"Fuel fills"}
+  return <Screen refresh={queryRefresh(query)} title={page==="fleet"?"Fleet":fuelView==="records"?"Diesel records":"Fuel fills"}
     eyebrow={workspace.site_name??workspace.company_name} parent={page==="fuel"?"Diesel and fuel":undefined} onBack={page==="fleet"?onBack:()=>setFuelView(undefined)}>
     {feedback}
     {query.error?<Copy error>{query.error.message}</Copy>:null}
@@ -347,7 +358,8 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       <Panel title="Diesel issues">
         {!data.issues.length?<EmptyState category="fuel" title="No diesel issues in this period"/>:null}
         {data.issues.map(item=><RecordRow key={item.id} title={nameOf(item.vehicle_id)} subtitle={item.business_date}
-          category="fuel" amount={item.litres+" L"} status={item.voided_at?"Void":item.review??item.ack}/>)}
+          category="fuel" amount={item.litres+" L"} status={item.voided_at?"Void":item.review??item.ack}
+          onPress={() => setProofRecord({ kind: "issue", id: item.id, title: nameOf(item.vehicle_id) })}/>)}
       </Panel>
       {role==="driver"?data.issues.filter((item)=>item.ack==="PENDING"&&!item.voided_at).map((item)=><Button key={item.id} title={`Acknowledge ${item.litres} L · ${nameOf(item.vehicle_id)}`} variant="secondary"
         onPress={()=>start("acknowledge",{issue:item.id,vehicle:item.vehicle_id,decision:"CONFIRMED"})}/>):null}
@@ -357,7 +369,8 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
         {!data.purchases.length?<EmptyState category="fuel" title="No diesel purchases in this period"/>:null}
         {data.purchases.map(item=><RecordRow key={item.id} title={item.litres+" L purchased"}
           subtitle={item.business_date+" · "+item.remaining+" L remaining"} category="fuel"
-          amount={item.total_paise?rupees(item.total_paise):undefined} status={item.voided_at?"Void":undefined}/>)}
+          amount={item.total_paise?rupees(item.total_paise):undefined} status={item.voided_at?"Void":undefined}
+          onPress={() => setProofRecord({ kind: "purchase", id: item.id, title: item.litres + " L purchased" })}/>)}
       </Panel>
       {operator?data.issues.filter((item)=>item.review!=="VERIFIED"&&!item.voided_at).map((item)=><Button key={item.id}
         title={`Void issue · ${item.litres} L · ${nameOf(item.vehicle_id)}`} variant="secondary" onPress={()=>start("void_issue",{record:item.id})}/>):null}
@@ -368,12 +381,12 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
         {!data.fills.length?<EmptyState category="fuel" title="No fuel fills in this period"/>:null}
         {data.fills.map(item=><RecordRow key={item.id} title={nameOf(item.vehicle_id)} category="fuel" status={item.review??undefined}
           subtitle={item.business_date+" · "+item.source.toLowerCase().replaceAll("_"," ")+" · "+item.litres+" L"}
-          amount={item.amount_paise?rupees(item.amount_paise):undefined}/>)}
+          amount={item.amount_paise?rupees(item.amount_paise):undefined}
+          onPress={() => setProofRecord({ kind: "fill", id: item.id, title: nameOf(item.vehicle_id) })}/>)}
       </Panel>
       {reviewer?data.fills.filter((item)=>item.review!=="VERIFIED").map((item)=><Button key={item.id} title={`Review fill · ${nameOf(item.vehicle_id)}`} variant="secondary"
         onPress={()=>start("review_fill",{record:item.id,decision:"VERIFIED"})}/>):null}
       </>}
     </>}
-    <Button title="Refresh" variant="secondary" onPress={()=>{void query.refetch();}}/>
   </Screen>;
 }

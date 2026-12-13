@@ -1,7 +1,12 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Image } from "react-native";
+import type { File } from "expo-file-system";
+import { chooseEvidencePhoto, removeCachedPhoto, uploadEvidencePhoto } from "@/src/infra/evidence";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import { TextInput } from "react-native";
+import { EvidencePhoto } from "@/src/ui/EvidencePhoto";
+import { PhotoAttachment } from "@/src/ui/PhotoAttachment";
 import { clearDrafts, readDraft, saveDraft } from "@/src/infra/drafts";
 import { queryRpc, workspaceStorage } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
@@ -26,6 +31,7 @@ type Bootstrap = {
   materials: Material[];
   businessDate?: string;
   backdateDays?: number | null;
+  photosEnabled?: boolean;
 };
 type Entry = {
   id: string;
@@ -121,6 +127,18 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
   const [note, setNote] = useState("");
   const [confirmation, setConfirmation] = useState<"RESOLVED" | "WITHDRAWN">();
   const [viewPhoto, setViewPhoto] = useState<string>();
+  const [attachments, setAttachments] = useState<Record<string, File>>({});
+  const attachmentFiles = useRef(attachments);
+  useEffect(() => { attachmentFiles.current = attachments; }, [attachments]);
+  useEffect(() => () => {
+    for (const file of Object.values(attachmentFiles.current)) removeCachedPhoto(file);
+  }, []);
+  const [savedRecord, setSavedRecord] = useState(false);
+  const savedPhotoPaths = useRef<Record<string, string> | null>(null);
+  const uploadedSlots = useRef(new Set<string>());
+  const [uploading, setUploading] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const description = useRef<ComponentRef<typeof TextInput>>(null);
   const bootstrap = useBootstrap(props, workspace.site_id);
   const queryKey = ["field-history", account, grant, kind, filter, range?.from, range?.to];
   const history = useInfiniteQuery({
@@ -181,7 +199,6 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
     if (!showInitialRecord.current || !initialDate) return;
     let active = true;
     void readDraft<Draft>(account, grant, kind)
-      .catch(() => null)
       .then(async (saved) => {
         if (!active) return;
         showInitialRecord.current = false;
@@ -190,8 +207,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       .catch((reason: unknown) => {
         if (!active) return;
         showInitialRecord.current = false;
-        setDraftLoadError(reason instanceof Error ? reason.message : "Could not load the saved draft.");
-        setDraft(emptyDraft());
+        setDraftLoadError(reason instanceof Error ? reason.message : "Could not load the saved draft. Reopen the form to retry.");
       });
     return () => {
       active = false;
@@ -203,12 +219,18 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
     <>
       {draftLoadError ? <Copy error>{draftLoadError}</Copy> : null}
       {action.error ? <Copy error>{action.error}</Copy> : null}
-      {action.message ? <Copy>{action.message}</Copy> : null}
+      {action.message ? <Copy announce>{action.message}</Copy> : null}
       {action.busy ? <Loading /> : null}
     </>
   );
+  function clearAttachments() {
+    for (const file of Object.values(attachments)) removeCachedPhoto(file);
+    setAttachments({});
+  }
   if (draft) {
     const update = (next: Partial<Draft>) => {
+      if (savedRecord || action.busy) return;
+      setDirty(true);
       action.resetFeedback();
       setDraft({ ...draft, ...next });
     };
@@ -226,11 +248,14 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
           : undefined;
     const saveAction = (
       <Button
-        title="Submit"
-        disabled={action.busy}
+        title={uploading ? "Uploading photos…" : action.busy ? "Submitting…" : savedRecord ? "Retry" : "Submit"}
+        busy={action.busy}
         onPress={() => {
           setChecked(true);
-          if (dateIssue || textIssue || scopeIssue) return;
+          if (dateIssue || textIssue || scopeIssue) {
+            if (textIssue && !dateIssue && !scopeIssue) description.current?.focus();
+            return;
+          }
           action.run(async () => {
             const scoped = {
               p_grant: grant,
@@ -238,9 +263,9 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
               p_date: draft.date,
               p_text: draft.text.trim(),
               p_severity: kind === "damage" ? draft.severity : null,
-              p_slots: [],
+              p_slots: Object.keys(attachments),
             };
-            await queryRpc<{ photos: Record<string, string> }>(
+            const photos = savedPhotoPaths.current ?? (await queryRpc<{ photos: Record<string, string> }>(
               vehicleDamage ? "report_vehicle_damage" : "save_field_record",
               vehicleDamage
                 ? { ...scoped, p_vehicle: draft.vehicle }
@@ -250,8 +275,35 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
                     p_site: draft.site,
                     p_target: kind === "complaint" ? draft.target : null,
                   }
-            );
-            await clearDrafts(account, grant, kind);
+            )).photos;
+            savedPhotoPaths.current = photos;
+            setSavedRecord(true);
+            if (Object.keys(attachments).length) {
+              setUploading(true);
+              try {
+                for (const [slot, attachment] of Object.entries(attachments)) {
+                  if (uploadedSlots.current.has(slot)) continue;
+                  const path = photos[slot];
+                  if (!path) throw new Error("The photo slot is no longer available.");
+                  await uploadEvidencePhoto(grant, path, attachment);
+                  uploadedSlots.current.add(slot);
+                }
+              } catch {
+                throw new Error("The record was saved. Retry photo upload before leaving this form.");
+              } finally {
+                setUploading(false);
+              }
+            }
+            try {
+              await clearDrafts(account, grant, kind);
+            } catch {
+              return "The record was submitted, but the saved draft could not be cleared. Tap Retry to finish.";
+            }
+            setDirty(false);
+            clearAttachments();
+            savedPhotoPaths.current = null;
+            uploadedSlots.current.clear();
+            setSavedRecord(false);
             setDraft(undefined);
             setChecked(false);
             await Promise.all([
@@ -274,8 +326,17 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
         }
         parent={titles[kind]}
         appearance="form"
+        navigationDisabled={action.busy}
+        pending={uploading ? "Uploading record photos" : undefined}
+        unsaved={dirty}
         onBack={() => {
           if (!action.busy) {
+            setDirty(false);
+            clearAttachments();
+            savedPhotoPaths.current = null;
+            uploadedSlots.current.clear();
+            if (savedRecord) void cache.invalidateQueries({ queryKey: ["field-history", account] });
+            setSavedRecord(false);
             setChecked(false);
             action.resetFeedback();
             setDraft(undefined);
@@ -361,22 +422,50 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
           <Field
             label={kind === "progress" ? "What work was completed?" : "Describe the issue"}
             multiline
+            ref={description}
+            editable={!savedRecord && !action.busy}
             value={draft.text}
             maxLength={4000}
             onChangeText={(text) => update({ text })}
             error={checked ? textIssue : undefined}
           />
+          {bootstrap.data?.photosEnabled || Object.keys(attachments).length ? <>
+            <Copy>Photos are uploaded when you submit.</Copy>
+            {(kind === "progress" ? [["site", "Site photo"], ["bill", "Bill photo"]] : [["evidence", "Evidence photo"]]).map(([slot, label]) => {
+              if (!slot || !label) return null;
+              return <PhotoAttachment key={slot} label={label} photo={attachments[slot]}
+                disabled={action.busy} readOnly={savedRecord}
+                onPick={(source) => action.run(async () => {
+                  const photo = await chooseEvidencePhoto(source);
+                  if (!photo) return;
+                  removeCachedPhoto(attachments[slot]);
+                  setDirty(true);
+                  setAttachments((current) => ({ ...current, [slot]: photo }));
+                  return "Photo selected.";
+                })}
+                onRemove={() => {
+                  removeCachedPhoto(attachments[slot]);
+                  setAttachments((current) => {
+                    const next = { ...current };
+                    delete next[slot];
+                    return next;
+                  });
+                }} />;
+            })}
+          </> : null}
+          {Object.keys(attachments).length && !savedRecord ? <Copy>Remove the photos to save a draft, or submit to upload them.</Copy> : null}
           {feedback}
           <Button
             title="Save draft"
             variant="secondary"
-            disabled={action.busy}
+            disabled={action.busy || savedRecord || Object.keys(attachments).length > 0}
             onPress={() =>
               action.run(async () => {
                 await saveDraft(account, grant, kind, draft);
+                setDirty(false);
                 setDraft(undefined);
                 setChecked(false);
-                return "Draft saved to Supabase.";
+                return "Draft saved. Reopen this form to continue.";
               })
             }
           />
@@ -419,6 +508,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
               variant="secondary"
               onPress={() =>
                 action.run(async () => {
+                  setViewPhoto(undefined);
                   const { data, error } = await workspaceStorage(grant).createSignedUrl(path, 30);
                   if (error || !data) throw new Error("This photo is unavailable.");
                   setViewPhoto(data.signedUrl);
@@ -426,14 +516,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
               }
             />
           ))}
-          {viewPhoto ? (
-            <Image
-              source={{ uri: viewPhoto }}
-              accessibilityLabel="Record photo"
-              style={{ height: 240, width: "100%" }}
-              resizeMode="contain"
-            />
-          ) : null}
+          {viewPhoto ? <EvidencePhoto key={viewPhoto} uri={viewPhoto} label="Record photo" /> : null}
           {active.status === "OPEN" &&
           kind !== "progress" &&
           !active.own &&
@@ -552,6 +635,21 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       title={kind === "progress" ? "Progress history" : titles[kind]}
       eyebrow={workspace.site_name ?? workspace.company_name}
       parent={kind === "progress" ? "Site progress" : undefined}
+      refresh={queryRefresh(history)}
+      list={{
+        data: rows,
+        renderItem: (entry) => (
+          <Panel>
+            <RecordRow title={entry.text} subtitle={`#${entry.number} · ${dateLabel(entry.business_date)}`}
+              category={category} status={entry.status} onPress={() => setActive(entry)} />
+          </Panel>
+        ),
+        footer: history.hasNextPage ? (
+          <Button title={history.isFetchingNextPage ? "Loading more…" : "Load more"} variant="secondary"
+            busy={history.isFetchingNextPage} disabled={history.isFetching && !history.isFetchingNextPage}
+            onPress={() => { void history.fetchNextPage(); }} />
+        ) : rows.length ? <Copy>End of history</Copy> : undefined,
+      }}
       onBack={kind === "progress" ? () => setProgressHistory(false) : onBack}
     >
       {kind !== "progress" && canCreate ? (
@@ -588,43 +686,20 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
         </>
       ) : null}
       <HistoryPeriod range={range} onChange={setRange} today={bootstrap.data?.businessDate} />
+      {filter || range ? <Button title="Clear filters" variant="secondary"
+        onPress={() => { setRange(undefined); setFilter(undefined); setNumber(""); }} /> : null}
       {feedback}
       <Panel title="History">
-        {history.isPending ? (
-          <Loading />
+        {history.isPaused && !history.data ? (
+          <Copy>Reconnect to load records.</Copy>
+        ) : history.isPending ? (
+          <Loading label="Loading history" skeleton />
         ) : history.error ? (
           <Copy error>{history.error.message}</Copy>
         ) : !rows.length ? (
-          <EmptyState category={category} title="No records yet" />
+          <EmptyState category={category} title={filter || range ? "No records match these filters" : "No records yet"} />
         ) : null}
-        {rows.map((entry) => (
-          <RecordRow
-            key={entry.id}
-            title={entry.text}
-            subtitle={`#${entry.number} · ${dateLabel(entry.business_date)}`}
-            category={category}
-            status={entry.status}
-            onPress={() => setActive(entry)}
-          />
-        ))}
       </Panel>
-      {history.hasNextPage ? (
-        <Button
-          title="Load more"
-          variant="secondary"
-          disabled={history.isFetchingNextPage}
-          onPress={() => {
-            void history.fetchNextPage();
-          }}
-        />
-      ) : null}
-      <Button
-        title="Refresh"
-        variant="secondary"
-        onPress={() => {
-          void history.refetch();
-        }}
-      />
     </Screen>
   );
 }
@@ -725,6 +800,7 @@ function Materials(props: Props) {
       eyebrow={workspace.site_name ?? workspace.company_name}
       appearance={kind ? "form" : undefined}
       parent={kind || view ? "Materials" : undefined}
+      refresh={!kind && view === "history" && site ? queryRefresh(history) : undefined}
       onBack={
         kind
           ? () => {
@@ -740,7 +816,7 @@ function Materials(props: Props) {
       ) : null}
       {action.error ? <Copy error>{action.error}</Copy> : null}
       {history.error ? <Copy error>{history.error.message}</Copy> : null}
-      {action.message ? <Copy>{action.message}</Copy> : null}
+      {action.message ? <Copy announce>{action.message}</Copy> : null}
       {kind ? (
         <Panel category="materials">
           {kind === "RECEIVE"

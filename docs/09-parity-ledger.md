@@ -16,6 +16,8 @@ TechBuilder baseline is `2fdf54c0d445ed52601bba51dea06668bc10f8bf`. Android sign
 | 3 | Salary and vendor payments and history | TechBuilder salary and vendor-ledger services | Reconcile exact totals and enforce authorized roles and finality. |
 | 4 | Scoped Home metrics, notifications and evidence links | Android Stage 4, TechBuilder dashboards and notifications | Role totals and photo access match current grants. A link to another workspace requires confirmation. |
 | 4 | Excel download and share | TechBuilder reports and exports | Check role and date scope, exact paise, formula-like user text, folder save and workbook totals against fixtures. |
+| 4 | Calculators (96 registry entries) | TechBuilder `web/src/features/calculators` | Match role visibility, units, conditional inputs, formula outputs, preferences and history; exercise representative conversions and construction quantities on Android. |
+| 4 | Insights and custom graphs | TechBuilder `web/src/features/insights`, `insights_summary` RPC | Check owner and manager site scope, date limits, aggregates against fixtures, empty/error states and chart values. |
 | 4 | Help, policies and account deletion | Android signup and company administration spec | Reauthenticate in app, preserve sole-Owner protection, verify the public request page and operator process. |
 
 See the [held list](00-MASTER-PLAN.md#held-for-a-later-stage) for deferred features. Extend each row into test evidence as its stage is implemented.

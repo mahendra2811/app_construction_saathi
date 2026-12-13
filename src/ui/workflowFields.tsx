@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { Button, Copy, Field } from "./primitives";
 import { EmptyState, FilterChips, Panel, SectionLink } from "./techBuilderViews";
 
@@ -27,8 +27,8 @@ export function Choices({ title, items, value, onChange, error }: {
   return <><FilterChips label={title} choices={items} value={value} onChange={onChange}/>{error?<Copy error>{error}</Copy>:null}</>;
 }
 
-export function Amount({ title, value, onChange, error }: { title: string; value: string; onChange: (value: string) => void; error?: string }) {
-  return <Field label={title} keyboardType="decimal-pad" value={value} onChangeText={onChange} error={error} />;
+export function Amount({ title, value, onChange, error, inputRef }: { title: string; value: string; onChange: (value: string) => void; error?: string; inputRef?: ComponentProps<typeof Field>["ref"] }) {
+  return <Field ref={inputRef} label={title} keyboardType="decimal-pad" value={value} onChangeText={onChange} error={error} />;
 }
 
 export const option = (id: string, name = id) => ({ id, name });
@@ -60,8 +60,8 @@ export function periodError(from: string, to: string, limit: number) {
   if ((Date.parse(to) - Date.parse(from)) / 86_400_000 + 1 > limit) return `Select a period of up to ${limit} days.`;
 }
 
-export function BusinessDate({ value, onChange, error, label = "Business date", today = dateToday(), window }: {
-  value: string; onChange: (date: string) => void; error?: string; label?: string; today?: string; window?: number | null;
+export function BusinessDate({ value, onChange, error, label = "Business date", today = dateToday(), window, inputRef }: {
+  value: string; onChange: (date: string) => void; error?: string; label?: string; today?: string; window?: number | null; inputRef?: ComponentProps<typeof Field>["ref"];
 }) {
   const [editing, setEditing] = useState(false);
   const yesterday = daysAgo(1, today);
@@ -72,7 +72,7 @@ export function BusinessDate({ value, onChange, error, label = "Business date", 
         if(choice==="custom"){setEditing(!editing);return;}
         setEditing(false);onChange(choice);
       }}/>
-    {editing ? <Field label={`${label} (YYYY-MM-DD)`} value={value} onChangeText={onChange} error={error} maxLength={10} /> : error ? <Copy error>{error}</Copy> : null}
+    {editing ? <Field ref={inputRef} label={`${label} (YYYY-MM-DD)`} value={value} onChangeText={onChange} error={error} maxLength={10} /> : error ? <Copy error>{error}</Copy> : null}
   </>;
 }
 

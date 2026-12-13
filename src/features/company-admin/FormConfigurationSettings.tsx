@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { queryRpc } from "@/src/infra/supabase";
@@ -45,7 +46,7 @@ export function FormConfigurationSettings({ workspace, onBack }: { workspace: Wo
       return "Form settings saved.";
     });
   }
-  return <Screen title={form?.title??"Form configuration"} parent="Company admin" onBack={()=>{
+  return <Screen title={form?.title??"Form configuration"} parent="Company admin" refresh={queryRefresh(query)} unsaved={Boolean(draft)} onBack={()=>{
     if(action.busy)return;
     if(selected){setSelected(undefined);action.resetFeedback();}
     else onBack();

@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -40,6 +41,7 @@ export function Support({ workspace, onBack, onDeletion }: { workspace?: Workspa
     </Panel>
     {onDeletion?<SectionLink title="Delete account" category="complaints" icon="lock-simple" onPress={onDeletion}/>:null}
     {action.error ? <Copy error>{action.error}</Copy> : null}
+    {Constants.expoConfig?.version ? <Copy>Construction Saathi {Constants.expoConfig.version}</Copy> : null}
   </Screen>;
 }
 

@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
@@ -9,6 +10,8 @@ import { applicationLink, isUuid, linkPath } from "@/src/infra/appLinks";
 import { migrateLegacyDraftsForAccount } from "@/src/infra/drafts";
 import { Activity } from "../notifications/Activity";
 import { Reports } from "../reports/Reports";
+import { Calculators } from "../calculators/Calculators";
+import { Insights } from "../insights/Insights";
 import { DeleteAccount, Support } from "../support/Support";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
@@ -33,6 +36,7 @@ type Mode =
   | "reset"
   | "check"
   | "choose"
+  | "company-create"
   | "site"
   | "invite"
   | "settings"
@@ -42,6 +46,8 @@ type Mode =
   | "fuel"
   | "money"
   | "reports"
+  | "calculators"
+  | "insights"
   | "help"
   | "delete-account"
   | "notifications"
@@ -74,6 +80,8 @@ const destinationList: Destination[] = [
     roles: ["owner", "site_manager", "accountant", "supervisor", "driver"],
   },
   { id: "money", title: "Khata", icon: "notebook" },
+  { id: "calculators", title: "Calculators", icon: "gear" },
+  { id: "insights", title: "Insights", icon: "chart-bar", roles: ["owner", "site_manager"] },
   { id: "admin", title: "Company admin", icon: "users", roles: ["owner", "site_manager"] },
   {
     id: "damage",
@@ -104,6 +112,16 @@ type CodeFlow = "signup" | "recovery" | "email";
 type CodeSource = "signup" | "login" | "forgot" | "code-login";
 const validEmail = (value: string) =>
   value.trim().length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const validCompanyUsername = (value: string) => /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(value);
+function suggestCompanyUsername(value: string) {
+  const suggestion = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32)
+    .replace(/-+$/g, "");
+  return suggestion.length >= 3 ? suggestion : "my-company";
+}
 type Site = { id: string; name: string };
 type ActivityLink = { grant: string; notice: string };
 const homeRoutes: Record<HomeAction, Mode> = {
@@ -128,6 +146,8 @@ const homeRoutes: Record<HomeAction, Mode> = {
   site: "site",
   invite: "invite",
   reports: "reports",
+  calculators: "calculators",
+  insights: "insights",
   complaint: "complaint",
   notifications: "notifications",
   profile: "profile",
@@ -149,12 +169,17 @@ const authStyles = StyleSheet.create({
   },
 });
 
+function isTransportFailure(error: Error) {
+  return "transportFailure" in error && error.transportFailure === true;
+}
+
 export function FoundationScreen() {
   const cache = useQueryClient();
   const seenUrl = useRef<string | null>(null);
-  const operation = useRef<{ name: string; id: string }>(null);
+  const operation = useRef<{ name: string; username: string; id: string }>(null);
   const submitting = useRef(false);
   const [session, setSession] = useState<Session | null>();
+  const [sessionSlow, setSessionSlow] = useState(false);
   const [mode, setMode] = useState<Mode>("welcome");
   const [homeShortcut, setHomeShortcut] = useState<HomeAction>();
   const [inviteFromAdmin, setInviteFromAdmin] = useState(false);
@@ -164,6 +189,8 @@ export function FoundationScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [companyUsername, setCompanyUsername] = useState("");
+  const [companyUsernameEdited, setCompanyUsernameEdited] = useState(false);
   const [code, setCode] = useState("");
   const [{ flow: codeFlow, from: codeSource }, setChallenge] = useState<{
     flow: CodeFlow;
@@ -197,6 +224,12 @@ export function FoundationScreen() {
         setBusy(false);
       });
   }
+
+  useEffect(() => {
+    if (!supabase || session !== undefined) return;
+    const timer = setTimeout(() => setSessionSlow(true), 8_000);
+    return () => clearTimeout(timer);
+  }, [session]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -243,7 +276,7 @@ export function FoundationScreen() {
     enabled: Boolean(user) && mode !== "reset",
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspaces").abortSignal(signal);
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) throw Object.assign(new Error(result.error.message), { transportFailure: result.status === 0 && !result.error.code });
       return result.data as Workspace[];
     },
   });
@@ -279,7 +312,7 @@ export function FoundationScreen() {
     enabled: Boolean(chosen) && mode !== "choose" && !invite,
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspace_home", { p_grant: selection }).abortSignal(signal);
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) throw Object.assign(new Error(result.error.message), { transportFailure: result.status === 0 && !result.error.code });
       return result.data as HomeData;
     },
   });
@@ -402,6 +435,9 @@ export function FoundationScreen() {
     name.trim().length >= 2 && name.trim().length <= 100
       ? undefined
       : "Enter a name with 2 to 100 characters.";
+  const companyUsernameIssue = validCompanyUsername(companyUsername)
+    ? undefined
+    : "Use 3 to 32 lowercase letters, numbers or hyphens. Start and end with a letter or number.";
   const emailField = (
     <Field
       label="Email"
@@ -443,7 +479,14 @@ export function FoundationScreen() {
   if (session === undefined)
     return (
       <Screen title="Construction Saathi">
-        <Loading />
+        {sessionSlow ? <>
+          <Copy>{error || "Checking your sign-in is taking longer than expected."}</Copy>
+          <Button title="Try again" busy={busy} onPress={() => run(async () => {
+            const { data, error: authError } = await db().auth.getSession();
+            if (authError) throw authError;
+            setSession(data.session);
+          })} />
+        </> : <Loading label="Restoring your session" />}
       </Screen>
     );
 
@@ -764,10 +807,10 @@ export function FoundationScreen() {
   if (workspaces.isPending || storedWorkspace.isPending)
     return (
       <Screen title="Checking access">
-        <Loading />
+        {workspaces.isPaused ? <Copy>Reconnect to check workspace access.</Copy> : <Loading label="Checking workspace access" skeleton />}
       </Screen>
     );
-  if (workspaces.error)
+  if (workspaces.error && !(workspaces.data && isTransportFailure(workspaces.error)))
     return (
       <Screen title="Checking access">
         <Copy error>{workspaces.error.message}</Copy>
@@ -777,7 +820,7 @@ export function FoundationScreen() {
             void workspaces.refetch();
           }}
         />
-        <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
+        <Button title="Sign out" variant="text" icon="sign-out" onPress={() => run(logOut)} />
       </Screen>
     );
 
@@ -797,7 +840,7 @@ export function FoundationScreen() {
             void pendingDeletion.refetch();
           }}
         />
-        <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
+        <Button title="Sign out" variant="text" icon="sign-out" onPress={() => run(logOut)} />
       </Screen>
     );
   if (pendingDeletion.data)
@@ -805,7 +848,7 @@ export function FoundationScreen() {
       <Screen title="Deletion requested">
         <Copy>Your account deletion request is pending. Reference {pendingDeletion.data}.</Copy>
         <Button title="Help and privacy" variant="secondary" onPress={() => changeMode("help")} />
-        <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
+        <Button title="Sign out" variant="text" icon="sign-out" onPress={() => run(logOut)} />
       </Screen>
     );
 
@@ -855,16 +898,64 @@ export function FoundationScreen() {
     );
   }
 
-  if (!options.length)
+  if (!options.length && mode !== "company-create") {
+    const profileName = session.user.user_metadata.name;
+    const accountName = typeof profileName === "string" && profileName.trim()
+      ? profileName.trim()
+      : "Your account";
     return (
-      <Screen appearance="auth" title="Create your company">
+      <Screen appearance="entry" title="No company access" onBack={() => run(logOut)} navigationDisabled={busy} onHelp={openPublicHelp}>
+        <Panel title={accountName} category="people">
+          {session.user.email ? <Copy>{session.user.email}</Copy> : null}
+          <Button title="Sign out" variant="text" icon="sign-out" disabled={busy} onPress={() => run(logOut)} />
+        </Panel>
+        <Copy>This account doesn’t have access to a company yet.</Copy>
+        <Copy>Create a company for your firm to get started. If your firm already has a workspace, ask its owner to invite this email.</Copy>
+        {feedback}
+        <Button
+          title="Create your company"
+          disabled={busy}
+          onPress={() => {
+            setName("");
+            setCompanyUsername("");
+            setCompanyUsernameEdited(false);
+            operation.current = null;
+            changeMode("company-create");
+          }}
+        />
+      </Screen>
+    );
+  }
+
+  if (!options.length && mode === "company-create")
+    return (
+      <Screen appearance="entry" title="Set up your company" onBack={() => changeMode("welcome")} navigationDisabled={busy} onHelp={openPublicHelp}>
+        <Copy>Choose your firm’s name and a unique company username. Company names can be shared; usernames identify your company.</Copy>
         <Field
           label="Company name"
           value={name}
+          maxLength={100}
+          editable={!busy}
           error={formChecked ? businessNameIssue : undefined}
           onChangeText={(value) => {
             setError("");
             setName(value);
+            if (!companyUsernameEdited) setCompanyUsername(suggestCompanyUsername(value));
+          }}
+        />
+        <Field
+          label="Company username"
+          value={companyUsername}
+          maxLength={32}
+          autoCapitalize="none"
+          autoCorrect={false}
+          editable={!busy}
+          hint="Shown as @username. Use 3–32 lowercase letters, numbers or hyphens."
+          error={formChecked ? companyUsernameIssue : undefined}
+          onChangeText={(value) => {
+            setError("");
+            setCompanyUsernameEdited(true);
+            setCompanyUsername(value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32));
           }}
         />
         {feedback}
@@ -873,13 +964,15 @@ export function FoundationScreen() {
           disabled={busy}
           onPress={() => {
             setFormChecked(true);
-            if (businessNameIssue) return;
+            if (businessNameIssue || companyUsernameIssue) return;
             run(async () => {
               const companyName = name.trim();
-              if (operation.current?.name !== companyName)
-                operation.current = { name: companyName, id: Crypto.randomUUID() };
+              const username = companyUsername.trim();
+              if (operation.current?.name !== companyName || operation.current?.username !== username)
+                operation.current = { name: companyName, username, id: Crypto.randomUUID() };
               const result = await db().rpc("create_company", {
                 p_name: companyName,
+                p_username: username,
                 p_operation: operation.current.id,
               });
               if (result.error) throw new Error(result.error.message);
@@ -888,12 +981,11 @@ export function FoundationScreen() {
             });
           }}
         />
-        <Button title="Log out" variant="secondary" onPress={() => run(logOut)} />
       </Screen>
     );
 
   if (!chosen || mode === "choose") {
-    const companies = [...new Map(options.map((item) => [item.company_id, item.company_name]))];
+    const companies = [...new Map(options.map((item) => [item.company_id, { name: item.company_name, username: item.company_username }]))];
     const companyId = company ?? (companies.length === 1 ? companies[0]?.[0] : undefined);
     const inCompany = options.filter((item) => item.company_id === companyId);
     const roles = [...new Set(inCompany.map((item) => item.role))];
@@ -903,10 +995,10 @@ export function FoundationScreen() {
       <Screen appearance="auth" title="Choose workspace">
         {companies.length > 1 ? <Copy>Company</Copy> : null}
         {companies.length > 1
-          ? companies.map(([id, label]) => (
+          ? companies.map(([id, details]) => (
               <Button
                 key={id}
-                title={label}
+                title={`${details.name}  @${details.username}`}
                 variant={companyId === id ? "primary" : "secondary"}
                 onPress={() => {
                   chooseCompany(id);
@@ -936,15 +1028,16 @@ export function FoundationScreen() {
         ))}
         {feedback}
         <Button
-          title={chosen ? "Cancel" : "Log out"}
-          variant="secondary"
+          title={chosen ? "Cancel" : "Sign out"}
+          variant={chosen ? "secondary" : "text"}
+          icon={chosen ? undefined : "sign-out"}
           onPress={() => (chosen ? changeMode("welcome") : run(logOut))}
         />
       </Screen>
     );
   }
 
-  if (home.error)
+  if (home.error && !(home.data && isTransportFailure(home.error)))
     return (
       <Screen title="Workspace unavailable">
         <Copy error>{home.error.message}</Copy>
@@ -962,7 +1055,7 @@ export function FoundationScreen() {
   if (!home.data)
     return (
       <Screen title="Loading workspace">
-        <Loading />
+        {home.isPaused ? <Copy>Reconnect to load this workspace.</Copy> : <Loading label="Loading workspace" skeleton />}
       </Screen>
     );
 
@@ -1034,6 +1127,7 @@ export function FoundationScreen() {
         key={`${chosen.grant_id}:${homeShortcut ?? ""}`}
         account={user}
         workspace={chosen}
+        onInsights={() => changeMode("insights")}
         shortcut={{
           view:
             homeShortcut === "requests"
@@ -1070,6 +1164,22 @@ export function FoundationScreen() {
     );
   }
 
+  if (mode === "calculators" && user) {
+    const calcRole = ({owner:"OWNER",site_manager:"SITE_MANAGER",accountant:"ACCOUNTANT",supervisor:"SUPERVISOR",driver:"DRIVER",worker:"WORKER"} as const)[chosen.role];
+    return inWorkspace(<Calculators role={calcRole} account={user} onBack={() => changeMode("welcome")} />);
+  }
+
+  if (mode === "insights" && ["owner", "site_manager"].includes(chosen.role)) {
+    return inWorkspace(
+      <Insights
+        key={chosen.grant_id}
+        workspace={chosen}
+        onBack={() => changeMode("welcome")}
+        onOpen={(destination) => changeMode(destination)}
+      />
+    );
+  }
+
   if (mode === "profile" && user)
     return inWorkspace(
       <Profile
@@ -1099,6 +1209,8 @@ export function FoundationScreen() {
           ) : null}
         </Panel>
         <Panel title="Account">
+          {user ? <Copy>{session.user.user_metadata.name?.toString().trim() || session.user.email || "Signed in"}</Copy> : null}
+          <Copy>@{chosen.company_username}</Copy>
           <SectionLink
             title="Profile"
             category="people"
@@ -1111,12 +1223,7 @@ export function FoundationScreen() {
             icon="lock-simple"
             onPress={() => changeMode("help")}
           />
-          <SectionLink
-            title="Log out"
-            category="people"
-            icon="sign-out"
-            onPress={() => run(logOut)}
-          />
+          <Button title="Sign out" variant="text" icon="sign-out" disabled={busy} onPress={() => run(logOut)} />
         </Panel>
         {feedback}
       </Screen>
@@ -1304,8 +1411,11 @@ export function FoundationScreen() {
     <WorkspaceHome
       home={home.data}
       userName={userName}
+      companyUsername={chosen.company_username}
+      onSignOut={() => run(logOut)}
       onAction={navigateHomeAction}
-      feedback={feedback}
+      refresh={queryRefresh(home)}
+      feedback={<>{feedback}{home.error || workspaces.error ? <Copy error>Could not check for updates. Showing the last loaded workspace.</Copy> : null}</>}
     />
   );
 }

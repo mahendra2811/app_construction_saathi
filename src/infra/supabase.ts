@@ -100,6 +100,7 @@ export function workspaceStorage(grant: string, bucket = "field-evidence") {
 }
 
 const duplicateRecordMessages: Record<string, string> = {
+  companies_username_unique: "That company username is already taken. Try another.",
   driver_pending_switch: "This driver already has a pending vehicle switch request.",
   driver_active_vehicle: "This driver already has an active vehicle assignment.",
   vehicle_active_assignment: "This vehicle already has an active driver assignment.",

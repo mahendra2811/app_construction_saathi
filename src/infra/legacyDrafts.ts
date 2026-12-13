@@ -39,7 +39,11 @@ function legacyDatabase() {
 }
 
 export async function listLegacyDrafts(account: string): Promise<LegacyDraft[]> {
-  const file = new File(SQLite.defaultDatabaseDirectory, "drafts.db");
+  const databaseDirectory = SQLite.defaultDatabaseDirectory;
+  const directoryUri = databaseDirectory.startsWith("file://")
+    ? databaseDirectory
+    : `file://${databaseDirectory}`;
+  const file = new File(directoryUri, "drafts.db");
   if (!file.exists) return [];
   const database = await legacyDatabase();
   const exists = await database.getFirstAsync<{ name: string }>(

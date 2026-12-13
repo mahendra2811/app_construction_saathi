@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { Panel } from "@/src/ui/techBuilderViews";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -115,6 +116,8 @@ export function FormPolicySettings({
   return (
     <Screen
       title={company ? "Expense defaults" : "Settings"}
+      refresh={queryRefresh(result)}
+      unsaved={Boolean(draft)}
       parent="Company admin"
       onBack={() => {
         if (!job.busy) onBack();

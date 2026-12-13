@@ -1,7 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { FlashList } from "@shopify/flash-list";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { useNetworkState } from "expo-network";
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
+  RefreshControl,
   BackHandler,
   Image,
   KeyboardAvoidingView,
@@ -12,11 +16,14 @@ import {
   Text,
   TextInput,
   type TextInputProps,
+  useWindowDimensions,
   View,
 } from "react-native";
+import { isOffline } from "@/src/infra/connectivity";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { categories, colors, font, type Category } from "./techBuilderTheme";
 import { glyphs, type IconName } from "./techBuilderGlyphs";
+import { useReducedMotion } from "./useReducedMotion";
 
 type Destination = { id: string; title: string; icon: IconName; onPress: () => void };
 type Navigation = {
@@ -56,7 +63,52 @@ export function Icon({
   );
 }
 
-export function Screen({
+type ScreenRefresh = {
+  fetching: boolean;
+  updatedAt?: number;
+  failed?: boolean;
+  onRefresh: () => Promise<unknown>;
+};
+
+function TopProgress({ label, progress }: { label?: string; progress?: number }) {
+  const [visible, setVisible] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const [position] = useState(() => new Animated.Value(0));
+  const { width } = useWindowDimensions();
+  const active = Boolean(label);
+
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => setVisible(true), 200);
+    return () => { clearTimeout(timer); setVisible(false); };
+  }, [active]);
+
+  const indeterminate = progress === undefined;
+  useEffect(() => {
+    if (!visible || reduceMotion || !indeterminate) return;
+    position.setValue(0);
+    const animation = Animated.loop(Animated.timing(position, {
+      toValue: 1, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: true,
+    }));
+    animation.start();
+    return () => animation.stop();
+  }, [indeterminate, position, reduceMotion, visible]);
+
+  if (!active || !visible) return null;
+  const percent = progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100);
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLiveRegion="polite" accessibilityLabel={label}
+      accessibilityValue={percent === undefined ? { text: "In progress" } : { min: 0, max: 100, now: percent }}
+      style={styles.progressTrack}>
+      <Animated.View style={[styles.progressFill, {
+        width: percent === undefined ? "32%" : `${percent}%`,
+        transform: [{ translateX: indeterminate && !reduceMotion ? Animated.multiply(position, width * 0.68) : 0 }],
+      }]} />
+    </View>
+  );
+}
+
+export function Screen<Item extends { id: string }>({
   eyebrow,
   title,
   children,
@@ -67,6 +119,11 @@ export function Screen({
   parent,
   footer,
   homeRole,
+  list,
+  refresh,
+  pending,
+  progress,
+  unsaved = false,
 }: {
   eyebrow?: string;
   title: string;
@@ -78,30 +135,63 @@ export function Screen({
   parent?: string;
   footer?: ReactNode;
   homeRole?: { label: string; category: Category };
+  list?: { data: readonly Item[]; renderItem: (item: Item) => ReactNode; footer?: ReactNode };
+  refresh?: ScreenRefresh;
+  pending?: string;
+  progress?: number;
+  unsaved?: boolean;
 }) {
   const network = useNetworkState();
   const nav = useContext(WorkspaceNavigation);
   const [drawer, setDrawer] = useState(false);
+  const [pulling, setPulling] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
+  const [discard, setDiscard] = useState<(() => void) | null>(null);
+  const pullingLock = useRef(false);
+  const offline = isOffline(network);
+
+  function navigate(destination: () => void) {
+    if (navigationDisabled || discard) return;
+    if (unsaved) setDiscard(() => destination);
+    else destination();
+  }
+
+  function refreshScreen(pull = false) {
+    if (!refresh || offline || refresh.fetching || pullingLock.current) return;
+    pullingLock.current = true;
+    setRefreshError(false);
+    if (pull) setPulling(true);
+    void refresh.onRefresh().catch(() => setRefreshError(true)).finally(() => {
+      pullingLock.current = false;
+      setPulling(false);
+    });
+  }
   const auth = appearance === "auth";
   const entry = appearance === "entry";
   const form = appearance === "form";
   const back = onBack ?? (form || homeRole ? undefined : nav?.onHome);
   useEffect(() => {
-    if (!drawer && !onBack) return;
+    if (!drawer && !onBack && !discard) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (drawer) setDrawer(false);
-      else if (!navigationDisabled) onBack?.();
+      if (discard) setDiscard(null);
+      else if (drawer) setDrawer(false);
+      else if (!navigationDisabled && onBack) {
+        if (unsaved) setDiscard(() => onBack);
+        else onBack();
+      }
       return true;
     });
     return () => listener.remove();
-  }, [drawer, onBack, navigationDisabled]);
+  }, [discard, drawer, onBack, navigationDisabled, unsaved]);
   const heading = (
     <View style={[styles.titleBand, auth && styles.authTitle]}>
       {back && !auth && !entry ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          onPress={back}
+          accessibilityState={{ disabled: navigationDisabled }}
+          disabled={navigationDisabled}
+          onPress={() => navigate(back)}
           style={styles.backButton}
         >
           <Icon name="arrow-left" />
@@ -139,6 +229,34 @@ export function Screen({
     </View>
   );
 
+  const contentHidden = drawer || Boolean(discard);
+  const refreshControl = refresh ? <RefreshControl colors={[colors.primary]} refreshing={pulling}
+    enabled={!offline && !refresh.fetching && !contentHidden}
+    onRefresh={() => refreshScreen(true)} /> : undefined;
+  const scrollContent = <>
+    {auth ? (
+      <View style={styles.authBrand}>
+        <Image source={require("../../assets/brand/logo.webp")} style={styles.authLogo} resizeMode="contain" />
+        <Text style={styles.wordmark}>Construction Saathi</Text>
+      </View>
+    ) : null}
+    {entry && onBack ? (
+      <View style={styles.entryBack}>
+        <Button title="Back" icon="arrow-left" variant="text" disabled={navigationDisabled} onPress={() => navigate(onBack)} />
+      </View>
+    ) : null}
+    {!auth ? heading : null}
+    {refresh ? (
+      <Button title={refresh.fetching ? "Refreshing…" : refresh.failed && !refresh.updatedAt ? "Retry" : "Refresh"} variant="text"
+        busy={refresh.fetching && !pulling} disabled={offline || pulling || refresh.fetching}
+        onPress={() => refreshScreen()} />
+    ) : null}
+    {refresh?.updatedAt ? <Copy>Last updated {new Date(refresh.updatedAt).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
+    })}</Copy> : null}
+    {refreshError && refresh?.failed !== false ? <Copy error>Could not refresh. Try again.</Copy> : null}
+    {auth ? <View style={styles.authCard}>{heading}{children}</View> : children}
+  </>;
   return (
     <SafeAreaView
       style={[styles.safe, nav && !form && styles.chromeSafe, entry && styles.entrySurface]}
@@ -161,7 +279,7 @@ export function Screen({
             style={styles.wordmarkButton}
             onPress={() => {
               setDrawer(false);
-              nav.onHome();
+              navigate(nav.onHome);
             }}
           >
             <Text numberOfLines={1} style={styles.wordmark}>
@@ -175,7 +293,7 @@ export function Screen({
             }
             onPress={() => {
               setDrawer(false);
-              nav.onNotifications();
+              navigate(nav.onNotifications);
             }}
             style={styles.iconButton}
           >
@@ -216,59 +334,42 @@ export function Screen({
           ) : null}
         </View>
       ) : null}
-      <KeyboardAvoidingView behavior="height" style={[styles.body, entry && styles.entrySurface]}>
-        <ScrollView
-          key={title}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.content,
-            auth && styles.authContent,
-            entry && styles.entryContent,
-          ]}
-          accessibilityElementsHidden={drawer}
-          importantForAccessibility={drawer ? "no-hide-descendants" : "auto"}
-        >
-          {auth ? (
-            <View style={styles.authBrand}>
-              <Image
-                source={require("../../assets/brand/logo.webp")}
-                style={styles.authLogo}
-                resizeMode="contain"
-              />
-              <Text style={styles.wordmark}>Construction Saathi</Text>
-            </View>
-          ) : null}
-          {entry && onBack ? (
-            <View style={styles.entryBack}>
-              <Button
-                title="Back"
-                icon="arrow-left"
-                variant="text"
-                disabled={navigationDisabled}
-                onPress={onBack}
-              />
-            </View>
-          ) : null}
-          {!auth ? heading : null}
-          {network.isConnected === false ? (
-            <View style={styles.offline}>
-              <Icon name="warning-circle" color={colors.pending} />
-              <Text style={styles.offlineText}>
-                {entry
-                  ? "Offline. Reconnect to continue."
-                  : "Offline. Reconnect to submit or refresh records."}
-              </Text>
-            </View>
-          ) : null}
-          {auth ? (
-            <View style={styles.authCard}>
-              {heading}
-              {children}
-            </View>
-          ) : (
-            children
-          )}
-        </ScrollView>
+      <View style={styles.progressSlot}>
+        <TopProgress label={pending ?? (!pulling && refresh?.fetching ? (refresh.updatedAt ? "Refreshing records" : "Loading records") : undefined)} progress={progress} />
+      </View>
+      {offline ? (
+        <View style={styles.offline}>
+          <Icon name="warning-circle" color={colors.pending} />
+          <Text style={styles.offlineText} accessibilityLiveRegion="polite">
+            Offline. Reconnect to save or refresh records.
+          </Text>
+        </View>
+      ) : null}
+      {discard ? (
+        <View style={styles.confirmDiscard}>
+          <Copy>Discard your unsaved changes?</Copy>
+          <Button title="Keep editing" variant="secondary" onPress={() => setDiscard(null)} />
+          <Button title="Discard changes" variant="danger" onPress={() => { setDiscard(null); discard(); }} />
+        </View>
+      ) : null}
+      <KeyboardAvoidingView pointerEvents={discard ? "none" : "auto"} behavior="height" style={[styles.body, entry && styles.entrySurface]}>
+        {list ? (
+          <View key={title} style={styles.listViewport} accessibilityElementsHidden={contentHidden}
+            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}>
+            <FlashList data={list.data} keyExtractor={(item) => item.id}
+              keyboardShouldPersistTaps="handled" refreshControl={refreshControl}
+              ListHeaderComponent={<View style={styles.content}>{scrollContent}</View>}
+              ListFooterComponent={list.footer ? <View style={styles.content}>{list.footer}</View> : undefined}
+              renderItem={({ item }) => <View style={styles.listItem}>{list.renderItem(item)}</View>} />
+          </View>
+        ) : (
+          <ScrollView key={title} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}
+            contentContainerStyle={[styles.content, auth && styles.authContent, entry && styles.entryContent]}
+            accessibilityElementsHidden={contentHidden}
+            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}>
+            {scrollContent}
+          </ScrollView>
+        )}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
         {nav && !form ? (
           <View
@@ -286,7 +387,7 @@ export function Screen({
                   accessibilityLabel={destination.title}
                   accessibilityState={{ selected }}
                   style={[styles.tab, selected && styles.tabSelected]}
-                  onPress={destination.onPress}
+                  onPress={() => navigate(destination.onPress)}
                 >
                   <Icon
                     name={destination.icon}
@@ -326,7 +427,7 @@ export function Screen({
                     accessibilityState={{ selected }}
                     onPress={() => {
                       setDrawer(false);
-                      destination.onPress();
+                      navigate(destination.onPress);
                     }}
                     style={[styles.drawerRow, selected && styles.tabSelected]}
                   >
@@ -351,30 +452,33 @@ export function Button({
   onPress,
   variant = "primary",
   disabled = false,
+  busy = false,
   icon,
 }: {
   title: string;
   onPress: () => void;
   variant?: "primary" | "secondary" | "danger" | "text";
   disabled?: boolean;
+  busy?: boolean;
   icon?: IconName;
 }) {
   const text = variant === "text";
   const light = text || variant === "secondary";
+  const locked = disabled || busy;
   return (
     <Pressable
       accessibilityRole={text ? "link" : "button"}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: locked, busy }}
+      disabled={locked}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         variants[variant],
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        locked && styles.disabled,
       ]}
     >
-      {icon ? (
+      {busy ? <ActivityIndicator accessible={false} size="small" color={light ? colors.primaryDark : colors.surface} /> : icon ? (
         <Icon name={icon} size={20} color={light ? colors.primaryDark : colors.surface} />
       ) : null}
       <Text style={[styles.buttonLabel, light && styles.secondaryLabel, text && styles.textLabel]}>
@@ -392,8 +496,9 @@ export function Field({
   onFocus,
   onBlur,
   secureTextEntry,
+  ref,
   ...props
-}: TextInputProps & { label: string; error?: string; hint?: string }) {
+}: TextInputProps & { label: string; error?: string; hint?: string; ref?: React.Ref<ComponentRef<typeof TextInput>> }) {
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   return (
@@ -401,6 +506,7 @@ export function Field({
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.inputFrame, focused && styles.inputFocus, error && styles.invalidInput]}>
         <TextInput
+          ref={ref}
           placeholderTextColor={colors.muted}
           {...props}
           secureTextEntry={secureTextEntry && !visible}
@@ -431,11 +537,11 @@ export function Field({
   );
 }
 
-export function Copy({ children, error = false }: { children: ReactNode; error?: boolean }) {
+export function Copy({ children, error = false, announce = false }: { children: ReactNode; error?: boolean; announce?: boolean }) {
   return (
     <Text
       accessibilityRole={error ? "alert" : undefined}
-      accessibilityLiveRegion={error ? "polite" : undefined}
+      accessibilityLiveRegion={error || announce ? "polite" : undefined}
       style={[styles.copy, error && styles.error]}
     >
       {children}
@@ -443,15 +549,29 @@ export function Copy({ children, error = false }: { children: ReactNode; error?:
   );
 }
 
-export function Loading() {
+export function Loading({ label = "Loading", skeleton = false }: { label?: string; skeleton?: boolean }) {
+  if (skeleton) return <View accessible accessibilityLabel={label} accessibilityRole="progressbar" style={styles.skeleton}>
+    <View style={styles.skeletonHeading} />
+    <View style={styles.skeletonRow} />
+    <View style={styles.skeletonRow} />
+  </View>;
   return (
     <View style={styles.loading}>
-      <ActivityIndicator accessibilityLabel="Loading" color={colors.primary} />
+      <ActivityIndicator accessibilityLabel={label} color={colors.primary} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  listViewport: { flex: 1 },
+  listItem: { width: "100%", maxWidth: 704, alignSelf: "center", paddingHorizontal: 16, paddingBottom: 8 },
+  progressSlot: { height: 3 },
+  progressTrack: { height: 3, backgroundColor: colors.primaryTint, overflow: "hidden" },
+  progressFill: { height: 3, backgroundColor: colors.primary },
+  confirmDiscard: { padding: 12, gap: 8, backgroundColor: colors.surface },
+  skeleton: { paddingVertical: 12, gap: 10 },
+  skeletonHeading: { height: 16, width: "48%", borderRadius: 5, backgroundColor: colors.border },
+  skeletonRow: { height: 52, borderRadius: 8, backgroundColor: colors.page },
   safe: { flex: 1, backgroundColor: colors.page },
   chromeSafe: { backgroundColor: colors.chrome },
   body: { flex: 1, backgroundColor: colors.page },

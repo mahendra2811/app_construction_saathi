@@ -12,6 +12,7 @@ export type Workspace = {
   grant_id: string;
   company_id: string;
   company_name: string;
+  company_username: string;
   role: Role;
   site_id: string | null;
   site_name: string | null;

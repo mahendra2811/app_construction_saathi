@@ -1,3 +1,4 @@
+import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
@@ -109,27 +110,16 @@ export function CompanyAdmin({
   const feedback = (
     <>
       {action.error ? <Copy error>{action.error}</Copy> : null}
-      {action.message ? <Copy>{action.message}</Copy> : null}
+      {action.message ? <Copy announce>{action.message}</Copy> : null}
       {action.busy ? <Loading /> : null}
     </>
   );
   if (!snapshot.data)
     return (
-      <Screen title="Company admin">
-        {snapshot.error ? (
-          <>
-            <Copy error>{snapshot.error.message}</Copy>
-            <Button
-              title="Retry"
-              onPress={() => {
-                void snapshot.refetch();
-              }}
-            />
-          </>
-        ) : (
-          <Loading />
-        )}
-        <Button title="Back" variant="secondary" onPress={onBack} />
+      <Screen title="Company admin" onBack={onBack} refresh={queryRefresh(snapshot)}>
+        {snapshot.error ? <Copy error>{snapshot.error.message}</Copy>
+          : snapshot.isPaused ? <Copy>Reconnect to load company administration.</Copy>
+          : <Loading label="Loading company administration" skeleton />}
       </Screen>
     );
 
@@ -696,6 +686,7 @@ export function CompanyAdmin({
   return (
     <Screen
       title={section ? titles[section] : "Company admin"}
+      refresh={queryRefresh(snapshot)}
       eyebrow={workspace.company_name}
       parent={section ? "Company admin" : undefined}
       onBack={section ? () => setSection(undefined) : onBack}
@@ -935,15 +926,6 @@ export function CompanyAdmin({
           </Panel>
         </>
       ) : null}
-      <Button
-        title="Refresh"
-        icon="arrow-clockwise"
-        variant="secondary"
-        disabled={snapshot.isFetching}
-        onPress={() => {
-          void snapshot.refetch();
-        }}
-      />
     </Screen>
   );
 }

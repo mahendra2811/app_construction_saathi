@@ -3,14 +3,15 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const profile = process.argv[2];
-if (!["preview", "production"].includes(profile)) {
-  throw new Error("Choose the preview or production build profile.");
+if (!["preview", "production-apk", "production"].includes(profile)) {
+  throw new Error("Choose the preview, production-apk or production build profile.");
 }
+const variant = profile === "preview" ? "preview" : "production";
 
 const require = createRequire(import.meta.url);
 const result = spawnSync(process.execPath, [require.resolve("expo/bin/cli"), "config", "--type", "public", "--json"], {
   encoding: "utf8",
-  env: { ...process.env, APP_VARIANT: profile, EXPO_NO_DOTENV: "1" },
+  env: { ...process.env, APP_VARIANT: variant, EXPO_NO_DOTENV: "1" },
 });
 if (result.error) throw result.error;
 if (result.status !== 0) {
@@ -20,17 +21,26 @@ if (result.status !== 0) {
 
 const config = JSON.parse(result.stdout);
 const eas = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
-const build = eas.build[profile];
+const profileConfig = eas.build[profile];
+const parent = profileConfig.extends ? eas.build[profileConfig.extends] : {};
+const build = {
+  ...parent,
+  ...profileConfig,
+  env: { ...parent.env, ...profileConfig.env },
+  android: { ...parent.android, ...profileConfig.android },
+};
 const expected = profile === "production" ? "app-bundle" : "apk";
 if (!config.extra?.eas?.projectId) throw new Error("Supply EAS_PROJECT_ID for the approved Expo project.");
 if (!config.android?.package || !config.platforms.includes("android")) throw new Error("The Android application ID is missing.");
-if (build?.android?.buildType !== expected || build?.environment !== profile || build?.env?.APP_VARIANT !== profile) {
-  throw new Error(`The ${profile} profile must select the ${profile} environment and build an ${expected}.`);
+if (build?.android?.buildType !== expected || build?.environment !== variant || build?.env?.APP_VARIANT !== variant) {
+  throw new Error(`The ${profile} profile must select the ${variant} environment and build an ${expected}.`);
 }
-if (profile === "production") {
-  const draft = eas.submit?.["internal-draft"]?.android;
-  if (draft?.track !== "internal" || draft?.releaseStatus !== "draft" || !draft?.changesNotSentForReview) {
-    throw new Error("The explicit Play submission profile must create an internal draft.");
+if (variant === "production") {
+  if (profile === "production") {
+    const draft = eas.submit?.["internal-draft"]?.android;
+    if (draft?.track !== "internal" || draft?.releaseStatus !== "draft" || !draft?.changesNotSentForReview) {
+      throw new Error("The explicit Play submission profile must create an internal draft.");
+    }
   }
   const links = (config.android.intentFilters ?? [])
     .filter((item) => item.autoVerify && item.action === "VIEW")

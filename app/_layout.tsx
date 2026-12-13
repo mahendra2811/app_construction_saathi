@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
+import { Button, Copy, Screen } from "@/src/ui/primitives";
 import * as Network from "expo-network";
+import { isOffline } from "@/src/infra/connectivity";
 import { AppState } from "react-native";
 
 const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: false } } });
@@ -12,7 +14,7 @@ focusManager.setEventListener((setFocused) => {
 });
 
 onlineManager.setEventListener((setOnline) => {
-  const update = (state: Network.NetworkState) => setOnline(state.isConnected !== false && state.isInternetReachable !== false);
+  const update = (state: Network.NetworkState) => setOnline(!isOffline(state));
   const subscription = Network.addNetworkStateListener(update);
   void Network.getNetworkStateAsync().then(update).catch(() => undefined);
   return () => subscription.remove();
@@ -28,4 +30,11 @@ export default function RootLayout() {
   });
   if (!loaded&&!error) return null;
   return <QueryClientProvider client={cache}><Stack screenOptions={{ headerShown: false }} /></QueryClientProvider>;
+}
+
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <Screen title="Construction Saathi">
+    <Copy error>Something stopped this screen from opening. Try loading it again.</Copy>
+    <Button title="Try again" onPress={() => { void retry(); }} />
+  </Screen>;
 }

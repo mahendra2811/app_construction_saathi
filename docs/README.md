@@ -8,7 +8,7 @@ Build a standalone Android app using **React Native with Expo and TypeScript**. 
 - **New project location** — `/Users/pooniya0092/Documents/p_project/a_App/10. Construction_saathi`. This directory owns the Android app and the implementation handoff. See [repository instructions](../AGENTS.md) for the linked TechBuilder reference and where to write changes.
 - **Product reference** — TechBuilder commit `2fdf54c0d445ed52601bba51dea06668bc10f8bf`. Use `web/src/app` and `web/src/features` for flows, `shared/src` for contracts, and `backend/src` for enforced rules. Keep read access to TechBuilder while implementing. Customer data and credentials are outside the handoff.
 - **Observed baseline** — all six public demo accounts signed in and opened 112 role URLs, including redirects and selected subpages. Public install/support pages and the API health endpoint also loaded. See the [live and source audit](06-live-and-code-audit.md) for specific evidence and limits. The inspected backend uses NestJS, Drizzle and Postgres. Production database contents, Play Console status and the native crash were outside this audit.
-- **Product target** — English-only at launch, six organization roles, the core daily workflows verified in the web audit, and Android-native navigation, forms, capture and sharing. Launch architecture defaults to an online system of record with draft recovery. Full offline writes are outside current web parity. Revisit Hindi at the end of the build or in a later release if needed. Calculators and optional add-on pages are held for later. See the master plan for the launch scope.
+- **Product target** — English-only at launch, six organization roles, the core daily workflows verified in the web audit, and Android-native navigation, forms and sharing. Launch architecture defaults to an online system of record with draft recovery. Full offline writes are outside current web parity. Revisit Hindi at the end of the build or in a later release if needed. The owner later expanded scope to include Calculators and Insights; see the [expanded feature pass](20-expanded-feature-parity.md).
 - **Scope rule** — use current screen wiring, service guards, DTOs and tests, together with what is reachable on the live demo. Keep code-only, partial and retired capabilities explicit. The [audit](06-live-and-code-audit.md) identifies implemented features whose planning files were removed. The old `app/` is excluded from the rebuild inputs.
 
 ## Start here
@@ -34,6 +34,9 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 15. [Form validation audit](15-form-validation-audit.md) — Android forms, TechBuilder references, input rules and remaining gaps.
 16. [TechBuilder UI parity](16-techbuilder-ui-parity.md) — non-Home Android screens and verification.
 17. [Supabase-only business data cutover](17-supabase-only-cutover.md) — cloud drafts, one-time local draft migration and hosted migration blocker.
+18. [App usability checklist and audit](18-app-usability-audit.md) — loading, refresh, downloads, field usability, accessibility and implementation gaps.
+19. [Khata parity and implementation map](19-khata-parity.md) — role sections, nested pages, RPC behavior and verification limits.
+20. [Expanded Android feature parity](20-expanded-feature-parity.md) — Calculators, Insights, explicit exclusions and remaining acceptance.
 
 ## Handoff prompt for the new repository
 

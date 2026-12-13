@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { ImageBackground, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Icon, Screen } from "@/src/ui/primitives";
 import { EmptyState, Panel, RecordRow } from "@/src/ui/techBuilderViews";
@@ -8,7 +8,7 @@ import { roleLabels, type Role } from "../foundation/choices";
 
 export type HomeAction = "money"|"requests"|"verification"|"expense"|"expense-request"|"progress"|"progress-entry"
   |"materials"|"damage"|"fleet"|"fuel"|"fuel-records"|"buy-diesel"|"issue-diesel"|"fuel-fill"
-  |"morning-meter"|"evening-meter"|"admin"|"site"|"invite"|"reports"|"complaint"|"notifications"|"profile"|"settings"|"help";
+  |"morning-meter"|"evening-meter"|"admin"|"site"|"invite"|"reports"|"insights"|"calculators"|"complaint"|"notifications"|"profile"|"settings"|"help";
 
 export type HomeData = {
   companyName:string; siteName:string|null; role:Role; unread?:number; openComplaints?:number;
@@ -34,8 +34,8 @@ function dayLabel(date?:string) {
   return `${day}/${month}/${year}`;
 }
 
-export function WorkspaceHome({home,userName,onAction,feedback}:{
-  home:HomeData;userName:string;onAction:(id:HomeAction)=>void;feedback?:ReactNode;
+export function WorkspaceHome({home,userName,companyUsername,onSignOut,onAction,feedback,refresh}:{
+  home:HomeData;userName:string;companyUsername:string;onSignOut:()=>void;onAction:(id:HomeAction)=>void;feedback?:ReactNode;refresh?:ComponentProps<typeof Screen>["refresh"];
 }) {
   const {fontScale,width}=useWindowDimensions();
   const twoColumns=width>=360&&fontScale<=1.25;
@@ -70,7 +70,6 @@ export function WorkspaceHome({home,userName,onAction,feedback}:{
     ...(manager||driver?[tile("morning-meter","Morning meter","fleet","clipboard-text"),tile("evening-meter","Evening meter","fleet","check-circle")]:[]),
   ];
   const create=[
-    ...(owner&&home.siteCount===0?[tile("site","Add first site","sites","plus")]:[]),
     ...(owner?[tile("invite","Invite staff","people","envelope")]:[]),
     ...(owner||manager?[tile("admin","Company admin","people")]:[]),
     tile("complaint","Complaints","complaints",undefined,home.openComplaints),
@@ -81,15 +80,41 @@ export function WorkspaceHome({home,userName,onAction,feedback}:{
     ...(!worker?[tile("fleet","Fleet","fleet"),tile("fuel","Diesel and fuel","fuel")]:[]),
     tile("money","Khata","khata"),
     ...(owner||manager||accountant?[tile("reports","Excel reports","reports")]:[]),
+    ...(owner||manager?[tile("insights","Insights","reports","chart-bar")]:[]),
+    tile("calculators","Calculators","reports","gear"),
     tile("profile","Profile","people","identification-card"),
     tile("settings","Settings","sites","gear"),
   ];
-  return <Screen title={home.companyName} eyebrow={home.siteName??undefined} homeRole={{label:roleLabels[role],category:roleColors[role]}}>
+  return <Screen title={home.companyName} eyebrow={home.siteName??undefined} homeRole={{label:roleLabels[role],category:roleColors[role]}} refresh={refresh}>
     {feedback}
     <ImageBackground source={require("../../../assets/brand/home-gradient.png")} resizeMode="stretch" style={styles.hero} imageStyle={styles.heroImage}>
-      <Text style={styles.greeting}>Hello, {name}</Text>
-      {dayLabel(home.businessDate)?<Text style={styles.heroDate}>{dayLabel(home.businessDate)}</Text>:null}
+      <View style={styles.heroIdentity}>
+        <Text style={styles.greeting}>Hello, {name}</Text>
+        <Text style={styles.companyHandle}>@{companyUsername}</Text>
+      </View>
+      <View style={styles.heroActions}>
+        {dayLabel(home.businessDate)?<Text style={styles.heroDate}>{dayLabel(home.businessDate)}</Text>:null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Sign out" onPress={onSignOut}
+          style={({pressed})=>[styles.signOut,pressed&&styles.heroPressed]}>
+          <Icon name="sign-out" color={colors.surface} size={19}/>
+        </Pressable>
+      </View>
     </ImageBackground>
+
+    {owner && home.siteCount===0 ? <Panel title="Set up your company" category="sites">
+      <Text style={styles.setupCopy}>Start by adding your first site. Then add vehicles and invite your team.</Text>
+      <RecordRow title="Add your first site" subtitle="Create the first place where your team works" category="sites"
+        icon="plus" onPress={()=>onAction("site")}/>
+      <RecordRow title="Invite your team" subtitle="You can do this after adding a site" category="people"
+        icon="envelope" onPress={()=>onAction("invite")}/>
+    </Panel> : null}
+    {owner && (home.siteCount??0)>0 && (metrics.activeVehicles??0)===0 ? <Panel title="Continue setup" category="fleet">
+      <Text style={styles.setupCopy}>Your first site is ready. Add vehicles so you can track fleet activity, then invite your team.</Text>
+      <RecordRow title="Add vehicles" subtitle="Set up your company fleet" category="fleet" icon="plus"
+        onPress={()=>onAction("fleet")}/>
+      <RecordRow title="Invite your team" subtitle="Give staff access to the right site" category="people"
+        icon="envelope" onPress={()=>onAction("invite")}/>
+    </Panel> : null}
 
     {owner||manager?<><DashboardTiles twoColumns={twoColumns} items={[
       {label:"Active staff",value:metrics.activeMembers,category:"people"},
@@ -185,9 +210,12 @@ function ActionGroup({title,category,items,twoColumns,onAction}:{
 }
 
 const styles=StyleSheet.create({
-  hero:{minHeight:56,paddingHorizontal:16,paddingVertical:12,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,backgroundColor:colors.primaryDark,borderRadius:8,overflow:"hidden"},
-  heroImage:{borderRadius:8},greeting:{fontFamily:font.semibold,fontSize:16,lineHeight:23,color:colors.surface,flex:1},
-  heroDate:{fontFamily:font.medium,fontSize:13,lineHeight:20,color:colors.surface,fontVariant:["tabular-nums"]},
+  hero:{minHeight:70,paddingHorizontal:16,paddingVertical:10,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10,backgroundColor:colors.primaryDark,borderRadius:8,overflow:"hidden"},
+  heroImage:{borderRadius:8},heroIdentity:{flex:1,gap:1},greeting:{fontFamily:font.semibold,fontSize:16,lineHeight:23,color:colors.surface},
+  companyHandle:{fontFamily:font.medium,fontSize:12,lineHeight:18,color:colors.surface,opacity:0.82},
+  heroActions:{flexDirection:"row",alignItems:"center",gap:6},heroDate:{fontFamily:font.medium,fontSize:13,lineHeight:20,color:colors.surface,fontVariant:["tabular-nums"]},
+  signOut:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"rgba(255,255,255,0.45)"},
+  heroPressed:{opacity:0.72},setupCopy:{fontFamily:font.regular,fontSize:14,lineHeight:21,color:colors.secondary},
   grid:{flexDirection:"row",flexWrap:"wrap",columnGap:"2%",rowGap:8},
   half:{width:"49%"},
   stat:{width:"100%",padding:12,gap:4,borderRadius:8,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,minHeight:90},

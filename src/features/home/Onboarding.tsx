@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { BackHandler, Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/src/ui/primitives";
+import { useReducedMotion } from "@/src/ui/useReducedMotion";
 import { colors, font } from "@/src/ui/techBuilderTheme";
 
 const slides=[
@@ -9,7 +10,7 @@ const slides=[
     image:require("../../../assets/onboarding/record.jpg")},
   {title:"The Khata adds itself up",body:"See the money given, received and spent in one place.",alt:"A construction ledger and phone on a desk.",
     image:require("../../../assets/onboarding/khata.jpg")},
-  {title:"Keep a draft when you’re offline",body:"Save a draft on supported field forms and submit it when you reconnect.",alt:"A worker using a phone at a construction site.",
+  {title:"Save a draft for later",body:"Save a draft on supported field forms while connected, then reopen it when you’re ready to submit.",alt:"A worker using a phone at a construction site.",
     image:require("../../../assets/onboarding/offline.jpg")},
   {title:"Everyone sees the records they need",body:"Owners, managers and their teams see the work and records their role allows.",alt:"Construction team members sharing the work at a site.",
     image:require("../../../assets/onboarding/visibility.jpg")},
@@ -17,6 +18,7 @@ const slides=[
 
 export function Onboarding({onFinish}:{onFinish:()=>void}) {
   const [index,setIndex]=useState(0);
+  const reduceMotion = useReducedMotion();
   const slidesView=useRef<ComponentRef<typeof ScrollView>>(null);
   const {width,height}=useWindowDimensions();
   const pageWidth=Math.min(width,520);
@@ -24,18 +26,18 @@ export function Onboarding({onFinish}:{onFinish:()=>void}) {
   const last=index===slides.length-1;
   function goTo(next:number) {
     setIndex(next);
-    slidesView.current?.scrollTo({x:next*pageWidth,animated:true});
+    slidesView.current?.scrollTo({x:next*pageWidth,animated:!reduceMotion});
   }
   useEffect(()=>{
     const listener=BackHandler.addEventListener("hardwareBackPress",()=>{
       if(index>0){
         setIndex(index-1);
-        slidesView.current?.scrollTo({x:(index-1)*pageWidth,animated:true});
+        slidesView.current?.scrollTo({x:(index-1)*pageWidth,animated:!reduceMotion});
       } else onFinish();
       return true;
     });
     return ()=>listener.remove();
-  },[index,onFinish,pageWidth]);
+  },[index,onFinish,pageWidth,reduceMotion]);
   return <SafeAreaView style={styles.safe}>
     <StatusBar barStyle="dark-content"/>
     <View style={[styles.content,{width:pageWidth}]}>
