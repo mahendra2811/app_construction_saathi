@@ -21,6 +21,8 @@ type Summary={
   vendors:{id:string;name:string;purchased:string;paid:string;received:string;balance:string}[];
 };
 type Rollup={id:string;name:string;role:string;received:string;given:string;spent:string;balance:string;byCategory:Record<string,string>};
+type SalaryBill={total:string;rows:{id:string;name:string;rate:string|null;paid:string}[]};
+type VendorLedger={purchased:string;paid:string;received:string;balance:string;months:{month:string;purchased:string;paid:string;received:string}[]};
 type DailyMetric="progress"|"damage"|"spent"|"fuelLitres";
 const sections: {key:Section;label:string;hint:string;category:"reports"|"money"|"people"|"fleet"|"vendors"|"materials"|"progress";icon:"chart-bar"|"notebook"|"users"|"truck"|"storefront"|"package"|"clipboard-text"|"clock"}[]=[
   {key:"daily",label:"Day by day",hint:"Daily activity in the selected period",category:"reports",icon:"clock"},
@@ -43,25 +45,35 @@ export function Insights({workspace,onBack,onOpen}:{workspace:Workspace;onBack:(
   const [preset,setPreset]=useState("30");
   const [checked,setChecked]=useState(false);
   const [metric,setMetric]=useState<DailyMetric>("progress");
+  const [vendorId,setVendorId]=useState<string>();
   const role=workspace.role;
   const grant=workspace.grant_id;
   const sitesQuery=useQuery({queryKey:["insights-sites",grant],enabled:role==="owner",
     queryFn:({signal})=>queryRpc<{sites:Choice[]}>("field_bootstrap",{p_grant:grant},signal)});
-  const siteId=role==="owner"?site:workspace.site_id??"";
+  const siteId=role==="owner"?(site||sitesQuery.data?.sites[0]?.id||""):workspace.site_id??"";
   const rangeIssue=dateError(from)??dateError(to)??periodError(from,to,367);
   const summaryQuery=useQuery({queryKey:["insights-summary",grant,siteId,from,to],enabled:Boolean(siteId&&!rangeIssue),
     queryFn:({signal})=>queryRpc<Summary>("insights_summary",{p_grant:grant,p_site:siteId,p_from:from,p_to:to},signal)});
   const rollupQuery=useQuery({queryKey:["insights-people",grant,siteId],enabled:Boolean(section==="people"&&siteId),
     queryFn:({signal})=>queryRpc<Rollup[]>("money_rollup",{p_grant:grant,p_site:siteId},signal)});
+  const salaryQuery=useQuery({queryKey:["insights-salaries",grant,siteId,from,to],enabled:Boolean(section==="people"&&siteId),
+    queryFn:({signal})=>queryRpc<SalaryBill>("salary_bill",{p_grant:grant,p_site:siteId,p_from:from,p_to:to},signal)});
+  const vendorQuery=useQuery({queryKey:["insights-vendor-ledger",grant,siteId,vendorId],enabled:Boolean(section==="vendors"&&siteId&&vendorId),
+    queryFn:({signal})=>queryRpc<VendorLedger>("money_vendor_ledger",{p_grant:grant,p_site:siteId,p_vendor:vendorId},signal)});
   const data=summaryQuery.data;
   const daily=data?.field.daily??[];
   const dailyMax=Math.max(1,...daily.map((row)=>Number(row[metric])||0));
   const sectionTitle=sections.find((item)=>item.key===section)?.label??"Insights";
-  const back=()=>section==="overview"?onBack():setSection("overview");
-  const refresh=section==="people"?queryRefresh(rollupQuery):queryRefresh(summaryQuery);
+  const back=()=>vendorId?setVendorId(undefined):section==="overview"?onBack():setSection("overview");
+  const refresh=section==="people"?{
+    fetching:rollupQuery.isFetching||salaryQuery.isFetching,
+    updatedAt:Math.max(rollupQuery.dataUpdatedAt,salaryQuery.dataUpdatedAt),
+    failed:rollupQuery.isError||salaryQuery.isError,
+    onRefresh:()=>Promise.all([rollupQuery.refetch(),salaryQuery.refetch()]),
+  }:queryRefresh(summaryQuery);
   const sitePicker=role==="owner"?<Panel title="Site" category="sites">
     <Choices title="Site" items={sitesQuery.data?.sites.map((item)=>option(item.id,item.name))??[]}
-      value={site} onChange={setSite}/>
+      value={siteId} onChange={setSite}/>
     {sitesQuery.isPending?<Loading label="Loading sites"/>:null}
     {sitesQuery.error?<><Copy error>{sitesQuery.error.message}</Copy><Button title="Retry sites" variant="secondary" onPress={()=>{void sitesQuery.refetch();}}/></>:null}
   </Panel>:<Panel title="Site" category="sites"><Copy>{workspace.site_name??"Assigned site"}</Copy></Panel>;
@@ -74,7 +86,7 @@ export function Insights({workspace,onBack,onOpen}:{workspace:Workspace;onBack:(
       <Button title="Apply period" variant="secondary" onPress={()=>setChecked(true)}/></>:null}
     {checked&&rangeIssue?<Copy error>{rangeIssue}</Copy>:null}
   </Panel>;
-  const header=<>{sitePicker}{periodPicker}
+  const header=<>{sitePicker}{section==="vendors"?null:periodPicker}
     {summaryQuery.isPending?<Loading label="Loading insights" skeleton/>:null}
     {summaryQuery.error?<><Copy error>{summaryQuery.error.message}</Copy><Button title="Retry insights" variant="secondary" onPress={()=>{void summaryQuery.refetch();}}/></>:null}
   </>;
@@ -86,7 +98,7 @@ export function Insights({workspace,onBack,onOpen}:{workspace:Workspace;onBack:(
   }}:undefined;
   return <Screen title={section==="overview"?"Insights":sectionTitle} parent="Insights" onBack={back} refresh={refresh} list={listProps}>
     {header}
-    {!siteId?<EmptyState category="sites" title="Create a site first" detail="Insights are grouped by construction site."/>:null}
+    {!siteId&&!sitesQuery.isPending?<EmptyState category="sites" title="No active site available" detail="Insights are grouped by construction site. Add or activate a site in Company admin."/>:null}
     {section==="overview"&&data?<>
       <Panel title="Overview" category="reports">
         <Metric label="Expenses" value={rupees(data.money.spent)} category="money" detail={`${data.money.categories.reduce((sum,row)=>sum+Number(row.count),0)} expense entries`}/>
@@ -112,24 +124,51 @@ export function Insights({workspace,onBack,onOpen}:{workspace:Workspace;onBack:(
       <Copy>Expense categories</Copy>
       {data.money.categories.length?data.money.categories.map((row)=><RecordRow key={row.category} title={row.category.toLowerCase()} subtitle={`${row.count} entries`} category="money" amount={rupees(row.amount)}/>):<EmptyState category="money" title="No expenses in this period"/>}
     </Panel>:null}
-    {section==="people"?<Panel title="Work cash by person" category="people">
-      {rollupQuery.isPending?<Loading label="Loading people balances"/>:null}{rollupQuery.error?<Copy error>{rollupQuery.error.message}</Copy>:null}
-      {rollupQuery.data?.length?rollupQuery.data.map((person)=><RecordRow key={person.id} title={person.name}
-        subtitle={`${person.role.replaceAll("_"," ")} · Received ${rupees(person.received)} · Spent ${rupees(person.spent)}`}
-        category="people" amount={rupees(person.balance)}/>):null}
-      {rollupQuery.data?.length===0?<EmptyState category="people" title="No work cash activity yet"/>:null}
-    </Panel>:null}
+    {section==="people"?<>
+      <Panel title="Salary payments in period" category="people">
+        {salaryQuery.isPending?<Loading label="Loading salary summary"/>:null}
+        {salaryQuery.error?<><Copy error>{salaryQuery.error.message}</Copy><Button title="Retry salary summary" variant="secondary" onPress={()=>{void salaryQuery.refetch();}}/></>:null}
+        {salaryQuery.data?<>
+          <Metric label="Salary paid" value={rupees(salaryQuery.data.total)} category="money" detail={`${salaryQuery.data.rows.length} people paid`}/>
+          {salaryQuery.data.rows.length?salaryQuery.data.rows.map((person)=><RecordRow key={person.id} title={person.name}
+            subtitle={`Paid ${rupees(person.paid)}${person.rate?` · Rate ${rupees(person.rate)}/day`:""}`} category="people" amount={rupees(person.paid)}/>):<EmptyState category="people" title="No salary payments in this period"/>}
+        </>:null}
+      </Panel>
+      <Panel title="Work cash by person" category="people">
+        {rollupQuery.isPending?<Loading label="Loading people balances"/>:null}{rollupQuery.error?<Copy error>{rollupQuery.error.message}</Copy>:null}
+        {rollupQuery.data?.length?rollupQuery.data.map((person)=><RecordRow key={person.id} title={person.name}
+          subtitle={`${person.role.replaceAll("_"," ")} · Received ${rupees(person.received)} · Spent ${rupees(person.spent)}`}
+          category="people" amount={rupees(person.balance)}/>):null}
+        {rollupQuery.data?.length===0?<EmptyState category="people" title="No work cash activity yet"/>:null}
+      </Panel>
+    </>:null}
     {section==="vehicles"&&data?<Panel title="Vehicle and diesel summary" category="fleet">
       <Metric label="Vehicle days" value={data.fleet.vehicleDays} category="fleet"/>
       <Metric label="Distance recorded" value={n(data.fleet.distance)} category="fleet"/>
       {data.fleet.fuel.map((item)=><RecordRow key={item.kind} title={`Diesel ${item.kind}`} subtitle={`${item.count} records`} category="fuel" amount={`${n(item.litres)} L`}/>)}
       {!data.fleet.fuel.length?<EmptyState category="fuel" title="No fuel records in this period"/>:null}
     </Panel>:null}
-    {section==="vendors"&&data?<Panel title="Vendor balances" category="vendors">
-      {data.vendors.length?data.vendors.map((vendor)=><RecordRow key={vendor.id} title={vendor.name}
-        subtitle={`Purchased ${rupees(vendor.purchased)} · Paid ${rupees(vendor.paid)} · Received ${rupees(vendor.received)}`}
-        category="vendors" amount={rupees(vendor.balance)}/>):<EmptyState category="vendors" title="No vendor activity"/>}
-    </Panel>:null}
+    {section==="vendors"&&data?<>
+      {vendorId?<>
+        <Button title="Back to vendors" variant="secondary" onPress={()=>setVendorId(undefined)}/>
+        {vendorQuery.isPending?<Loading label="Loading vendor ledger"/>:null}
+        {vendorQuery.error?<><Copy error>{vendorQuery.error.message}</Copy><Button title="Retry vendor ledger" variant="secondary" onPress={()=>{void vendorQuery.refetch();}}/></>:null}
+        {vendorQuery.data?<Panel title="Lifetime vendor ledger" category="vendors">
+          <Metric label="Purchased" value={rupees(vendorQuery.data.purchased)} category="money"/>
+          <Metric label="Paid" value={rupees(vendorQuery.data.paid)} category="money"/>
+          <Metric label="Received" value={rupees(vendorQuery.data.received)} category="money"/>
+          <Metric label="Outstanding balance" value={rupees(vendorQuery.data.balance)} category="vendors"/>
+          <Copy>Monthly activity · newest month first</Copy>
+          {vendorQuery.data.months.length?vendorQuery.data.months.map((month)=><RecordRow key={month.month} title={month.month}
+            subtitle={`Purchased ${rupees(month.purchased)} · Paid ${rupees(month.paid)} · Received ${rupees(month.received)}`} category="vendors"/>):<EmptyState category="vendors" title="No vendor activity"/>}
+        </Panel>:null}
+      </>:<Panel title="Vendor balances" category="vendors">
+        <Copy>Lifetime balances, matching the vendor ledger.</Copy>
+        {data.vendors.length?data.vendors.map((vendor)=><RecordRow key={vendor.id} title={vendor.name}
+          subtitle={`Purchased ${rupees(vendor.purchased)} · Paid ${rupees(vendor.paid)} · Received ${rupees(vendor.received)}`}
+          category="vendors" amount={rupees(vendor.balance)} onPress={()=>setVendorId(vendor.id)}/>):<EmptyState category="vendors" title="No vendor activity"/>}
+      </Panel>}
+    </>:null}
     {section==="materials"&&data?<Panel title="Material movements" category="materials">
       {data.materials.map((row)=><RecordRow key={row.kind} title={row.kind.toLowerCase()} subtitle={`${row.count} movements`} category="materials" amount={n(row.quantity)}/>)}
       {!data.materials.length?<EmptyState category="materials" title="No material movements in this period"/>:null}

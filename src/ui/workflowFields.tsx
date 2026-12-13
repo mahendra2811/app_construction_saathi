@@ -32,7 +32,11 @@ export function Amount({ title, value, onChange, error, inputRef }: { title: str
 }
 
 export const option = (id: string, name = id) => ({ id, name });
-export const dateToday = () => new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+export const dateToday = () => {
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part=(type:Intl.DateTimeFormatPartTypes)=>parts.find((item)=>item.type===type)?.value??"";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
 
 export function daysAgo(days: number, base = dateToday()) {
   const midnight = new Date(`${base}T00:00:00Z`);

@@ -112,6 +112,7 @@ export function Calculators({role,account,onBack}:{role:CalcRole;account:string;
         category={baseCategory(calculator.category)}/>:<Panel title="Result" category={baseCategory(calculator.category)}><Copy>Enter values to see the result.</Copy></Panel>}
       <Panel title="Measurements" category={baseCategory(calculator.category)}>
         {result.fields.map((field)=>field.type==="rows"?<Panel key={field.key} title={field.labelEn} category={baseCategory(calculator.category)}>
+          <Copy>Add up to 100 rows.</Copy>
           {(state.rows[field.key]??[]).map((row,index)=><Panel key={`${field.key}-${index}`} title={`Row ${index+1}`}>
             {(field.columns??[]).map((column)=>column.type==="select"?<Choices key={column.key} title={column.labelEn}
               items={(column.options??[]).map((item)=>option(item.value,item.labelEn))} value={String(row[column.key]??"")}
@@ -120,7 +121,7 @@ export function Calculators({role,account,onBack}:{role:CalcRole;account:string;
               onChangeText={(value)=>patchRow(field,index,column.key,value)}/>) }
             {index>0?<Button title="Remove row" variant="text" onPress={()=>setState((old)=>old?{...old,rows:{...old.rows,[field.key]:(old.rows[field.key]??[]).filter((_,i)=>i!==index)}}:old)}/>:null}
           </Panel>)}
-          <Button title="Add row" variant="secondary" disabled={(state.rows[field.key]??[]).length>=20}
+          <Button title="Add row" variant="secondary" disabled={(state.rows[field.key]??[]).length>=100}
             onPress={()=>setState((old)=>old?{...old,rows:{...old.rows,[field.key]:[...(old.rows[field.key]??[]),Object.fromEntries((field.columns??[]).map((column)=>[column.key,column.default??(column.type==="number"?0:"")]))]}}:old)}/>
         </Panel>:<View key={field.key}>
           {field.type==="select"||field.type==="toggle"?<Choices title={field.labelEn}
