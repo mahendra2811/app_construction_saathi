@@ -8,6 +8,7 @@ import { useAction } from "@/src/ui/useAction";
 import { roleLabels, type Role, type Workspace } from "../foundation/choices";
 import { FormPolicySettings } from "./FormPolicySettings";
 import { SiteContactsSettings } from "./SiteContactsSettings";
+import { FormConfigurationSettings } from "./FormConfigurationSettings";
 import { Choices, dateError, option } from "@/src/ui/workflowFields";
 import { moneyAmountError, rupees, toPaise } from "../money/paise";
 
@@ -83,6 +84,7 @@ export function CompanyAdmin({
   const [section, setSection] = useState<"sites" | "members" | "crews" | "accounts">();
   const [editingPolicy, setEditingPolicy] = useState(false);
   const [editingContacts, setEditingContacts] = useState(false);
+  const [editingForms, setEditingForms] = useState(false);
   const [checked, setChecked] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [memberOperation, setMemberOperation] = useState<string>();
@@ -146,6 +148,8 @@ export function CompanyAdmin({
     );
   if (editingContacts)
     return <SiteContactsSettings workspace={workspace} onBack={() => setEditingContacts(false)} />;
+  if (editingForms)
+    return <FormConfigurationSettings workspace={workspace} onBack={() => setEditingForms(false)} />;
 
   function start(next: Form) {
     action.resetFeedback();
@@ -714,6 +718,14 @@ export function CompanyAdmin({
             icon="sliders-horizontal"
             onPress={() => setEditingPolicy(true)}
           />
+          {!isOwner ? (
+            <SectionLink
+              title="Form configuration"
+              category="sites"
+              icon="sliders-horizontal"
+              onPress={() => setEditingForms(true)}
+            />
+          ) : null}
           {!isOwner ? (
             <SectionLink
               title="Emergency contacts"

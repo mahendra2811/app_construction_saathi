@@ -154,17 +154,20 @@ export function VehicleVault({ account,grant,vehicle,registration,onBack }: {
 
 export function FleetReminders({account,grant,site,onBack}:{account:string;grant:string;site?:string|null;onBack:()=>void}) {
   const cache=useQueryClient();
+  const [horizon,setHorizon]=useState("all");
   const query=useQuery({queryKey:["fleet-reminders",account,grant,site],queryFn:async({signal})=>{
     const result=await queryRpc<Due[]>("fleet_due_reminders",{p_grant:grant,p_site:site??null},signal);
     void cache.invalidateQueries({queryKey:["notices",account]});
     void cache.invalidateQueries({queryKey:["home",account]});
     return result;
   }});
+  const visible=(query.data??[]).filter(item=>horizon==="all"||(horizon==="late"?item.daysUntilDue<0:item.daysUntilDue<=Number(horizon)));
   return <Screen title="Fleet reminders" parent="Fleet" onBack={onBack}>
+    <Choices title="When" items={[option("all","Everything"),option("late","Late only"),option("7","Next 7 days"),option("30","Next 30 days"),option("90","Next 90 days")]} value={horizon} onChange={setHorizon}/>
     <Panel title="Upcoming and overdue">
     {query.isPending?<Loading/>:null}{query.error?<Copy error>{query.error.message}</Copy>:null}
-    {query.data?.length===0?<EmptyState category="fleet" title="No reminders due in the next 90 days"/>:null}
-    {query.data?.map(item=><RecordRow key={item.id} title={item.title} subtitle={item.registration+" · "+item.dueOn}
+    {!query.isPending&&!query.error&&!visible.length?<EmptyState category="fleet" title={horizon==="late"?"No overdue reminders":"No reminders in this period"}/>:null}
+    {visible.map(item=><RecordRow key={item.id} title={item.title} subtitle={item.registration+" · "+item.dueOn}
       category="fleet" icon="clock" status={item.daysUntilDue<0?"Overdue":"Upcoming"}/>)}
     <Button title="Refresh" variant="secondary" onPress={()=>{void query.refetch();}}/>
     </Panel>

@@ -16,7 +16,7 @@ type Vehicle = { id:string; site_id:string; typeId:string; name?:string; registr
 type Issue = { id:string; vehicle_id:string; litres:number; ack:string; review:string|null; cost_paise:string|null; business_date:string; ack_note?:string; voided_at?:string };
 type Fill = { id:string; vehicle_id:string; litres:number; source:string; business_date:string; amount_paise:string|null; review:string|null };
 type Trip = {id:string;vehicle_id:string;business_date:string;from_text:string;to_text:string;purpose:string|null};
-type VehicleDay = { id:string; vehicle_id:string; business_date:string; start_reading:number; end_reading:number|null; start_hours?:number; end_hours?:number };
+type VehicleDay = { id:string; vehicle_id:string; business_date:string; start_reading:number; end_reading:number|null; start_hours?:number; end_hours?:number; hours_worked?:number|null; loads?:number|null; note?:string|null };
 type FleetData = {
   sites:Choice[]; types:(Choice & { tracking:string; fields?:VehicleField[] })[]; vehicles:Vehicle[]; drivers:(Choice & { site_id:string })[]; days:VehicleDay[];
   issues:Issue[]; fills:Fill[]; stock:number|null;
@@ -33,7 +33,7 @@ const titles:Record<Action,string> = {
 };
 type Props = { account:string; workspace:Workspace; page:"fleet"|"fuel"; onBack:()=>void;
   shortcut?:{view?:"records";action?:"purchase"|"issue"|"fill"|"morning"|"evening";date?:string;vehicle?:string} };
-const decimal = (value?: string) => Boolean(value && /^\d{1,13}(\.\d{1,3})?$/.test(value.trim()));
+const decimal = (value?: string) => Boolean(value && /^\d{1,13}(\.\d{1,2})?$/.test(value.trim()));
 
 function expectedFuelPaise(litres?: string, price?: string) {
   if (!decimal(litres)||!litres||!price||moneyAmountError(price)) return;
@@ -102,7 +102,12 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     job.resetFeedback();
     setChecked(false);
     setTypeFields([]);setVehicleValues({});setDocumentDates({});
-    setForm({action,id:Crypto.randomUUID(),values:{date:data?.businessDate??dateToday(),site:workspace.site_id??site??(data?.sites.length===1?data.sites[0]?.id??"":""),...values}});
+    const date=values.date??data?.businessDate??dateToday();
+    const vehicle=values.vehicle;
+    const existingDay=action==="evening"?data?.days.find(item=>item.vehicle_id===vehicle&&item.business_date===date):undefined;
+    setForm({action,id:Crypto.randomUUID(),values:{date,site:workspace.site_id??site??(data?.sites.length===1?data.sites[0]?.id??"":""),
+      ...(existingDay?.hours_worked!=null?{hoursWorked:String(existingDay.hours_worked)}:{}),...(existingDay?.loads!=null?{loads:String(existingDay.loads)}:{}),
+      ...(existingDay?.note?{note:existingDay.note}:{}),...values}});
   }
 
   if (!data) return <Screen title={page==="fleet"?"Fleet":"Diesel and fuel"}>
@@ -165,6 +170,13 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       job.resetFeedback();
       const next={...values,[key]:value};
       if (key==="vehicle") { delete next.driver; delete next.reading; delete next.hours; }
+      if (action==="evening"&&(key==="vehicle"||key==="date")) {
+        delete next.hoursWorked; delete next.loads; delete next.note;
+        const day=data.days.find(item=>item.vehicle_id===next.vehicle&&item.business_date===next.date);
+        if(day?.hours_worked!=null) next.hoursWorked=String(day.hours_worked);
+        if(day?.loads!=null) next.loads=String(day.loads);
+        if(day?.note) next.note=day.note;
+      }
       if (key==="type") setVehicleValues({});
       if (key==="site"||key==="status"&&value!=="ACTIVE") delete next.driver;
       if (key==="source") { delete next.vendor; if (value==="SITE_STOCK") delete next.total; }
@@ -177,6 +189,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     const stockPurchase=action==="purchase";
     const meter=["morning","evening","issue","acknowledge","fill"].includes(action);
     const vehicle=data.vehicles.find((item)=>item.id===values.vehicle);
+    const vehicleDay=action==="evening"?data.days.find(item=>item.vehicle_id===values.vehicle&&item.business_date===values.date):undefined;
     const vehiclePicker=["assign","switch_request","morning","evening","issue","fill"].includes(action);
     const candidates=(role==="driver" && action!=="switch_request" ? ownVehicles : data.vehicles).filter((item)=>item.status==="ACTIVE");
     const review=action==="review_issue" || action==="review_fill";
@@ -186,7 +199,7 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
     const badTypeFields=normalizedTypeFields.some(field=>!field.label||(field.type==="select"&&(!field.options?.length||field.options.length>20||field.options.some(value=>value.length>60))));
     const requireReading=meter&&Boolean(vehicle)&&(action!=="issue"||Boolean(values.reading||values.hours));
     const requireHours=requireReading&&vehicle?.tracking==="BOTH";
-    const hasDate=["morning","evening","purchase","issue","fill"].includes(action);
+    const hasDate=["purchase","issue","fill"].includes(action);
     const window=action==="fill"&&role==="driver"?0:data.backdateDays;
     const hasLitres=["purchase","issue","fill"].includes(action);
     const requiresTotal=stockPurchase||(action==="fill"&&Boolean(values.source)&&values.source!=="SITE_STOCK");
@@ -206,13 +219,16 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       vehicle:vehiclePicker&&!candidates.some((item)=>item.id===values.vehicle)?"Choose an available vehicle.":undefined,
       driver:action==="assign"&&!data.drivers.some((item)=>item.id===values.driver&&item.site_id===vehicle?.site_id)?"Choose an eligible driver for this site.":undefined,
       date:hasDate?businessDateError(values.date,role,{today:data.businessDate,window}):undefined,
-      litres:hasLitres&&(!decimal(values.litres)||Number(values.litres)<=0)?"Enter litres greater than zero, with up to three decimals.":
+      litres:hasLitres&&(!decimal(values.litres)||Number(values.litres)<=0)?"Enter litres greater than zero, with up to two decimals.":
         availableStock!==null&&Number(values.litres)>availableStock?`Only ${availableStock} litres were available at the last refresh.`:undefined,
       price:stockPurchase?moneyAmountError(values.price):undefined,
       total:requiresTotal?(moneyAmountError(values.total)??(difference>(tolerance>100n?tolerance:100n)?"The total must match litres multiplied by the price per litre.":undefined)):undefined,
-      reading:requireReading&&!decimal(values.reading)?"Enter a non-negative meter reading with up to three decimals.":undefined,
-      hours:requireHours&&!decimal(values.hours)?"Enter the hour meter reading with up to three decimals.":undefined,
+      reading:requireReading&&!decimal(values.reading)?"Enter a non-negative meter reading with up to two decimals.":
+        action==="evening"&&vehicleDay&&Number(values.reading)<vehicleDay.start_reading?"End reading cannot be below the start reading.":undefined,
+      hours:requireHours&&!decimal(values.hours)?"Enter the hour meter reading with up to two decimals.":
+        action==="evening"&&vehicleDay&&vehicleDay.start_hours!=null&&Number(values.hours)<vehicleDay.start_hours?"End hour reading cannot be below the start reading.":undefined,
       loads:action==="evening"&&values.loads?.trim()&&(!/^\d{1,10}$/.test(values.loads.trim())||Number(values.loads)>2_147_483_647)?"Enter a whole number of loads.":undefined,
+      hoursWorked:action==="evening"&&values.hoursWorked?.trim()&&(!Number.isFinite(Number(values.hoursWorked))||Number(values.hoursWorked)<0)?"Enter non-negative hours worked.":undefined,
       source:action==="fill"&&!values.source?"Choose a payment source.":undefined,
       vendor:action==="fill"&&values.source==="SHOP_CREDIT"&&!vendors.data?.vendors.some((item)=>item.id===values.vendor)?"Choose an available vendor.":undefined,
       decision:(review||action==="switch_decision"||action==="acknowledge")&&!values.decision?"Choose an outcome.":undefined,
@@ -253,11 +269,13 @@ export function Fleet({ account,workspace,page,onBack,shortcut }:Props) {
       {action==="assign"?pick("driver","Driver",data.drivers.filter((item)=>item.site_id===vehicle?.site_id)):null}
       {action==="switch_decision"?pick("decision","Decision",role==="driver"?[option("CANCELLED","Cancel my request")]:[option("APPROVED","Approve switch"),option("REJECTED","Reject switch")]):null}
       {hasDate?<BusinessDate value={values.date??""} today={data.businessDate} window={window} onChange={(value)=>set("date",value)} error={checked?errors.date:undefined}/>:null}
+      {action==="evening"&&vehicleDay&&vehicle?<Copy>Start reading · {vehicle.tracking==="HOURS"?`${vehicleDay.start_reading} hours`:`${vehicleDay.start_reading} km`}{vehicle.tracking==="BOTH"?` · ${vehicleDay.start_hours} hours`:""}</Copy>:null}
       {["purchase","issue","fill"].includes(action)?amount("litres","Litres"):null}
       {availableStock!==null&&Number(values.litres)>availableStock?<Button title="Refresh diesel stock" variant="secondary" disabled={query.isFetching||job.busy} onPress={()=>{void query.refetch();}}/>:null}
       {stockPurchase?<>{amount("price","Price per litre (₹)")}{amount("total","Total amount (₹)")}</>:null}
       {meter&&vehicle?<>{amount("reading",`${vehicle.tracking==="HOURS"?"Hour meter":"Odometer"}${action==="issue"?" (optional)":""}`)}
         {vehicle.tracking==="BOTH"?amount("hours",`Hour meter${action==="issue"?" (optional)":""}`):null}</>:null}
+      {action==="evening"?amount("hoursWorked","Hours worked (optional)"):null}
       {action==="evening"?amount("loads","Loads (optional)"):null}
       {action==="fill"?<>
         {pick("source","Payment source",[option("SITE_STOCK","Site stock"),option("SELF_PAY","Paid by driver"),option("SHOP_CREDIT","Shop credit")])}

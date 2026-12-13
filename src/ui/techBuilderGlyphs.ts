@@ -42,6 +42,7 @@ const glyphs = {
   "receipt": "\ue3ec",
   "arrow-clockwise": "\ue036",
   "envelope": "\ue214",
+  "question": "\ue3e8",
 } as const;
 
 export type IconName = keyof typeof glyphs;

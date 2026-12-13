@@ -4,9 +4,9 @@ import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Share } from "react-native";
-import { clearDrafts } from "@/src/infra/drafts";
+import { Share, StyleSheet, View } from "react-native";
 import { applicationLink, isUuid, linkPath } from "@/src/infra/appLinks";
+import { migrateLegacyDraftsForAccount } from "@/src/infra/drafts";
 import { Activity } from "../notifications/Activity";
 import { Reports } from "../reports/Reports";
 import { DeleteAccount, Support } from "../support/Support";
@@ -16,6 +16,7 @@ import { Fleet } from "../fleet/Fleet";
 import { Money } from "../money/Money";
 import { db, queryRpc, supabase } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen, WorkspaceNavigation } from "@/src/ui/primitives";
+import { colors } from "@/src/ui/techBuilderTheme";
 import { Panel, SectionLink } from "@/src/ui/techBuilderViews";
 import type { IconName } from "@/src/ui/techBuilderGlyphs";
 import { Profile } from "./Profile";
@@ -100,7 +101,7 @@ const shortcutsByRole: Record<Role, Mode[]> = {
   worker: ["welcome", "money", "complaint", "notifications"],
 };
 type CodeFlow = "signup" | "recovery" | "email";
-const codeEntryModes = { signup: "signup", recovery: "forgot", email: "code-login" } as const;
+type CodeSource = "signup" | "login" | "forgot" | "code-login";
 const validEmail = (value: string) =>
   value.trim().length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 type Site = { id: string; name: string };
@@ -135,6 +136,19 @@ const homeRoutes: Record<HomeAction, Mode> = {
 };
 const tourKey = "construction-saathi.first-run";
 
+const authStyles = StyleSheet.create({
+  forgot: { alignSelf: "flex-end", marginRight: -8, marginBottom: -8 },
+  codeLinks: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  accountSwitch: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
+
 export function FoundationScreen() {
   const cache = useQueryClient();
   const seenUrl = useRef<string | null>(null);
@@ -151,7 +165,11 @@ export function FoundationScreen() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [codeFlow, setCodeFlow] = useState<CodeFlow>("signup");
+  const [{ flow: codeFlow, from: codeSource }, setChallenge] = useState<{
+    flow: CodeFlow;
+    from: CodeSource;
+  }>({ flow: "signup", from: "signup" });
+  const [publicHelp, setPublicHelp] = useState(false);
   const [staffEmail, setStaffEmail] = useState("");
   const [staffRole, setStaffRole] = useState<Role>("worker");
   const [staffSite, setStaffSite] = useState<string>();
@@ -229,6 +247,18 @@ export function FoundationScreen() {
       return result.data as Workspace[];
     },
   });
+  useEffect(() => {
+    if (!user || !workspaces.data) return;
+    let active = true;
+    void migrateLegacyDraftsForAccount(user, workspaces.data.map((workspace) => workspace.grant_id)).catch(
+      (reason: unknown) => {
+        if (active) setError(reason instanceof Error ? reason.message : "Could not migrate saved drafts to Supabase.");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [user, workspaces.data]);
   const options = workspaces.data ?? [];
   const restored =
     options.length === 1
@@ -304,7 +334,7 @@ export function FoundationScreen() {
     void SecureStore.setItemAsync(tourKey, "seen").catch(() => undefined);
   }
 
-  async function sendCode(flow: CodeFlow) {
+  async function sendCode(flow: CodeFlow, from: CodeSource) {
     const address = email.trim();
     const auth = db().auth;
     const result =
@@ -320,7 +350,7 @@ export function FoundationScreen() {
     ) {
       throw new Error(reason.message);
     }
-    setCodeFlow(flow);
+    setChallenge({ flow, from });
     changeMode("check");
     setMessage("If this address can receive a code, it will arrive shortly.");
   }
@@ -346,7 +376,6 @@ export function FoundationScreen() {
     cache.clear();
     if (user) {
       await SecureStore.deleteItemAsync(`workspace.${user}`);
-      await clearDrafts(user);
     }
     setActive(undefined);
     setForceChoice(false);
@@ -362,10 +391,11 @@ export function FoundationScreen() {
     </>
   );
   const emailIssue = validEmail(email) ? undefined : "Enter a valid email address.";
+  const newPassword = mode === "signup" || mode === "reset";
   const passwordIssue =
-    password.length >= (mode === "signup" || mode === "reset" ? 8 : 1)
+    password.length >= (newPassword ? 8 : 1)
       ? undefined
-      : mode === "signup" || mode === "reset"
+      : newPassword
         ? "Enter at least eight characters."
         : "Enter your password.";
   const businessNameIssue =
@@ -378,6 +408,7 @@ export function FoundationScreen() {
       autoCapitalize="none"
       autoComplete="email"
       keyboardType="email-address"
+      editable={!busy}
       value={email}
       error={formChecked ? emailIssue : undefined}
       onChangeText={(value) => {
@@ -390,8 +421,11 @@ export function FoundationScreen() {
     <Field
       label={mode === "reset" ? "New password" : "Password"}
       autoCapitalize="none"
+      autoComplete={newPassword ? "new-password" : "current-password"}
+      editable={!busy}
       secureTextEntry
       value={password}
+      hint={newPassword && passwordIssue ? "Use at least 8 characters." : undefined}
       error={formChecked ? passwordIssue : undefined}
       onChangeText={(value) => {
         setError("");
@@ -402,7 +436,7 @@ export function FoundationScreen() {
 
   if (!supabase)
     return (
-      <Screen title="Welcome" appearance="auth">
+      <Screen title="Log in" appearance="entry">
         <Copy>Configure the hosted Supabase URL and publishable key to start.</Copy>
       </Screen>
     );
@@ -413,20 +447,25 @@ export function FoundationScreen() {
       </Screen>
     );
 
+  const openPublicHelp = () => setPublicHelp(true);
+  if (publicHelp)
+    return <Support onBack={() => setPublicHelp(false)} />;
+
   if (mode === "check")
     return (
       <Screen
-        appearance="auth"
+        appearance="entry"
         title={codeFlow === "signup" ? "Verify your email" : "Enter your code"}
-        onBack={() => {
-          if (!busy) changeMode("login");
-        }}
+        onBack={() => changeMode(codeSource)}
+        navigationDisabled={busy}
+        onHelp={openPublicHelp}
       >
-        <Copy>Enter the one-time code sent to {email.trim()}.</Copy>
+        <Copy>Check {email.trim()} for your one-time code.</Copy>
         <Field
           label="Email code"
           autoComplete="one-time-code"
           keyboardType="number-pad"
+          editable={!busy}
           value={code}
           error={
             formChecked && code.length < 6 ? "Enter the full code from your email." : undefined
@@ -458,30 +497,38 @@ export function FoundationScreen() {
             });
           }}
         />
-        <Button
-          title="Resend code"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => run(() => sendCode(codeFlow))}
-        />
-        <Button
-          title="Change email"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => changeMode(codeEntryModes[codeFlow])}
-        />
-        <Button
-          title="Back to log in"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => changeMode("login")}
-        />
+        <View style={authStyles.codeLinks}>
+          <Button
+            title="Change email"
+            variant="text"
+            disabled={busy}
+            onPress={() => changeMode(codeSource)}
+          />
+          <Button
+            title="Resend code"
+            variant="text"
+            disabled={busy}
+            onPress={() => run(() => sendCode(codeFlow, codeSource))}
+          />
+        </View>
       </Screen>
     );
 
   if (mode === "reset" && session)
     return (
-      <Screen appearance="auth" title="Set new password">
+      <Screen
+        appearance="entry"
+        title="Set new password"
+        onBack={() =>
+          run(async () => {
+            const result = await db().auth.signOut({ scope: "local" });
+            if (result.error) throw new Error(result.error.message);
+            changeMode("forgot");
+          })
+        }
+        onHelp={openPublicHelp}
+        navigationDisabled={busy}
+      >
         {passwordField}
         {feedback}
         <Button
@@ -509,7 +556,7 @@ export function FoundationScreen() {
     return (
       <Screen title="Deletion requested">
         <Copy>Your request was received. Reference {deletionReceipt}.</Copy>
-        <Button title="Back to welcome" onPress={() => setDeletionReceipt(undefined)} />
+        <Button title="Back to log in" onPress={() => setDeletionReceipt(undefined)} />
       </Screen>
     );
 
@@ -544,10 +591,9 @@ export function FoundationScreen() {
   if (mode === "help")
     return inWorkspace(
       <Support
-        authenticated={Boolean(user)}
         workspace={chosen}
         onBack={() => changeMode(user && homeShortcut !== "help" ? "settings" : "welcome")}
-        onDeletion={() => changeMode("delete-account")}
+        onDeletion={user ? () => changeMode("delete-account") : undefined}
       />
     );
 
@@ -568,49 +614,41 @@ export function FoundationScreen() {
     );
 
   if (!session) {
-    if (mode === "welcome" || mode === "choose")
-      return (
-        <Screen appearance="auth" title="Welcome">
-          {invite ? (
-            <Copy>Log in or create an account using the email that received the invitation.</Copy>
-          ) : null}
-          {feedback}
-          <Button
-            title="Create account"
-            onPress={() => {
-              setName("");
-              changeMode("signup");
-            }}
-          />
-          <Button title="Log in" variant="secondary" onPress={() => changeMode("login")} />
-          <Button title="Help and privacy" variant="secondary" onPress={() => changeMode("help")} />
-        </Screen>
-      );
-
     const signup = mode === "signup";
     const forgot = mode === "forgot";
     const codeLogin = mode === "code-login";
     const useCode = forgot || codeLogin;
+    const login = !signup && !useCode;
     return (
       <Screen
-        appearance="auth"
+        appearance="entry"
         title={
           signup
             ? "Create account"
             : forgot
               ? "Reset your password"
               : codeLogin
-                ? "Log in with an email code"
+                ? "Log in with a code"
                 : "Log in"
         }
-        onBack={() => {
-          if (!busy) changeMode(useCode ? "login" : "welcome");
-        }}
+        onBack={login ? undefined : () => changeMode("login")}
+        navigationDisabled={busy}
+        onHelp={openPublicHelp}
       >
+        {invite && !useCode ? (
+          <Copy>Use the email address that received the company invitation.</Copy>
+        ) : forgot ? (
+          <Copy>We’ll email you a code to reset your password.</Copy>
+        ) : codeLogin ? (
+          <Copy>We’ll email you a one-time code to log in.</Copy>
+        ) : signup ? (
+          <Copy>Verify your email to create or join a company workspace.</Copy>
+        ) : null}
         {signup ? (
           <Field
             label="Name"
             autoComplete="name"
+            editable={!busy}
             value={name}
             error={formChecked && !name.trim() ? "Enter your name." : undefined}
             onChangeText={(value) => {
@@ -620,7 +658,19 @@ export function FoundationScreen() {
           />
         ) : null}
         {emailField}
-        {useCode ? null : passwordField}
+        {login ? (
+          <View>
+            {passwordField}
+            <View style={authStyles.forgot}>
+              <Button
+                title="Forgot password?"
+                variant="text"
+                disabled={busy}
+                onPress={() => changeMode("forgot")}
+              />
+            </View>
+          </View>
+        ) : useCode ? null : passwordField}
         {feedback}
         <Button
           title={signup ? "Create account" : useCode ? "Send code" : "Log in"}
@@ -631,7 +681,7 @@ export function FoundationScreen() {
             run(async () => {
               const auth = db().auth;
               if (useCode) {
-                await sendCode(forgot ? "recovery" : "email");
+                await sendCode(forgot ? "recovery" : "email", forgot ? "forgot" : "code-login");
               } else if (signup) {
                 const result = await auth.signUp({
                   email: email.trim(),
@@ -639,12 +689,12 @@ export function FoundationScreen() {
                   options: { data: { name: name.trim() } },
                 });
                 if (result.error) throw new Error(result.error.message);
-                setCodeFlow("signup");
+                setChallenge({ flow: "signup", from: "signup" });
                 changeMode(result.data.session ? "welcome" : "check");
               } else {
                 const result = await auth.signInWithPassword({ email: email.trim(), password });
                 if (result.error?.code === "email_not_confirmed") {
-                  setCodeFlow("signup");
+                  setChallenge({ flow: "signup", from: "login" });
                   changeMode("check");
                   setMessage("Verify your email first. You can request a new code here.");
                   return;
@@ -656,28 +706,29 @@ export function FoundationScreen() {
             });
           }}
         />
-        {mode === "login" ? (
-          <Button
-            title="Forgot password?"
-            variant="secondary"
-            disabled={busy}
-            onPress={() => changeMode("forgot")}
-          />
-        ) : null}
-        {mode === "login" ? (
+        {login ? (
           <Button
             title="Log in with an email code"
-            variant="secondary"
+            variant="text"
+            icon="envelope"
             disabled={busy}
             onPress={() => changeMode("code-login")}
           />
         ) : null}
-        <Button
-          title="Back"
-          variant="secondary"
-          disabled={busy}
-          onPress={() => changeMode(useCode ? "login" : "welcome")}
-        />
+        {!useCode ? (
+          <View style={authStyles.accountSwitch}>
+            <Copy>{signup ? "Already have an account?" : "New here?"}</Copy>
+            <Button
+              title={signup ? "Log in" : "Create account"}
+              variant="text"
+              disabled={busy}
+              onPress={() => {
+                if (login) setName("");
+                changeMode(signup ? "login" : "signup");
+              }}
+            />
+          </View>
+        ) : null}
       </Screen>
     );
   }

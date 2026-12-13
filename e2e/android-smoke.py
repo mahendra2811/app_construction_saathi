@@ -4,7 +4,7 @@ from uuid import uuid4
 
 args = argparse.ArgumentParser(description="Run a signup and field smoke on a local Android development build.")
 args.add_argument("--field", action="store_true", help="Also verify encrypted progress draft recovery and save.")
-args.add_argument("--already-open", action="store_true", help="Start from the visible Welcome screen.")
+args.add_argument("--already-open", action="store_true", help="Start from the visible Log in screen.")
 args.add_argument("--resume-owner", action="store_true", help="Resume from a new Owner home before site creation.")
 args.add_argument("--fleet-money", action="store_true", help="Log in with the local Stage 3 fixture and verify fleet and money writes.")
 options = args.parse_args()
@@ -75,7 +75,6 @@ if options.fleet_money:
     if not options.already_open:
         launch()
         time.sleep(3)
-    tap("Log in", button=True)
     type_value("Email", fixture["email"])
     type_value("Password", fixture["password"])
     adb("shell","input","keyevent","4")

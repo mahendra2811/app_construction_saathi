@@ -19,7 +19,7 @@ function https(value?: string) {
   catch { return undefined; }
 }
 
-export function Support({ authenticated, workspace, onBack, onDeletion }: { authenticated: boolean; workspace?: Workspace; onBack: () => void; onDeletion: () => void }) {
+export function Support({ workspace, onBack, onDeletion }: { workspace?: Workspace; onBack: () => void; onDeletion?: () => void }) {
   const action = useAction();
   const contacts = useQuery({ queryKey:["site-contacts",workspace?.grant_id], enabled:Boolean(workspace?.site_id),
     queryFn:({signal})=>queryRpc<{id:string;kind:string;label:string;phone:string}[]>("site_contacts_get",{p_grant:workspace?.grant_id},signal) });
@@ -38,7 +38,7 @@ export function Support({ authenticated, workspace, onBack, onDeletion }: { auth
     })}
     {!pages.some(page=>https(page.url))?<EmptyState category="people" title="Support links unavailable" detail="Try again after the workspace links are configured."/>:null}
     </Panel>
-    {authenticated?<SectionLink title="Delete account" category="complaints" icon="lock-simple" onPress={onDeletion}/>:null}
+    {onDeletion?<SectionLink title="Delete account" category="complaints" icon="lock-simple" onPress={onDeletion}/>:null}
     {action.error ? <Copy error>{action.error}</Copy> : null}
   </Screen>;
 }

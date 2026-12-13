@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { File } from "expo-file-system";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
 import { clearDrafts, readDraft, saveDraft } from "@/src/infra/drafts";
@@ -81,13 +80,6 @@ const siteDate = new Intl.DateTimeFormat("en-CA", {
 });
 const businessDate = () => siteDate.format(new Date());
 const dateLabel = (value: string) => value.split("-").reverse().join("/");
-function cleanPhotos(photos?: Record<string, string>) {
-  for (const uri of Object.values(photos ?? {})) {
-    const file = new File(uri);
-    if (file.exists) file.delete();
-  }
-}
-
 export function FieldWork({ kind, ...props }: Props & { kind: FieldKind }) {
   if (kind === "materials") return <Materials {...props} />;
   return <FieldRecords {...props} kind={kind} />;
@@ -120,6 +112,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
   const action = useAction();
   const [checked, setChecked] = useState(false);
   const [draft, setDraft] = useState<Draft>();
+  const [draftLoadError, setDraftLoadError] = useState("");
   const [progressHistory, setProgressHistory] = useState(false);
   const [active, setActive] = useState<Entry>();
   const [number, setNumber] = useState("");
@@ -192,13 +185,13 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       .then(async (saved) => {
         if (!active) return;
         showInitialRecord.current = false;
-        if (saved?.photos) {
-          cleanPhotos(saved.photos);
-          const { photos: _legacyPhotos, ...withoutPhotos } = saved;
-          saved = withoutPhotos;
-          await saveDraft(account, grant, kind, saved).catch(() => undefined);
-        }
         setDraft((current) => current ?? saved ?? emptyDraft());
+      })
+      .catch((reason: unknown) => {
+        if (!active) return;
+        showInitialRecord.current = false;
+        setDraftLoadError(reason instanceof Error ? reason.message : "Could not load the saved draft.");
+        setDraft(emptyDraft());
       });
     return () => {
       active = false;
@@ -208,6 +201,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
   const category = kind === "progress" ? "progress" : "complaints";
   const feedback = (
     <>
+      {draftLoadError ? <Copy error>{draftLoadError}</Copy> : null}
       {action.error ? <Copy error>{action.error}</Copy> : null}
       {action.message ? <Copy>{action.message}</Copy> : null}
       {action.busy ? <Loading /> : null}
@@ -374,7 +368,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
           />
           {feedback}
           <Button
-            title="Save local draft"
+            title="Save draft"
             variant="secondary"
             disabled={action.busy}
             onPress={() =>
@@ -382,7 +376,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
                 await saveDraft(account, grant, kind, draft);
                 setDraft(undefined);
                 setChecked(false);
-                return "Draft saved on this device.";
+                return "Draft saved to Supabase.";
               })
             }
           />
@@ -505,6 +499,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
 
   function startRecord() {
     action.run(async () => {
+      setDraftLoadError("");
       setChecked(false);
       const saved = await readDraft<Draft>(account, grant, kind);
       setDraft(saved ?? emptyDraft());
