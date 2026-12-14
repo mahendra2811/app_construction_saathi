@@ -31,7 +31,14 @@ const build = {
 };
 const expected = profile === "production" ? "app-bundle" : "apk";
 if (!config.extra?.eas?.projectId) throw new Error("Supply EAS_PROJECT_ID for the approved Expo project.");
-if (!config.android?.package || !config.platforms.includes("android")) throw new Error("The Android application ID is missing.");
+const playPackage = "com.pooniya.constructionsaathi";
+const expectedPackage = variant === "production" ? playPackage : `${playPackage}.preview`;
+if (config.android?.package !== expectedPackage || !config.platforms.includes("android")) {
+  throw new Error(`The ${profile} profile must resolve to ${expectedPackage}.`);
+}
+if (variant === "production" && (!Number.isInteger(config.android.versionCode) || config.android.versionCode <= 4)) {
+  throw new Error("The native update must exceed the previous TWA artifact version code (4).");
+}
 if (build?.android?.buildType !== expected || build?.environment !== variant || build?.env?.APP_VARIANT !== variant) {
   throw new Error(`The ${profile} profile must select the ${variant} environment and build an ${expected}.`);
 }

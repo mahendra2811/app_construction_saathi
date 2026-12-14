@@ -18,7 +18,7 @@ Work through the authorized stages in order. Run the relevant local checks and A
 
 ## Android package identity
 
-The owner approved `com.pooniya.cs` as the final production Android application ID for Construction Saathi. Use it throughout the Play release and Firebase registration. Derive the development and preview IDs as `com.pooniya.cs.development` and `com.pooniya.cs.preview`.
+The owner approved `com.pooniya.constructionsaathi` as the final production Android application ID for Construction Saathi. Publish native updates to the existing TechBuilder TWA Play listing under this identity. Use it for any future production Firebase registration. Derive the development and preview IDs as `com.pooniya.constructionsaathi.development` and `com.pooniya.constructionsaathi.preview`.
 
 ## Authentication email
 

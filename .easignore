@@ -16,6 +16,7 @@ supabase/.temp/
 *.aab
 *.jks
 *.keystore
+/credentials.json
 .supabase-runtime/
 /.git/
 /.idea/

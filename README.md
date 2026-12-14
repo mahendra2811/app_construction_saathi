@@ -1,6 +1,6 @@
 # Construction Saathi for Android
 
-Construction Saathi is an Expo React Native app. Hosted Supabase is the only business-data backend. The Android package IDs are `com.pooniya.cs.development`, `com.pooniya.cs.preview` and `com.pooniya.cs` for development, preview and Play production.
+Construction Saathi is an Expo React Native app. Hosted Supabase is the only business-data backend. The Android package IDs are `com.pooniya.constructionsaathi.development`, `com.pooniya.constructionsaathi.preview` and `com.pooniya.constructionsaathi` for development, preview and Play production.
 
 Read the [implementation index](docs/README.md), [parity ledger](docs/09-parity-ledger.md) and [Supabase-only cutover notes](docs/17-supabase-only-cutover.md) for feature scope and backend status.
 
@@ -70,7 +70,7 @@ Start an emulator in Android Studio or connect a phone with USB debugging enable
 adb devices -l
 ```
 
-Build and install the development app (`com.pooniya.cs.development`):
+Build and install the development app (`com.pooniya.constructionsaathi.development`):
 
 ```bash
 npm run android -- --device
@@ -162,10 +162,10 @@ The checked-in EAS profiles are:
 
 | Profile | App ID | Artifact | Use |
 | --- | --- | --- | --- |
-| `development` | `com.pooniya.cs.development` | Development client APK | Metro and native development |
-| `preview` | `com.pooniya.cs.preview` | APK | Hosted staging and direct installs |
-| `production-apk` | `com.pooniya.cs` | Production-signed APK | Direct installation of the production package |
-| `production` | `com.pooniya.cs` | AAB | Google Play upload |
+| `development` | `com.pooniya.constructionsaathi.development` | Development client APK | Metro and native development |
+| `preview` | `com.pooniya.constructionsaathi.preview` | APK | Hosted staging and direct installs |
+| `production-apk` | `com.pooniya.constructionsaathi` | Production-signed APK | Direct installation of the production package |
+| `production` | `com.pooniya.constructionsaathi` | AAB | Google Play upload |
 
 Build a development client or hosted preview APK:
 
@@ -220,13 +220,13 @@ adb install -r "$HOME/Downloads/construction-saathi-preview.apk"
 Launch by package ID:
 
 ```bash
-adb shell monkey -p com.pooniya.cs.preview 1
+adb shell monkey -p com.pooniya.constructionsaathi.preview 1
 ```
 
 Useful device commands:
 
 ```bash
-adb shell pm list packages | grep 'com.pooniya.cs'
+adb shell pm list packages | grep 'com.pooniya.constructionsaathi'
 adb logcat -s ReactNativeJS Expo
 ```
 
@@ -234,7 +234,7 @@ Use `adb install -r` only for an update signed with the same Android signing key
 
 ## Google Play release
 
-Google Play requires the **production AAB**. Before building, configure production EAS variables and credentials, complete release preflight, and confirm that the Play listing exists for `com.pooniya.cs`. Build the AAB using the `production` profile above.
+Google Play requires the **production AAB**. Before building, configure production EAS variables and credentials, complete release preflight, and confirm the upload certificate and highest version code on the existing Play listing for `com.pooniya.constructionsaathi`. The candidate is version 2.0.0 with locally managed Android version code 5. Set `android.versionCode` in `app.config.ts` above the highest code in Play before each new upload. Build the AAB using the `production` profile above.
 
 Submit the AAB as an internal **draft** (the checked-in `internal-draft` profile does not send it for review):
 

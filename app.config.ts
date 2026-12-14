@@ -25,7 +25,7 @@ const linkHost = linkOrigin ? new URL(linkOrigin) : undefined;
 if (linkHost && (linkHost.protocol !== "https:" || linkHost.port || linkHost.username || linkHost.password || linkHost.search || linkHost.hash || linkHost.pathname !== "/")) {
   throw new Error("EXPO_PUBLIC_APP_LINK_ORIGIN must be an HTTPS origin.");
 }
-const productionPackage = "com.pooniya.cs";
+const productionPackage = "com.pooniya.constructionsaathi";
 
 const owner = process.env.EXPO_PROJECT_OWNER || "mahi0092";
 const projectId = process.env.EAS_PROJECT_ID || "15ddf8cf-c9d2-4f74-b817-0e599aa9e1c5";
@@ -64,13 +64,14 @@ const config: ExpoConfig = {
   slug: "construction_saathi_app",
   owner,
   extra: { eas: { projectId } },
-  version: "1.0.0",
+  version: "2.0.0",
   scheme: profile === "production" ? "constructionsaathi" : `constructionsaathi-${profile}`,
   platforms: ["android"],
   orientation: "portrait",
   userInterfaceStyle: "light",
   icon: "./assets/brand/icon.png",
   android: {
+    versionCode: profile === "production" ? 5 : 1,
     package: profile === "production" ? productionPackage : `${productionPackage}.${profile}`,
     ...(linkHost ? { intentFilters: [{
       action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"],

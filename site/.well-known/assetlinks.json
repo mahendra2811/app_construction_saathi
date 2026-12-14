@@ -1,0 +1,20 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pooniya.constructionsaathi",
+      "sha256_cert_fingerprints": [
+        "63:A9:54:CC:5C:FD:6B:4A:5A:2A:10:B7:C7:18:D3:A8:E5:59:E0:1B:27:84:F5:B6:C3:0C:1A:D3:CD:8C:04:2C",
+        "0A:17:3C:4F:3D:DB:05:DF:28:2B:82:A6:49:E1:4D:02:51:13:23:9E:43:A2:FE:1C:AE:CD:80:0B:9A:96:F3:17",
+        "82:1D:21:43:BF:5A:98:BB:39:FB:26:2B:F3:EF:F8:09:78:94:DA:D3:65:98:76:AD:5B:DD:37:FE:83:10:98:8F",
+        "86:2B:62:95:B2:BE:DA:2F:2F:44:6E:9B:0D:91:7A:99:84:E9:AD:B4:D0:B9:02:D8:C5:C4:4A:5E:C0:E9:F6:6F",
+        "28:26:AE:B8:6C:99:8C:CE:BA:E5:B5:01:62:E4:C1:1A:4C:E4:C9:24:39:D0:A3:4E:88:71:B6:EE:3D:47:BF:D3",
+        "FE:35:6C:64:3E:84:97:52:B8:77:2D:AF:1E:A5:C3:4E:0B:33:16:CB:BE:33:F1:84:DD:E6:3A:1A:2A:B9:6F:14",
+        "66:7C:6B:02:A8:01:02:4C:C3:2E:BA:56:76:E6:CC:33:A7:EE:6D:EC:80:A7:B9:0B:0A:15:C0:D9:49:65:8B:20"
+      ]
+    }
+  }
+]
