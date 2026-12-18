@@ -613,23 +613,54 @@ export function Screen<Item extends { id: string }>({
           />
           <View style={styles.dialog} accessibilityRole="alert">
             <Text accessibilityRole="header" style={styles.dialogTitle}>
-              Discard your unsaved changes?
+              Discard unsaved changes?
             </Text>
-            <Text style={styles.dialogMessage}>Your edits will be lost if you discard them.</Text>
-            <Button title="Keep editing" disabled={confirmBusy} onPress={() => setDiscard(null)} />
-            <Button
-              title="Discard changes"
-              variant="danger"
-              disabled={confirmBusy}
-              onPress={() => {
-                if (confirmBusy) return;
-                setConfirmBusy(true);
-                const action = discard;
-                setDiscard(null);
-                action();
-                requestAnimationFrame(() => setConfirmBusy(false));
-              }}
-            />
+            <Text style={styles.dialogMessage}>Your edits will be lost.</Text>
+            <View style={styles.dialogActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Keep editing"
+                accessibilityState={{ disabled: confirmBusy }}
+                disabled={confirmBusy}
+                onPress={() => setDiscard(null)}
+                style={({ pressed }) => [
+                  styles.dialogAction,
+                  styles.dialogKeep,
+                  pressed && styles.pressed,
+                  confirmBusy && styles.disabled,
+                ]}
+              >
+                <Icon name="check-circle" size={19} color={colors.primaryDark} />
+                <Text numberOfLines={1} style={styles.dialogKeepText}>
+                  Keep
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Discard changes"
+                accessibilityState={{ disabled: confirmBusy }}
+                disabled={confirmBusy}
+                onPress={() => {
+                  if (confirmBusy) return;
+                  setConfirmBusy(true);
+                  const action = discard;
+                  setDiscard(null);
+                  action();
+                  requestAnimationFrame(() => setConfirmBusy(false));
+                }}
+                style={({ pressed }) => [
+                  styles.dialogAction,
+                  styles.dialogDiscard,
+                  pressed && styles.pressed,
+                  confirmBusy && styles.disabled,
+                ]}
+              >
+                <Icon name="x" size={19} color={colors.surface} />
+                <Text numberOfLines={1} style={styles.dialogDiscardText}>
+                  Discard
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       ) : null}
@@ -1111,6 +1142,23 @@ const styles = StyleSheet.create({
     color: colors.secondary,
     marginBottom: 4,
   },
+  dialogActions: { flexDirection: "row", gap: 8 },
+  dialogAction: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 56,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+  dialogKeep: { backgroundColor: colors.surface, borderColor: colors.border },
+  dialogDiscard: { backgroundColor: colors.danger, borderColor: colors.danger },
+  dialogKeepText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.primaryDark },
+  dialogDiscardText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.surface },
 });
 const variants = StyleSheet.create({
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },

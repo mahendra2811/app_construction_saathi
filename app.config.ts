@@ -42,6 +42,9 @@ if (
 }
 const productionPackage = "com.pooniya.constructionsaathi";
 const admobAndroidAppId = "ca-app-pub-6987276683420538~7854852868";
+const playStoreLink =
+  process.env.play_store_link?.trim() ||
+  "https://play.google.com/store/apps/details?id=com.pooniya.constructionsaathi";
 
 const owner = process.env.EXPO_PROJECT_OWNER || "mahi0092";
 const projectId = process.env.EAS_PROJECT_ID || "15ddf8cf-c9d2-4f74-b817-0e599aa9e1c5";
@@ -87,7 +90,7 @@ const config: ExpoConfig = {
   name: "Construction Saathi",
   slug: "construction_saathi_app",
   owner,
-  extra: { eas: { projectId } },
+  extra: { eas: { projectId }, playStoreLink },
   version: manifest.version,
   scheme: profile === "production" ? "constructionsaathi" : `constructionsaathi-${profile}`,
   platforms: ["android"],

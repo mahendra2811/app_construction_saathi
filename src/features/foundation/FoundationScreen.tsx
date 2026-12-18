@@ -2,6 +2,7 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
+import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -22,12 +23,13 @@ import { Money } from "../money/Money";
 import { db, queryRpc, supabase } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen, WorkspaceNavigation } from "@/src/ui/primitives";
 import { colors } from "@/src/ui/techBuilderTheme";
-import { Panel, SectionLink } from "@/src/ui/techBuilderViews";
+import { EmptyState, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
 import type { IconName } from "@/src/ui/techBuilderGlyphs";
 import { Profile } from "./Profile";
 import { WorkspaceHome, type HomeAction, type HomeData } from "../home/WorkspaceHome";
 import { Onboarding } from "../home/Onboarding";
 import { roleLabels, type Role, type Workspace } from "./choices";
+import { Choices } from "@/src/ui/workflowFields";
 
 type Mode =
   | "welcome"
@@ -122,7 +124,19 @@ function suggestCompanyUsername(value: string) {
   return suggestion.length >= 3 ? suggestion : "my-company";
 }
 type Site = { id: string; name: string };
+type OutgoingInvite = {
+  id: string;
+  email: string;
+  role: Role;
+  site_id: string | null;
+  site_name: string | null;
+  expires_at: string;
+};
 type ActivityLink = { grant: string; notice: string };
+const inviteRoles: Role[] = ["site_manager", "accountant", "supervisor", "driver", "worker"];
+const playStoreLink =
+  (Constants.expoConfig?.extra?.playStoreLink as string | undefined) ??
+  "https://play.google.com/store/apps/details?id=com.pooniya.constructionsaathi";
 const homeRoutes: Record<HomeAction, Mode> = {
   money: "money",
   requests: "money",
@@ -216,6 +230,7 @@ export function FoundationScreen() {
   const [staffEmail, setStaffEmail] = useState("");
   const [staffRole, setStaffRole] = useState<Role>("worker");
   const [staffSite, setStaffSite] = useState<string>();
+  const [confirmRevokeInvite, setConfirmRevokeInvite] = useState<string>();
   const [invite, setInvite] = useState<string>();
   const [activityLink, setActivityLink] = useState<ActivityLink>();
   const [deletionReceipt, setDeletionReceipt] = useState<string>();
@@ -367,6 +382,12 @@ export function FoundationScreen() {
       if (result.error) throw new Error(result.error.message);
       return result.data as Site[];
     },
+  });
+  const outgoingInvites = useQuery({
+    queryKey: ["outgoing-company-invites", user, selection],
+    enabled: Boolean(chosen?.role === "owner" && mode === "invite"),
+    queryFn: ({ signal }) =>
+      queryRpc<OutgoingInvite[]>("company_outgoing_invites", { p_grant: selection }, signal),
   });
 
   function changeMode(nextMode: Mode, shortcut?: HomeAction) {
@@ -1538,6 +1559,16 @@ export function FoundationScreen() {
       staffRole !== "accountant" && !sites.data?.some((item) => item.id === staffSite)
         ? "Choose an active site for this role."
         : undefined;
+    const roleChoices = inviteRoles.map((role) => ({ id: role, name: roleLabels[role] }));
+    const siteChoices = [
+      ...(staffRole === "accountant" ? [{ id: "", name: "Company-wide" }] : []),
+      ...(sites.data ?? []).map((item) => ({ id: item.id, name: item.name })),
+    ];
+    const selectedSiteName = staffSite
+      ? sites.data?.find((item) => item.id === staffSite)?.name
+      : staffRole === "accountant"
+        ? "Company-wide"
+        : "Choose a site";
     function submitInvitation(operation: () => Promise<void>) {
       setFormChecked(true);
       if (!staffEmailIssue && !staffSiteIssue) run(operation);
@@ -1547,6 +1578,7 @@ export function FoundationScreen() {
         title="Invite staff"
         parent="Company admin"
         appearance="form"
+        refresh={queryRefresh(outgoingInvites)}
         onBack={() => {
           if (!busy) changeMode(inviteFromAdmin ? "admin" : "welcome");
         }}
@@ -1562,45 +1594,154 @@ export function FoundationScreen() {
             setStaffEmail(value);
           }}
         />
-        <Copy>Role</Copy>
-        {(Object.keys(roleLabels) as Role[])
-          .filter((item) => item !== "owner")
-          .map((item) => (
+        <Choices
+          title="Company role"
+          items={roleChoices}
+          value={staffRole}
+          dropdown
+          onChange={(value) => {
+            setError("");
+            setStaffRole(value as Role);
+          }}
+        />
+        {sites.isPending ? <Loading label="Loading company sites" /> : null}
+        {sites.error ? (
+          <>
+            <Copy error>{sites.error.message}</Copy>
             <Button
-              key={item}
-              title={roleLabels[item]}
-              variant={staffRole === item ? "primary" : "secondary"}
-              onPress={() => {
-                setError("");
-                setStaffRole(item);
-              }}
+              title="Retry loading sites"
+              variant="secondary"
+              busy={sites.isFetching}
+              onPress={() => void sites.refetch()}
             />
-          ))}
-        {sites.error ? <Copy error>{sites.error.message}</Copy> : null}
-        {sites.data?.length ? (
-          <Copy>Site</Copy>
-        ) : staffRole !== "accountant" ? (
-          <Copy>Add a site before inviting site staff.</Copy>
+          </>
         ) : null}
-        {staffRole === "accountant" ? (
-          <Button
-            title="Company-wide"
-            variant={!staffSite ? "primary" : "secondary"}
-            onPress={() => setStaffSite(undefined)}
-          />
+        {!sites.isPending && !sites.error && !sites.data?.length && staffRole !== "accountant" ? (
+          <Copy>Add an active site before inviting staff in this role.</Copy>
         ) : null}
-        {sites.data?.map((item) => (
-          <Button
-            key={item.id}
-            title={item.name}
-            variant={staffSite === item.id ? "primary" : "secondary"}
-            onPress={() => {
+        {!sites.isPending && siteChoices.length ? (
+          <Choices
+            title={staffRole === "accountant" ? "Site scope (optional)" : "Site"}
+            items={siteChoices}
+            value={staffSite ?? ""}
+            dropdown
+            error={formChecked ? staffSiteIssue : undefined}
+            onChange={(value) => {
               setError("");
-              setStaffSite(item.id);
+              setStaffSite(value || undefined);
             }}
           />
-        ))}
-        {formChecked && staffSiteIssue ? <Copy error>{staffSiteIssue}</Copy> : null}
+        ) : null}
+        {formChecked && staffSiteIssue && !siteChoices.length ? (
+          <Copy error>{staffSiteIssue}</Copy>
+        ) : null}
+        <Panel title="Invitation details" category="people">
+          <Copy>
+            {staffEmail.trim() || "The invited email address"} will be invited to join{" "}
+            {chosen.company_name} on Construction Saathi.
+          </Copy>
+          <Copy>
+            Role: {roleLabels[staffRole]} · Site: {selectedSiteName ?? "Choose a site"}
+          </Copy>
+          <Copy>
+            The invitee must sign in with this email, verify it, and accept the invitation before
+            company access is added.
+          </Copy>
+        </Panel>
+        <Panel
+          title={`Invitations sent${outgoingInvites.data?.length ? ` · ${outgoingInvites.data.length}` : ""}`}
+          category="people"
+        >
+          {outgoingInvites.isPending ? <Loading label="Loading sent invitations" /> : null}
+          {outgoingInvites.error ? (
+            <>
+              <Copy error>{outgoingInvites.error.message}</Copy>
+              <Button
+                title="Retry"
+                variant="secondary"
+                busy={outgoingInvites.isFetching}
+                onPress={() => void outgoingInvites.refetch()}
+              />
+            </>
+          ) : null}
+          {outgoingInvites.isSuccess && !outgoingInvites.data.length ? (
+            <EmptyState category="people" title="No invitations sent yet" />
+          ) : null}
+          {outgoingInvites.data?.map((pendingInvite) => {
+            const expired = new Date(pendingInvite.expires_at).getTime() <= Date.now();
+            const confirming = confirmRevokeInvite === pendingInvite.id;
+            return (
+              <Panel key={pendingInvite.id}>
+                <RecordRow
+                  title={pendingInvite.email}
+                  subtitle={[
+                    roleLabels[pendingInvite.role],
+                    pendingInvite.site_name ?? "Company-wide",
+                  ].join(" · ")}
+                  status={expired ? "Expired" : "Pending"}
+                  category="people"
+                  icon="envelope"
+                />
+                <Copy>
+                  {expired ? "Expired" : "Expires"} ·{" "}
+                  {new Date(pendingInvite.expires_at).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </Copy>
+                {confirming ? (
+                  <Copy error>
+                    {expired
+                      ? "Remove this expired invitation?"
+                      : "Revoke this invitation? The recipient will no longer be able to accept it."}
+                  </Copy>
+                ) : null}
+                <Button
+                  title={
+                    confirming
+                      ? "Confirm revoke"
+                      : expired
+                        ? "Remove invitation"
+                        : "Revoke invitation"
+                  }
+                  variant="danger"
+                  disabled={busy}
+                  onPress={() => {
+                    if (!confirming) {
+                      setConfirmRevokeInvite(pendingInvite.id);
+                      return;
+                    }
+                    run(async () => {
+                      const result = await db().rpc("company_admin_save", {
+                        p_grant: chosen.grant_id,
+                        p_action: "revoke_invite",
+                        p_data: { id: pendingInvite.id },
+                      });
+                      if (result.error) throw new Error(result.error.message);
+                      await Promise.all([
+                        cache.invalidateQueries({
+                          queryKey: ["outgoing-company-invites", user, chosen.grant_id],
+                        }),
+                        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+                      ]);
+                      setConfirmRevokeInvite(undefined);
+                      setMessage("Invitation revoked.");
+                    });
+                  }}
+                />
+                {confirming ? (
+                  <Button
+                    title="Keep invitation"
+                    variant="secondary"
+                    disabled={busy}
+                    onPress={() => setConfirmRevokeInvite(undefined)}
+                  />
+                ) : null}
+              </Panel>
+            );
+          })}
+        </Panel>
         {feedback}
         <Button
           title="Send email invitation"
@@ -1632,7 +1773,12 @@ export function FoundationScreen() {
                   : (delivery?.message ??
                       "Invitation saved. The invited person can accept it in the app."),
               );
-              await cache.invalidateQueries({ queryKey: ["company-admin", user] });
+              await Promise.all([
+                cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+                cache.invalidateQueries({
+                  queryKey: ["outgoing-company-invites", user, chosen.grant_id],
+                }),
+              ]);
             })
           }
         />
@@ -1649,12 +1795,29 @@ export function FoundationScreen() {
                 p_site: staffSite ?? null,
               });
               if (result.error) throw new Error(result.error.message);
-              await cache.invalidateQueries({ queryKey: ["company-admin", user] });
+              await Promise.all([
+                cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+                cache.invalidateQueries({
+                  queryKey: ["outgoing-company-invites", user, chosen.grant_id],
+                }),
+              ]);
               const link = applicationLink("join", {
                 token: (result.data as { token: string }).token,
               });
+              const siteName = staffSite
+                ? (sites.data?.find((item) => item.id === staffSite)?.name ?? "Selected site")
+                : "Company-wide";
               await Share.share({
-                message: `Join ${chosen.company_name} on Construction Saathi: ${link}`,
+                message: [
+                  `You’re invited to join ${chosen.company_name} on Construction Saathi.`,
+                  `Role: ${roleLabels[staffRole]}`,
+                  `Site: ${siteName}`,
+                  `Invited email: ${staffEmail.trim().toLowerCase()}`,
+                  "Sign in with this verified email and accept the invitation to get company access.",
+                  `Download Construction Saathi: ${playStoreLink}`,
+                  `Accept invitation: ${link}`,
+                  "This invitation expires in 7 days.",
+                ].join("\n\n"),
               });
             })
           }

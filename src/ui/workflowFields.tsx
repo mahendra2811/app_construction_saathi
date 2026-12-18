@@ -10,16 +10,19 @@ export function Choices({
   value,
   onChange,
   error,
+  dropdown = false,
 }: {
   title: string;
   items: Choice[];
   value?: string;
   onChange: (id: string) => void;
   error?: string;
+  dropdown?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
-  if (items.length > 7) {
+  if (items.length > 7 || dropdown) {
+    const searchable = items.length > 7;
     const selected = items.find((item) => item.id === value);
     const matches = items.filter((item) =>
       item.name.toLowerCase().includes(search.trim().toLowerCase()),
@@ -38,11 +41,13 @@ export function Choices({
         />
         {expanded ? (
           <Panel>
-            <Field
-              label={"Search " + title.toLowerCase()}
-              value={search}
-              onChangeText={setSearch}
-            />
+            {searchable ? (
+              <Field
+                label={"Search " + title.toLowerCase()}
+                value={search}
+                onChangeText={setSearch}
+              />
+            ) : null}
             {matches.length ? (
               matches.slice(0, 30).map((item) => (
                 <SectionLink
@@ -59,7 +64,9 @@ export function Choices({
             ) : (
               <EmptyState category="sites" title="No matching options" />
             )}
-            {matches.length > 30 ? <Copy>Refine your search to see more options.</Copy> : null}
+            {searchable && matches.length > 30 ? (
+              <Copy>Refine your search to see more options.</Copy>
+            ) : null}
           </Panel>
         ) : null}
         {error ? <Copy error>{error}</Copy> : null}

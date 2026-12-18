@@ -16,7 +16,14 @@ Deno.serve(async (request) => {
     return Response.json({ message: "Invitation service is unavailable." }, { status: 503 });
   }
 
-  let invitationData: { id: string; token: string; email: string };
+  let invitationData: {
+    id: string;
+    token: string;
+    email: string;
+    company_name: string;
+    site_name: string | null;
+    role: string;
+  };
   try {
     const body = await request.json();
     const db = createClient(endpoint, key, {
@@ -37,7 +44,10 @@ Deno.serve(async (request) => {
     }
     invitationData = dataResult(data);
   } catch {
-    return Response.json({ message: "Could not create the invitation. Try again." }, { status: 400 });
+    return Response.json(
+      { message: "Could not create the invitation. Try again." },
+      { status: 400 },
+    );
   }
 
   const unavailable = (message: string) =>
@@ -64,8 +74,23 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const subject = "Join Construction Saathi";
-    const text = `Open this link and sign in with the email that received it:\n${link.href}`;
+    const roleLabel = invitationData.role
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ");
+    const playStoreLink =
+      Deno.env.get("INVITE_PLAY_STORE_LINK") ??
+      "https://play.google.com/store/apps/details?id=com.pooniya.constructionsaathi";
+    const subject = `You’re invited to ${invitationData.company_name} on Construction Saathi`;
+    const text = [
+      `You’re invited to join ${invitationData.company_name} on Construction Saathi.`,
+      `Role: ${roleLabel}`,
+      `Site: ${invitationData.site_name ?? "Company-wide"}`,
+      `Sign in with the verified email address ${invitationData.email}, then accept the invitation in the app.`,
+      `Download Construction Saathi: ${playStoreLink}`,
+      `Accept invitation: ${link.href}`,
+      "This invitation expires in 7 days.",
+    ].join("\n\n");
     const deadline = AbortSignal.timeout(8000);
     const delivery = address
       ? await fetch(new URL("/api/v1/send", address), {
@@ -73,7 +98,7 @@ Deno.serve(async (request) => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             From: { Email: "local-invitations@example.test", Name: "Construction Saathi" },
-          To: [{ Email: invitationData.email }],
+            To: [{ Email: invitationData.email }],
             Subject: subject,
             Text: text,
           }),
@@ -101,7 +126,14 @@ Deno.serve(async (request) => {
   }
 });
 
-function dataResult(value: unknown): { id: string; token: string; email: string } {
+function dataResult(value: unknown): {
+  id: string;
+  token: string;
+  email: string;
+  company_name: string;
+  site_name: string | null;
+  role: string;
+} {
   if (
     !value ||
     typeof value !== "object" ||
@@ -110,9 +142,22 @@ function dataResult(value: unknown): { id: string; token: string; email: string 
     !("token" in value) ||
     typeof value.token !== "string" ||
     !("email" in value) ||
-    typeof value.email !== "string"
+    typeof value.email !== "string" ||
+    !("company_name" in value) ||
+    typeof value.company_name !== "string" ||
+    !("site_name" in value) ||
+    (value.site_name !== null && typeof value.site_name !== "string") ||
+    !("role" in value) ||
+    typeof value.role !== "string"
   ) {
     throw new Error("Invitation response was invalid.");
   }
-  return { id: value.id, token: value.token, email: value.email };
+  return {
+    id: value.id,
+    token: value.token,
+    email: value.email,
+    company_name: value.company_name,
+    site_name: value.site_name,
+    role: value.role,
+  };
 }

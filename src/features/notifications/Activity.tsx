@@ -11,10 +11,7 @@ import { EmptyState, Panel, RecordRow, FilterChips } from "@/src/ui/techBuilderV
 import { useAction } from "@/src/ui/useAction";
 import type { Workspace } from "../foundation/choices";
 import { rupees } from "../money/paise";
-import {
-  PendingInvitationList,
-  type PendingCompanyInvite,
-} from "../foundation/PendingInvitations";
+import { PendingInvitationList, type PendingCompanyInvite } from "../foundation/PendingInvitations";
 
 type Notice = {
   id: string;
