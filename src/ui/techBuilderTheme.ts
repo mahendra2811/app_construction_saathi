@@ -1,11 +1,27 @@
 export const colors = {
-  page: "#f0f4fb", surface: "#ffffff", sunken: "#e6eaf2", border: "#dbe2ee", strongBorder: "#bcc6d8",
-  ink: "#101828", secondary: "#3d4759", muted: "#59657e",
-  chrome: "#dfe9f7", chromeBorder: "#c3d5ec",
-  primary: "#1d4e86", primaryDark: "#163a63", primaryTint: "#dde8f6", primaryBorder: "#bcd2ea",
-  danger: "#b3261e", dangerTint: "#fdecea", dangerBorder: "#f3c4c0",
-  pending: "#8a5200", pendingTint: "#fdf3e3", pendingBorder: "#f2d6a4",
-  success: "#356418", successTint: "#eef5e7", successBorder: "#c9dfb2",
+  page: "#f0f4fb",
+  surface: "#ffffff",
+  sunken: "#e6eaf2",
+  border: "#dbe2ee",
+  strongBorder: "#bcc6d8",
+  ink: "#101828",
+  secondary: "#3d4759",
+  muted: "#59657e",
+  chrome: "#dfe9f7",
+  chromeBorder: "#c3d5ec",
+  primary: "#1d4e86",
+  primaryDark: "#163a63",
+  primaryTint: "#dde8f6",
+  primaryBorder: "#bcd2ea",
+  danger: "#b3261e",
+  dangerTint: "#fdecea",
+  dangerBorder: "#f3c4c0",
+  pending: "#8a5200",
+  pendingTint: "#fdf3e3",
+  pendingBorder: "#f2d6a4",
+  success: "#356418",
+  successTint: "#eef5e7",
+  successBorder: "#c9dfb2",
   moneyIn: "#1c7b64",
 } as const;
 
@@ -24,4 +40,9 @@ export const categories = {
 } as const;
 
 export type Category = keyof typeof categories;
-export const font = { regular: "SaathiInter", medium: "SaathiInterMedium", semibold: "SaathiInterSemibold", bold: "SaathiInterBold" } as const;
+export const font = {
+  regular: "SaathiInter",
+  medium: "SaathiInterMedium",
+  semibold: "SaathiInterSemibold",
+  bold: "SaathiInterBold",
+} as const;

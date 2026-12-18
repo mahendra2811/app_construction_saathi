@@ -1,6 +1,10 @@
 import { File } from "expo-file-system";
 import { db, queryRpc } from "@/src/infra/supabase";
-import { listLegacyDrafts, removeLegacyDraft, removeLegacyDraftDatabase } from "@/src/infra/legacyDrafts";
+import {
+  listLegacyDrafts,
+  removeLegacyDraft,
+  removeLegacyDraftDatabase,
+} from "@/src/infra/legacyDrafts";
 
 type DraftKind = "progress" | "damage" | "complaint";
 type Workspace = { grant_id: string };
@@ -50,20 +54,28 @@ async function migrateLegacyDrafts(account: string, workspaceIds?: string[]) {
     await removeLegacyDraftDatabase();
     return;
   }
-  const grantIds = workspaceIds ?? (await queryRpc<Workspace[]>("workspaces", {})).map((workspace) => workspace.grant_id);
+  const grantIds =
+    workspaceIds ??
+    (await queryRpc<Workspace[]>("workspaces", {})).map((workspace) => workspace.grant_id);
   const grants = new Set(grantIds);
   for (const draft of drafts) {
     if (!grants.has(draft.workspace)) {
-      throw new Error("A saved draft belongs to a workspace that is not available to this account. It remains on this device until access is restored.");
+      throw new Error(
+        "A saved draft belongs to a workspace that is not available to this account. It remains on this device until access is restored.",
+      );
     }
     if (!("progress damage complaint" as string).split(" ").includes(draft.kind)) {
-      throw new Error("A saved draft has an unsupported type. It remains on this device until it can be migrated safely.");
+      throw new Error(
+        "A saved draft has an unsupported type. It remains on this device until it can be migrated safely.",
+      );
     }
     let parsed: unknown;
     try {
       parsed = JSON.parse(draft.data);
     } catch {
-      throw new Error("A saved draft could not be read, so it was kept on this device for recovery.");
+      throw new Error(
+        "A saved draft could not be read, so it was kept on this device for recovery.",
+      );
     }
     const prepared = withoutLocalAttachments(parsed);
     await queryRpc("workspace_draft_save", {
@@ -97,16 +109,27 @@ export async function readDraft<T>(account: string, workspace: string, kind: Dra
   return queryRpc<T | null>("workspace_draft_get", { p_grant: workspace, p_kind: kind });
 }
 
-export async function saveDraft(account: string, workspace: string, kind: DraftKind, data: unknown) {
+export async function saveDraft(
+  account: string,
+  workspace: string,
+  kind: DraftKind,
+  data: unknown,
+) {
   const { data: auth, error } = await db().auth.getUser();
-  if (error || !auth.user || auth.user.id !== account) throw new Error("Sign in again to save this draft.");
+  if (error || !auth.user || auth.user.id !== account)
+    throw new Error("Sign in again to save this draft.");
   const prepared = withoutLocalAttachments(data);
-  await queryRpc("workspace_draft_save", { p_grant: workspace, p_kind: kind, p_data: prepared.data });
+  await queryRpc("workspace_draft_save", {
+    p_grant: workspace,
+    p_kind: kind,
+    p_data: prepared.data,
+  });
   removeLocalFiles(prepared.files);
 }
 
 export async function clearDrafts(account: string, workspace: string, kind: DraftKind) {
   const { data: auth, error } = await db().auth.getUser();
-  if (error || !auth.user || auth.user.id !== account) throw new Error("Sign in again to clear this draft.");
+  if (error || !auth.user || auth.user.id !== account)
+    throw new Error("Sign in again to clear this draft.");
   await queryRpc("workspace_draft_delete", { p_grant: workspace, p_kind: kind });
 }

@@ -9,8 +9,8 @@
  * localStorage and re-open a form exactly as it was, and flat maps of strings do that
  * without a migration the first time a field type changes.
  */
-import { compositeToBase, isComposite, toBase } from '../units';
-import type { CalcField, CalcOutput, Calculator, CalcSettings, RowValue, Values } from '../types';
+import { compositeToBase, isComposite, toBase } from "../units";
+import type { CalcField, CalcOutput, Calculator, CalcSettings, RowValue, Values } from "../types";
 
 export interface FormState {
   /** Raw text per field. Numbers stay STRINGS so an empty box is empty, not 0. */
@@ -26,29 +26,33 @@ export interface FormState {
 export const EMPTY_STATE: FormState = { values: {}, units: {}, subs: {}, rows: {} };
 
 /** The unit a field opens with: the user's remembered choice, else the field's default. */
-export function initialUnit(calc: Calculator, field: CalcField, prefs: Record<string, string>): string {
-  if (!field.unit) return '';
+export function initialUnit(
+  calc: Calculator,
+  field: CalcField,
+  prefs: Record<string, string>,
+): string {
+  if (!field.unit) return "";
   const remembered = prefs[`${calc.id}.${field.key}`];
-  return remembered ?? field.defaultUnit ?? '';
+  return remembered ?? field.defaultUnit ?? "";
 }
 
 export function initialState(calc: Calculator, prefs: Record<string, string> = {}): FormState {
   const state: FormState = { values: {}, units: {}, subs: {}, rows: {} };
   for (const f of calc.fields) {
-    if (f.type === 'rows') {
+    if (f.type === "rows") {
       state.rows[f.key] = [emptyRow(f)];
       continue;
     }
-    state.values[f.key] = f.default === undefined ? '' : String(f.default);
+    state.values[f.key] = f.default === undefined ? "" : String(f.default);
     if (f.unit) state.units[f.key] = initialUnit(calc, f, prefs);
-    state.subs[f.key] = '';
+    state.subs[f.key] = "";
   }
   return state;
 }
 
 export function emptyRow(field: CalcField): RowValue {
   const row: RowValue = {};
-  for (const c of field.columns ?? []) row[c.key] = c.default ?? (c.type === 'number' ? 0 : '');
+  for (const c of field.columns ?? []) row[c.key] = c.default ?? (c.type === "number" ? 0 : "");
   return row;
 }
 
@@ -61,12 +65,12 @@ export function emptyRow(field: CalcField): RowValue {
 export function toValues(calc: Calculator, state: FormState, settings: CalcSettings): Values {
   const v: Values = {};
   for (const f of calc.fields) {
-    if (f.type === 'rows') {
+    if (f.type === "rows") {
       v[f.key] = state.rows[f.key] ?? [];
       continue;
     }
-    const raw = state.values[f.key] ?? '';
-    if (f.type === 'select' || f.type === 'toggle') {
+    const raw = state.values[f.key] ?? "";
+    if (f.type === "select" || f.type === "toggle") {
       v[f.key] = raw;
       continue;
     }
@@ -75,8 +79,10 @@ export function toValues(calc: Calculator, state: FormState, settings: CalcSetti
       v[f.key] = n;
       continue;
     }
-    const unit = state.units[f.key] || f.defaultUnit || '';
-    v[f.key] = isComposite(unit) ? compositeToBase(n, parseNumber(state.subs[f.key] ?? '')) : toBase(f.unit, unit, n, settings);
+    const unit = state.units[f.key] || f.defaultUnit || "";
+    v[f.key] = isComposite(unit)
+      ? compositeToBase(n, parseNumber(state.subs[f.key] ?? ""))
+      : toBase(f.unit, unit, n, settings);
   }
   return v;
 }
@@ -84,7 +90,7 @@ export function toValues(calc: Calculator, state: FormState, settings: CalcSetti
 /** `"12.5"` → 12.5 · `""` / junk → 0. Commas are stripped — people paste them. */
 export function parseNumber(raw: string): number {
   if (!raw) return 0;
-  const n = Number(String(raw).replace(/,/g, '').trim());
+  const n = Number(String(raw).replace(/,/g, "").trim());
   return Number.isFinite(n) ? n : 0;
 }
 
@@ -94,7 +100,11 @@ export function visibleFields(calc: Calculator, values: Values): CalcField[] {
 }
 
 /** Only the outputs whose `showIf` passes. A row that means nothing here is not rendered as 0. */
-export function visibleOutputs(calc: Calculator, values: Values, out: Record<string, number>): CalcOutput[] {
+export function visibleOutputs(
+  calc: Calculator,
+  values: Values,
+  out: Record<string, number>,
+): CalcOutput[] {
   return calc.outputs.filter((o) => {
     if (o.showIf && !o.showIf(values, out)) return false;
     const n = out[o.key];
@@ -120,7 +130,11 @@ export interface CalcResult {
  * page down: these run on EVERY keystroke, and a half-typed input must never be able
  * to blank the screen.
  */
-export function runCalculator(calc: Calculator, state: FormState, settings: CalcSettings): CalcResult {
+export function runCalculator(
+  calc: Calculator,
+  state: FormState,
+  settings: CalcSettings,
+): CalcResult {
   const values = toValues(calc, state, settings);
   const fields = visibleFields(calc, values);
   let outputs: Record<string, number> = {};
@@ -136,7 +150,7 @@ export function runCalculator(calc: Calculator, state: FormState, settings: Calc
     outputs,
     fields,
     rows: rowsOut,
-    primary: rowsOut.find((o) => o.emphasis === 'primary') ?? rowsOut[0] ?? null,
+    primary: rowsOut.find((o) => o.emphasis === "primary") ?? rowsOut[0] ?? null,
     warning: calc.warn?.(values) ?? null,
     empty: isEmpty(calc, state),
   };
@@ -151,14 +165,14 @@ export function runCalculator(calc: Calculator, state: FormState, settings: Calc
  */
 function isEmpty(calc: Calculator, state: FormState): boolean {
   for (const f of calc.fields) {
-    if (f.type === 'rows') {
+    if (f.type === "rows") {
       const list = state.rows[f.key] ?? [];
       const defaults = emptyRow(f);
       if (list.some((r) => Object.keys(r).some((k) => r[k] !== defaults[k]))) return false;
       continue;
     }
-    if (f.type === 'select' || f.type === 'toggle') continue;
-    const typed = parseNumber(state.values[f.key] ?? '');
+    if (f.type === "select" || f.type === "toggle") continue;
+    const typed = parseNumber(state.values[f.key] ?? "");
     const dflt = f.default === undefined ? 0 : parseNumber(String(f.default));
     if (typed !== dflt) return false;
   }
@@ -166,7 +180,11 @@ function isEmpty(calc: Calculator, state: FormState): boolean {
 }
 
 /** Re-open a saved history entry: its stored state IS a FormState. */
-export function stateFromSaved(saved: Partial<FormState> | undefined, calc: Calculator, prefs: Record<string, string> = {}): FormState {
+export function stateFromSaved(
+  saved: Partial<FormState> | undefined,
+  calc: Calculator,
+  prefs: Record<string, string> = {},
+): FormState {
   const base = initialState(calc, prefs);
   if (!saved) return base;
   return {

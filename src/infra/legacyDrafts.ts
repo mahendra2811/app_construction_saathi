@@ -9,12 +9,14 @@ let connection: Promise<SQLite.SQLiteDatabase> | undefined;
 async function openLegacyDatabase() {
   const database = await SQLite.openDatabaseAsync("drafts.db");
   try {
-    if (!await database.getFirstAsync("PRAGMA cipher_version")) {
+    if (!(await database.getFirstAsync("PRAGMA cipher_version"))) {
       throw new Error("The older encrypted draft database cannot be opened by this app build.");
     }
     let key = await SecureStore.getItemAsync("drafts.key");
     if (!key) {
-      key = Array.from(await Crypto.getRandomBytesAsync(32), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      key = Array.from(await Crypto.getRandomBytesAsync(32), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
       await SecureStore.setItemAsync("drafts.key", key);
     }
     if (!/^[a-f0-9]{64}$/.test(key)) throw new Error("The older draft storage key is unavailable.");
@@ -22,7 +24,8 @@ async function openLegacyDatabase() {
     const exists = await database.getFirstAsync<{ name: string }>(
       "select name from sqlite_master where type='table' and name='drafts'",
     );
-    if (exists) await database.runAsync("delete from drafts where saved_at < ?", Date.now() - 7 * 86400000);
+    if (exists)
+      await database.runAsync("delete from drafts where saved_at < ?", Date.now() - 7 * 86400000);
     return database;
   } catch (reason) {
     await database.closeAsync();
@@ -58,7 +61,9 @@ export async function listLegacyDrafts(account: string): Promise<LegacyDraft[]> 
 }
 
 export async function removeLegacyDraft(account: string, workspace: string, kind: string) {
-  await (await legacyDatabase()).runAsync(
+  await (
+    await legacyDatabase()
+  ).runAsync(
     "delete from drafts where account=? and workspace=? and kind=?",
     account,
     workspace,

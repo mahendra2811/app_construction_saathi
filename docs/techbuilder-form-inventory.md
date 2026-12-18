@@ -14,574 +14,574 @@
 
 #### Account & onboarding
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Change password](#page-change-password) | O M A S D W | [/change-password](https://techbuilder.pooniya.com/change-password) | 1 | 1 / 0 | L |
-| [Delete Your Account](#page-delete-account) | Public | [/delete-account](https://techbuilder.pooniya.com/delete-account) | 4 | 0 / 0 | B |
-| [Login](#page-login) | Public | [/login](https://techbuilder.pooniya.com/login) | 3 | 1 / 0 | B |
-| [Get started](#page-onboarding) | O M A S D W | [/onboarding?next=%2Fowner](https://techbuilder.pooniya.com/onboarding?next=%2Fowner) | 1 | 0 / 0 | B |
+| Page / exact heading                        | Access      | TechBuilder URL                                                                       | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Change password](#page-change-password)    | O M A S D W | [/change-password](https://techbuilder.pooniya.com/change-password)                   |        1 |                1 / 0 | L        |
+| [Delete Your Account](#page-delete-account) | Public      | [/delete-account](https://techbuilder.pooniya.com/delete-account)                     |        4 |                0 / 0 | B        |
+| [Login](#page-login)                        | Public      | [/login](https://techbuilder.pooniya.com/login)                                       |        3 |                1 / 0 | B        |
+| [Get started](#page-onboarding)             | O M A S D W | [/onboarding?next=%2Fowner](https://techbuilder.pooniya.com/onboarding?next=%2Fowner) |        1 |                0 / 0 | B        |
 
 #### Docs
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Help & guides](#page-docs) | Public | [/docs](https://techbuilder.pooniya.com/docs) | 8 | 0 / 0 | B |
-| [Frequently asked questions](#page-docs-faq) | Public | [/docs/faq](https://techbuilder.pooniya.com/docs/faq) | 8 | 0 / 0 | B |
-| [Getting started](#page-docs-getting-started) | Public | [/docs/getting-started](https://techbuilder.pooniya.com/docs/getting-started) | 6 | 0 / 0 | B |
-| [Glossary](#page-docs-glossary) | Public | [/docs/glossary](https://techbuilder.pooniya.com/docs/glossary) | 0 | 0 / 0 | B |
-| [Install it on your phone](#page-docs-install) | Public | [/docs/install](https://techbuilder.pooniya.com/docs/install) | 5 | 0 / 0 | B |
-| [The six roles](#page-docs-roles) | Public | [/docs/roles](https://techbuilder.pooniya.com/docs/roles) | 7 | 0 / 0 | B |
-| [Approvals and requests](#page-docs-features-approvals) | Public | [/docs/features/approvals](https://techbuilder.pooniya.com/docs/features/approvals) | 2 | 0 / 0 | B |
-| [Complaints](#page-docs-features-complaints) | Public | [/docs/features/complaints](https://techbuilder.pooniya.com/docs/features/complaints) | 1 | 0 / 0 | B |
-| [Fleet and vehicles](#page-docs-features-fleet) | Public | [/docs/features/fleet](https://techbuilder.pooniya.com/docs/features/fleet) | 2 | 0 / 0 | B |
-| [Fuel](#page-docs-features-fuel) | Public | [/docs/features/fuel](https://techbuilder.pooniya.com/docs/features/fuel) | 2 | 0 / 0 | B |
-| [Money and khata](#page-docs-features-khata) | Public | [/docs/features/khata](https://techbuilder.pooniya.com/docs/features/khata) | 2 | 0 / 0 | B |
-| [Materials](#page-docs-features-materials) | Public | [/docs/features/materials](https://techbuilder.pooniya.com/docs/features/materials) | 2 | 0 / 0 | B |
-| [People and crews](#page-docs-features-people) | Public | [/docs/features/people](https://techbuilder.pooniya.com/docs/features/people) | 3 | 0 / 0 | B |
-| [Daily progress reports](#page-docs-features-progress) | Public | [/docs/features/progress](https://techbuilder.pooniya.com/docs/features/progress) | 2 | 0 / 0 | B |
-| [Vendors and udhaar](#page-docs-features-vendors) | Public | [/docs/features/vendors](https://techbuilder.pooniya.com/docs/features/vendors) | 1 | 0 / 0 | B |
-| [The two-tick rule](#page-docs-features-verification) | Public | [/docs/features/verification](https://techbuilder.pooniya.com/docs/features/verification) | 1 | 0 / 0 | B |
-| [Accountant](#page-docs-roles-accountant) | Public | [/docs/roles/accountant](https://techbuilder.pooniya.com/docs/roles/accountant) | 4 | 0 / 0 | B |
-| [Driver](#page-docs-roles-driver) | Public | [/docs/roles/driver](https://techbuilder.pooniya.com/docs/roles/driver) | 4 | 0 / 0 | B |
-| [Owner](#page-docs-roles-owner) | Public | [/docs/roles/owner](https://techbuilder.pooniya.com/docs/roles/owner) | 10 | 0 / 0 | B |
-| [Site Manager](#page-docs-roles-site-manager) | Public | [/docs/roles/site-manager](https://techbuilder.pooniya.com/docs/roles/site-manager) | 8 | 0 / 0 | B |
-| [Supervisor (Mistri)](#page-docs-roles-supervisor) | Public | [/docs/roles/supervisor](https://techbuilder.pooniya.com/docs/roles/supervisor) | 6 | 0 / 0 | B |
-| [Worker](#page-docs-roles-worker) | Public | [/docs/roles/worker](https://techbuilder.pooniya.com/docs/roles/worker) | 3 | 0 / 0 | B |
+| Page / exact heading                                    | Access | TechBuilder URL                                                                           | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Help & guides](#page-docs)                             | Public | [/docs](https://techbuilder.pooniya.com/docs)                                             |        8 |                0 / 0 | B        |
+| [Frequently asked questions](#page-docs-faq)            | Public | [/docs/faq](https://techbuilder.pooniya.com/docs/faq)                                     |        8 |                0 / 0 | B        |
+| [Getting started](#page-docs-getting-started)           | Public | [/docs/getting-started](https://techbuilder.pooniya.com/docs/getting-started)             |        6 |                0 / 0 | B        |
+| [Glossary](#page-docs-glossary)                         | Public | [/docs/glossary](https://techbuilder.pooniya.com/docs/glossary)                           |        0 |                0 / 0 | B        |
+| [Install it on your phone](#page-docs-install)          | Public | [/docs/install](https://techbuilder.pooniya.com/docs/install)                             |        5 |                0 / 0 | B        |
+| [The six roles](#page-docs-roles)                       | Public | [/docs/roles](https://techbuilder.pooniya.com/docs/roles)                                 |        7 |                0 / 0 | B        |
+| [Approvals and requests](#page-docs-features-approvals) | Public | [/docs/features/approvals](https://techbuilder.pooniya.com/docs/features/approvals)       |        2 |                0 / 0 | B        |
+| [Complaints](#page-docs-features-complaints)            | Public | [/docs/features/complaints](https://techbuilder.pooniya.com/docs/features/complaints)     |        1 |                0 / 0 | B        |
+| [Fleet and vehicles](#page-docs-features-fleet)         | Public | [/docs/features/fleet](https://techbuilder.pooniya.com/docs/features/fleet)               |        2 |                0 / 0 | B        |
+| [Fuel](#page-docs-features-fuel)                        | Public | [/docs/features/fuel](https://techbuilder.pooniya.com/docs/features/fuel)                 |        2 |                0 / 0 | B        |
+| [Money and khata](#page-docs-features-khata)            | Public | [/docs/features/khata](https://techbuilder.pooniya.com/docs/features/khata)               |        2 |                0 / 0 | B        |
+| [Materials](#page-docs-features-materials)              | Public | [/docs/features/materials](https://techbuilder.pooniya.com/docs/features/materials)       |        2 |                0 / 0 | B        |
+| [People and crews](#page-docs-features-people)          | Public | [/docs/features/people](https://techbuilder.pooniya.com/docs/features/people)             |        3 |                0 / 0 | B        |
+| [Daily progress reports](#page-docs-features-progress)  | Public | [/docs/features/progress](https://techbuilder.pooniya.com/docs/features/progress)         |        2 |                0 / 0 | B        |
+| [Vendors and udhaar](#page-docs-features-vendors)       | Public | [/docs/features/vendors](https://techbuilder.pooniya.com/docs/features/vendors)           |        1 |                0 / 0 | B        |
+| [The two-tick rule](#page-docs-features-verification)   | Public | [/docs/features/verification](https://techbuilder.pooniya.com/docs/features/verification) |        1 |                0 / 0 | B        |
+| [Accountant](#page-docs-roles-accountant)               | Public | [/docs/roles/accountant](https://techbuilder.pooniya.com/docs/roles/accountant)           |        4 |                0 / 0 | B        |
+| [Driver](#page-docs-roles-driver)                       | Public | [/docs/roles/driver](https://techbuilder.pooniya.com/docs/roles/driver)                   |        4 |                0 / 0 | B        |
+| [Owner](#page-docs-roles-owner)                         | Public | [/docs/roles/owner](https://techbuilder.pooniya.com/docs/roles/owner)                     |       10 |                0 / 0 | B        |
+| [Site Manager](#page-docs-roles-site-manager)           | Public | [/docs/roles/site-manager](https://techbuilder.pooniya.com/docs/roles/site-manager)       |        8 |                0 / 0 | B        |
+| [Supervisor (Mistri)](#page-docs-roles-supervisor)      | Public | [/docs/roles/supervisor](https://techbuilder.pooniya.com/docs/roles/supervisor)           |        6 |                0 / 0 | B        |
+| [Worker](#page-docs-roles-worker)                       | Public | [/docs/roles/worker](https://techbuilder.pooniya.com/docs/roles/worker)                   |        3 |                0 / 0 | B        |
 
 #### Public website
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Construction Saathi](#page-public-home) | Public | [/](https://techbuilder.pooniya.com/) | 13 | 0 / 0 | B |
-| [Talk to us](#page-contact) | Public | [/contact](https://techbuilder.pooniya.com/contact) | 2 | 0 / 0 | B |
-| [Download](#page-download) | Public | [/download](https://techbuilder.pooniya.com/download) | 10 | 0 / 0 | B |
-| [Everything Construction Saathi does](#page-features) | Public | [/features](https://techbuilder.pooniya.com/features) | 13 | 0 / 0 | B |
-| [Get started](#page-get-started) | Public | [/get-started](https://techbuilder.pooniya.com/get-started) | 2 | 1 / 0 | B |
-| [Privacy Policy](#page-privacy) | Public | [/privacy](https://techbuilder.pooniya.com/privacy) | 8 | 0 / 0 | B |
-| [What’s coming next](#page-roadmap) | Public | [/roadmap](https://techbuilder.pooniya.com/roadmap) | 0 | 0 / 0 | B |
-| [Terms and Conditions](#page-terms) | Public | [/terms](https://techbuilder.pooniya.com/terms) | 11 | 0 / 0 | B |
+| Page / exact heading                                  | Access | TechBuilder URL                                             | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------------- | ------ | ----------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Construction Saathi](#page-public-home)              | Public | [/](https://techbuilder.pooniya.com/)                       |       13 |                0 / 0 | B        |
+| [Talk to us](#page-contact)                           | Public | [/contact](https://techbuilder.pooniya.com/contact)         |        2 |                0 / 0 | B        |
+| [Download](#page-download)                            | Public | [/download](https://techbuilder.pooniya.com/download)       |       10 |                0 / 0 | B        |
+| [Everything Construction Saathi does](#page-features) | Public | [/features](https://techbuilder.pooniya.com/features)       |       13 |                0 / 0 | B        |
+| [Get started](#page-get-started)                      | Public | [/get-started](https://techbuilder.pooniya.com/get-started) |        2 |                1 / 0 | B        |
+| [Privacy Policy](#page-privacy)                       | Public | [/privacy](https://techbuilder.pooniya.com/privacy)         |        8 |                0 / 0 | B        |
+| [What’s coming next](#page-roadmap)                   | Public | [/roadmap](https://techbuilder.pooniya.com/roadmap)         |        0 |                0 / 0 | B        |
+| [Terms and Conditions](#page-terms)                   | Public | [/terms](https://techbuilder.pooniya.com/terms)             |       11 |                0 / 0 | B        |
 
 #### System
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [We’re making a small improvement.](#page-maintenance) | Public | [/maintenance](https://techbuilder.pooniya.com/maintenance) | 1 | 0 / 0 | B |
-| [No internet](#page-offline) | Public | [/~offline](https://techbuilder.pooniya.com/~offline) | 1 | 0 / 0 | B |
+| Page / exact heading                                   | Access | TechBuilder URL                                             | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------ | ------ | ----------------------------------------------------------- | -------: | -------------------: | -------- |
+| [We’re making a small improvement.](#page-maintenance) | Public | [/maintenance](https://techbuilder.pooniya.com/maintenance) |        1 |                0 / 0 | B        |
+| [No internet](#page-offline)                           | Public | [/~offline](https://techbuilder.pooniya.com/~offline)       |        1 |                0 / 0 | B        |
 
 ### Platform Admin
 
 #### Company administration
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Platform admin](#page-admin) | Platform Admin | [Open](https://techbuilder.pooniya.com/admin) · local fixture | 4 | 2 / 1 | L |
-| [Platform admin sign-in](#page-admin-login) | Platform Admin | [/admin/login](https://techbuilder.pooniya.com/admin/login) | 1 | 1 / 0 | B |
+| Page / exact heading                        | Access         | TechBuilder URL                                               | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | -------------- | ------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Platform admin](#page-admin)               | Platform Admin | [Open](https://techbuilder.pooniya.com/admin) · local fixture |        4 |                2 / 1 | L        |
+| [Platform admin sign-in](#page-admin-login) | Platform Admin | [/admin/login](https://techbuilder.pooniya.com/admin/login)   |        1 |                1 / 0 | B        |
 
 ### Owner
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-owner-complaints) | O | [/owner/complaints](https://techbuilder.pooniya.com/owner/complaints) | 2 | 0 / 1 | B |
+| Page / exact heading                 | Access | TechBuilder URL                                                       | Sections | Entry / filter forms | Evidence |
+| ------------------------------------ | ------ | --------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-owner-complaints) | O      | [/owner/complaints](https://techbuilder.pooniya.com/owner/complaints) |        2 |                0 / 1 | B        |
 
 #### Fleet
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fleet](#page-owner-fleet) | O | [/owner/fleet](https://techbuilder.pooniya.com/owner/fleet) | 5 | 0 / 0 | B |
-| [Vehicle details (registration and name)](#page-owner-fleet-id) | O | [/owner/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457](https://techbuilder.pooniya.com/owner/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457) | 9 | 6 / 0 | B |
-| [Add a vehicle](#page-owner-fleet-add-vehicle) | O | [/owner/fleet/add-vehicle](https://techbuilder.pooniya.com/owner/fleet/add-vehicle) | 7 | 7 / 0 | B |
-| [Upcoming](#page-owner-fleet-reminders) | O | [/owner/fleet/reminders](https://techbuilder.pooniya.com/owner/fleet/reminders) | 1 | 6 / 1 | B |
-| [Vehicle types](#page-owner-fleet-types) | O | [/owner/fleet/types](https://techbuilder.pooniya.com/owner/fleet/types) | 1 | 7 / 0 | B |
-| [Vehicle change requests](#page-owner-fleet-vehicle-change-requests) | O | [/owner/fleet/vehicle-change-requests](https://techbuilder.pooniya.com/owner/fleet/vehicle-change-requests) | 7 | 6 / 1 | B |
-| [Driver details (driver name)](#page-owner-fleet-driver-id) | O | [/owner/fleet/driver/01a02daa-bf01-77da-b676-07441a031010](https://techbuilder.pooniya.com/owner/fleet/driver/01a02daa-bf01-77da-b676-07441a031010) | 5 | 0 / 0 | B |
+| Page / exact heading                                                 | Access | TechBuilder URL                                                                                                                                     | Sections | Entry / filter forms | Evidence |
+| -------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fleet](#page-owner-fleet)                                           | O      | [/owner/fleet](https://techbuilder.pooniya.com/owner/fleet)                                                                                         |        5 |                0 / 0 | B        |
+| [Vehicle details (registration and name)](#page-owner-fleet-id)      | O      | [/owner/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457](https://techbuilder.pooniya.com/owner/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457)               |        9 |                6 / 0 | B        |
+| [Add a vehicle](#page-owner-fleet-add-vehicle)                       | O      | [/owner/fleet/add-vehicle](https://techbuilder.pooniya.com/owner/fleet/add-vehicle)                                                                 |        7 |                7 / 0 | B        |
+| [Upcoming](#page-owner-fleet-reminders)                              | O      | [/owner/fleet/reminders](https://techbuilder.pooniya.com/owner/fleet/reminders)                                                                     |        1 |                6 / 1 | B        |
+| [Vehicle types](#page-owner-fleet-types)                             | O      | [/owner/fleet/types](https://techbuilder.pooniya.com/owner/fleet/types)                                                                             |        1 |                7 / 0 | B        |
+| [Vehicle change requests](#page-owner-fleet-vehicle-change-requests) | O      | [/owner/fleet/vehicle-change-requests](https://techbuilder.pooniya.com/owner/fleet/vehicle-change-requests)                                         |        7 |                6 / 1 | B        |
+| [Driver details (driver name)](#page-owner-fleet-driver-id)          | O      | [/owner/fleet/driver/01a02daa-bf01-77da-b676-07441a031010](https://techbuilder.pooniya.com/owner/fleet/driver/01a02daa-bf01-77da-b676-07441a031010) |        5 |                0 / 0 | B        |
 
 #### Fuel
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fuel](#page-owner-fuel) | O | [/owner/fuel](https://techbuilder.pooniya.com/owner/fuel) | 15 | 0 / 1 | B |
-| [Vehicle analysis](#page-owner-fuel-analysis) | O | [/owner/fuel/analysis](https://techbuilder.pooniya.com/owner/fuel/analysis) | 1 | 0 / 1 | B |
-| [Buy fuel stock](#page-owner-fuel-buy) | O | [/owner/fuel/buy](https://techbuilder.pooniya.com/owner/fuel/buy) | 1 | 1 / 0 | B |
-| [Log a fuel fill](#page-owner-fuel-entry) | O | [/owner/fuel/entry](https://techbuilder.pooniya.com/owner/fuel/entry) | 3 | 1 / 1 | B |
-| [Driver fills](#page-owner-fuel-fills) | O | [/owner/fuel/fills](https://techbuilder.pooniya.com/owner/fuel/fills) | 2 | 0 / 0 | B |
-| [Match flags](#page-owner-fuel-flags) | O | [/owner/fuel/flags](https://techbuilder.pooniya.com/owner/fuel/flags) | 1 | 0 / 1 | B |
-| [Issuances](#page-owner-fuel-issuances) | O | [/owner/fuel/issuances](https://techbuilder.pooniya.com/owner/fuel/issuances) | 1 | 0 / 1 | B |
-| [Issue to vehicle](#page-owner-fuel-issue) | O | [/owner/fuel/issue](https://techbuilder.pooniya.com/owner/fuel/issue) | 1 | 1 / 0 | B |
-| [Purchases](#page-owner-fuel-purchases) | O | [/owner/fuel/purchases](https://techbuilder.pooniya.com/owner/fuel/purchases) | 1 | 0 / 1 | B |
-| [Vehicle today — day-wise](#page-owner-fuel-vehicle-day) | O | [/owner/fuel/vehicle-day](https://techbuilder.pooniya.com/owner/fuel/vehicle-day) | 1 | 0 / 1 | B |
+| Page / exact heading                                     | Access | TechBuilder URL                                                                   | Sections | Entry / filter forms | Evidence |
+| -------------------------------------------------------- | ------ | --------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fuel](#page-owner-fuel)                                 | O      | [/owner/fuel](https://techbuilder.pooniya.com/owner/fuel)                         |       15 |                0 / 1 | B        |
+| [Vehicle analysis](#page-owner-fuel-analysis)            | O      | [/owner/fuel/analysis](https://techbuilder.pooniya.com/owner/fuel/analysis)       |        1 |                0 / 1 | B        |
+| [Buy fuel stock](#page-owner-fuel-buy)                   | O      | [/owner/fuel/buy](https://techbuilder.pooniya.com/owner/fuel/buy)                 |        1 |                1 / 0 | B        |
+| [Log a fuel fill](#page-owner-fuel-entry)                | O      | [/owner/fuel/entry](https://techbuilder.pooniya.com/owner/fuel/entry)             |        3 |                1 / 1 | B        |
+| [Driver fills](#page-owner-fuel-fills)                   | O      | [/owner/fuel/fills](https://techbuilder.pooniya.com/owner/fuel/fills)             |        2 |                0 / 0 | B        |
+| [Match flags](#page-owner-fuel-flags)                    | O      | [/owner/fuel/flags](https://techbuilder.pooniya.com/owner/fuel/flags)             |        1 |                0 / 1 | B        |
+| [Issuances](#page-owner-fuel-issuances)                  | O      | [/owner/fuel/issuances](https://techbuilder.pooniya.com/owner/fuel/issuances)     |        1 |                0 / 1 | B        |
+| [Issue to vehicle](#page-owner-fuel-issue)               | O      | [/owner/fuel/issue](https://techbuilder.pooniya.com/owner/fuel/issue)             |        1 |                1 / 0 | B        |
+| [Purchases](#page-owner-fuel-purchases)                  | O      | [/owner/fuel/purchases](https://techbuilder.pooniya.com/owner/fuel/purchases)     |        1 |                0 / 1 | B        |
+| [Vehicle today — day-wise](#page-owner-fuel-vehicle-day) | O      | [/owner/fuel/vehicle-day](https://techbuilder.pooniya.com/owner/fuel/vehicle-day) |        1 |                0 / 1 | B        |
 
 #### Gallery
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Photo gallery](#page-owner-gallery) | O | [/owner/gallery](https://techbuilder.pooniya.com/owner/gallery) | 1 | 0 / 1 | B |
+| Page / exact heading                 | Access | TechBuilder URL                                                 | Sections | Entry / filter forms | Evidence |
+| ------------------------------------ | ------ | --------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Photo gallery](#page-owner-gallery) | O      | [/owner/gallery](https://techbuilder.pooniya.com/owner/gallery) |        1 |                0 / 1 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-owner) | O | [/owner](https://techbuilder.pooniya.com/owner) | 19 | 0 / 0 | B |
+| Page / exact heading | Access | TechBuilder URL                                 | Sections | Entry / filter forms | Evidence |
+| -------------------- | ------ | ----------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-owner)  | O      | [/owner](https://techbuilder.pooniya.com/owner) |       19 |                0 / 0 | B        |
 
 #### Materials
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Materials](#page-owner-materials) | O | [/owner/materials](https://techbuilder.pooniya.com/owner/materials) | 4 | 0 / 0 | B |
-| [Material entry](#page-owner-materials-entry) | O | [/owner/materials/entry](https://techbuilder.pooniya.com/owner/materials/entry) | 2 | 1 / 1 | B |
-| [Material history](#page-owner-materials-history) | O | [/owner/materials/history](https://techbuilder.pooniya.com/owner/materials/history) | 2 | 0 / 1 | B |
-| [Material types](#page-owner-materials-types) | O | [/owner/materials/types](https://techbuilder.pooniya.com/owner/materials/types) | 1 | 2 / 0 | B |
+| Page / exact heading                              | Access | TechBuilder URL                                                                     | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------- | ------ | ----------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Materials](#page-owner-materials)                | O      | [/owner/materials](https://techbuilder.pooniya.com/owner/materials)                 |        4 |                0 / 0 | B        |
+| [Material entry](#page-owner-materials-entry)     | O      | [/owner/materials/entry](https://techbuilder.pooniya.com/owner/materials/entry)     |        2 |                1 / 1 | B        |
+| [Material history](#page-owner-materials-history) | O      | [/owner/materials/history](https://techbuilder.pooniya.com/owner/materials/history) |        2 |                0 / 1 | B        |
+| [Material types](#page-owner-materials-types)     | O      | [/owner/materials/types](https://techbuilder.pooniya.com/owner/materials/types)     |        1 |                2 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Khata](#page-owner-khata) | O | [/owner/khata](https://techbuilder.pooniya.com/owner/khata) | 10 | 0 / 1 | B |
-| [Approvals](#page-owner-khata-approvals) | O | [/owner/khata/approvals](https://techbuilder.pooniya.com/owner/khata/approvals) | 1 | 1 / 2 | B |
-| [Expense entry](#page-owner-khata-expense) | O | [/owner/khata/expense](https://techbuilder.pooniya.com/owner/khata/expense) | 4 | 0 / 1 | B |
-| [Give money (work cash)](#page-owner-khata-give) | O | [/owner/khata/give](https://techbuilder.pooniya.com/owner/khata/give) | 1 | 1 / 2 | B |
-| [Receive money (work cash)](#page-owner-khata-receive) | O | [/owner/khata/receive](https://techbuilder.pooniya.com/owner/khata/receive) | 1 | 1 / 2 | B |
-| [Who holds what](#page-owner-khata-rollup) | O | [/owner/khata/rollup](https://techbuilder.pooniya.com/owner/khata/rollup) | 1 | 0 / 1 | B |
-| [Give salary](#page-owner-khata-salary) | O | [/owner/khata/salary](https://techbuilder.pooniya.com/owner/khata/salary) | 1 | 1 / 2 | B |
-| [Vendors](#page-owner-khata-vendors) | O | [/owner/khata/vendors](https://techbuilder.pooniya.com/owner/khata/vendors) | 4 | 0 / 1 | B |
-| [Expense](#page-owner-khata-expense-form) | O | [/owner/khata/expense/form](https://techbuilder.pooniya.com/owner/khata/expense/form) | 1 | 1 / 1 | B |
-| [Ramdev kirana](#page-owner-khata-vendors-vendorid) | O | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87) | 2 | 0 / 1 | B |
-| [Add vendor](#page-owner-khata-vendors-add) | O | [/owner/khata/vendors/add](https://techbuilder.pooniya.com/owner/khata/vendors/add) | 2 | 1 / 1 | B |
-| [Record a payment](#page-owner-khata-vendors-pay) | O | [/owner/khata/vendors/pay](https://techbuilder.pooniya.com/owner/khata/vendors/pay) | 2 | 1 / 1 | B |
-| [Payment history](#page-owner-khata-vendors-vendorid-history) | O | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) | 4 | 0 / 1 | B |
-| [Record a payment](#page-owner-khata-vendors-vendorid-pay) | O | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay) | 2 | 1 / 1 | B |
+| Page / exact heading                                          | Access | TechBuilder URL                                                                                                                                                       | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Khata](#page-owner-khata)                                    | O      | [/owner/khata](https://techbuilder.pooniya.com/owner/khata)                                                                                                           |       10 |                0 / 1 | B        |
+| [Approvals](#page-owner-khata-approvals)                      | O      | [/owner/khata/approvals](https://techbuilder.pooniya.com/owner/khata/approvals)                                                                                       |        1 |                1 / 2 | B        |
+| [Expense entry](#page-owner-khata-expense)                    | O      | [/owner/khata/expense](https://techbuilder.pooniya.com/owner/khata/expense)                                                                                           |        4 |                0 / 1 | B        |
+| [Give money (work cash)](#page-owner-khata-give)              | O      | [/owner/khata/give](https://techbuilder.pooniya.com/owner/khata/give)                                                                                                 |        1 |                1 / 2 | B        |
+| [Receive money (work cash)](#page-owner-khata-receive)        | O      | [/owner/khata/receive](https://techbuilder.pooniya.com/owner/khata/receive)                                                                                           |        1 |                1 / 2 | B        |
+| [Who holds what](#page-owner-khata-rollup)                    | O      | [/owner/khata/rollup](https://techbuilder.pooniya.com/owner/khata/rollup)                                                                                             |        1 |                0 / 1 | B        |
+| [Give salary](#page-owner-khata-salary)                       | O      | [/owner/khata/salary](https://techbuilder.pooniya.com/owner/khata/salary)                                                                                             |        1 |                1 / 2 | B        |
+| [Vendors](#page-owner-khata-vendors)                          | O      | [/owner/khata/vendors](https://techbuilder.pooniya.com/owner/khata/vendors)                                                                                           |        4 |                0 / 1 | B        |
+| [Expense](#page-owner-khata-expense-form)                     | O      | [/owner/khata/expense/form](https://techbuilder.pooniya.com/owner/khata/expense/form)                                                                                 |        1 |                1 / 1 | B        |
+| [Ramdev kirana](#page-owner-khata-vendors-vendorid)           | O      | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87)                 |        2 |                0 / 1 | B        |
+| [Add vendor](#page-owner-khata-vendors-add)                   | O      | [/owner/khata/vendors/add](https://techbuilder.pooniya.com/owner/khata/vendors/add)                                                                                   |        2 |                1 / 1 | B        |
+| [Record a payment](#page-owner-khata-vendors-pay)             | O      | [/owner/khata/vendors/pay](https://techbuilder.pooniya.com/owner/khata/vendors/pay)                                                                                   |        2 |                1 / 1 | B        |
+| [Payment history](#page-owner-khata-vendors-vendorid-history) | O      | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) |        4 |                0 / 1 | B        |
+| [Record a payment](#page-owner-khata-vendors-vendorid-pay)    | O      | [/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/owner/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay)         |        2 |                1 / 1 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-owner-notifications) | O | [/owner/notifications](https://techbuilder.pooniya.com/owner/notifications) | 2 | 0 / 1 | B |
+| Page / exact heading                       | Access | TechBuilder URL                                                             | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------ | ------ | --------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-owner-notifications) | O      | [/owner/notifications](https://techbuilder.pooniya.com/owner/notifications) |        2 |                0 / 1 | B        |
 
 #### People
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [People](#page-owner-people) | O | [/owner/people](https://techbuilder.pooniya.com/owner/people) | 3 | 0 / 0 | B |
-| [Person details (person name)](#page-owner-people-id) | O | [/owner/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb](https://techbuilder.pooniya.com/owner/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb) | 7 | 2 / 1 | B |
-| [Add member](#page-owner-people-add-member) | O | [/owner/people/add-member](https://techbuilder.pooniya.com/owner/people/add-member) | 4 | 3 / 1 | B |
-| [Site team ID cards](#page-owner-people-labour-master) | O | [/owner/people/labour-master](https://techbuilder.pooniya.com/owner/people/labour-master) | 3 | 2 / 1 | B |
-| [Logins](#page-owner-people-logins) | O | [/owner/people/logins](https://techbuilder.pooniya.com/owner/people/logins) | 5 | 3 / 2 | B |
+| Page / exact heading                                   | Access | TechBuilder URL                                                                                                                         | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [People](#page-owner-people)                           | O      | [/owner/people](https://techbuilder.pooniya.com/owner/people)                                                                           |        3 |                0 / 0 | B        |
+| [Person details (person name)](#page-owner-people-id)  | O      | [/owner/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb](https://techbuilder.pooniya.com/owner/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb) |        7 |                2 / 1 | B        |
+| [Add member](#page-owner-people-add-member)            | O      | [/owner/people/add-member](https://techbuilder.pooniya.com/owner/people/add-member)                                                     |        4 |                3 / 1 | B        |
+| [Site team ID cards](#page-owner-people-labour-master) | O      | [/owner/people/labour-master](https://techbuilder.pooniya.com/owner/people/labour-master)                                               |        3 |                2 / 1 | B        |
+| [Logins](#page-owner-people-logins)                    | O      | [/owner/people/logins](https://techbuilder.pooniya.com/owner/people/logins)                                                             |        5 |                3 / 2 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-owner-profile) | O | [/owner/profile](https://techbuilder.pooniya.com/owner/profile) | 2 | 1 / 0 | B |
+| Page / exact heading           | Access | TechBuilder URL                                                 | Sections | Entry / filter forms | Evidence |
+| ------------------------------ | ------ | --------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-owner-profile) | O      | [/owner/profile](https://techbuilder.pooniya.com/owner/profile) |        2 |                1 / 0 | B        |
 
 #### Progress
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Progress](#page-owner-progress) | O | [/owner/progress](https://techbuilder.pooniya.com/owner/progress) | 4 | 0 / 1 | B |
-| [Material entry](#page-owner-progress-material) | O | [/owner/progress/material](https://techbuilder.pooniya.com/owner/progress/material) | 1 | 1 / 2 | B |
-| [Site progress report](#page-owner-progress-report) | O | [/owner/progress/report](https://techbuilder.pooniya.com/owner/progress/report) | 4 | 1 / 0 | B |
+| Page / exact heading                                | Access | TechBuilder URL                                                                     | Sections | Entry / filter forms | Evidence |
+| --------------------------------------------------- | ------ | ----------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Progress](#page-owner-progress)                    | O      | [/owner/progress](https://techbuilder.pooniya.com/owner/progress)                   |        4 |                0 / 1 | B        |
+| [Material entry](#page-owner-progress-material)     | O      | [/owner/progress/material](https://techbuilder.pooniya.com/owner/progress/material) |        1 |                1 / 2 | B        |
+| [Site progress report](#page-owner-progress-report) | O      | [/owner/progress/report](https://techbuilder.pooniya.com/owner/progress/report)     |        4 |                1 / 0 | B        |
 
 #### Settings
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Settings](#page-owner-settings) | O | [/owner/settings](https://techbuilder.pooniya.com/owner/settings) | 4 | 3 / 0 | B |
-| [Create a new site](#page-owner-settings-create-site) | O | [/owner/settings/create-site](https://techbuilder.pooniya.com/owner/settings/create-site) | 2 | 1 / 0 | B |
+| Page / exact heading                                  | Access | TechBuilder URL                                                                           | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Settings](#page-owner-settings)                      | O      | [/owner/settings](https://techbuilder.pooniya.com/owner/settings)                         |        4 |                3 / 0 | B        |
+| [Create a new site](#page-owner-settings-create-site) | O      | [/owner/settings/create-site](https://techbuilder.pooniya.com/owner/settings/create-site) |        2 |                1 / 0 | B        |
 
 #### Sites
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Sites](#page-owner-sites) | O | [/owner/sites](https://techbuilder.pooniya.com/owner/sites) | 1 | 0 / 0 | B |
-| [Site details (site name and code)](#page-owner-sites-id) | O | [/owner/sites/01a02a62-0b29-73bb-b670-5c32e13089be](https://techbuilder.pooniya.com/owner/sites/01a02a62-0b29-73bb-b670-5c32e13089be) | 6 | 1 / 1 | B |
+| Page / exact heading                                      | Access | TechBuilder URL                                                                                                                       | Sections | Entry / filter forms | Evidence |
+| --------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Sites](#page-owner-sites)                                | O      | [/owner/sites](https://techbuilder.pooniya.com/owner/sites)                                                                           |        1 |                0 / 0 | B        |
+| [Site details (site name and code)](#page-owner-sites-id) | O      | [/owner/sites/01a02a62-0b29-73bb-b670-5c32e13089be](https://techbuilder.pooniya.com/owner/sites/01a02a62-0b29-73bb-b670-5c32e13089be) |        6 |                1 / 1 | B        |
 
 ### Site Manager
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-site-manager-complaints) | M | [/site-manager/complaints](https://techbuilder.pooniya.com/site-manager/complaints) | 3 | 1 / 1 | B |
+| Page / exact heading                        | Access | TechBuilder URL                                                                     | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | ------ | ----------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-site-manager-complaints) | M      | [/site-manager/complaints](https://techbuilder.pooniya.com/site-manager/complaints) |        3 |                1 / 1 | B        |
 
 #### Fleet
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fleet](#page-site-manager-fleet) | M | [/site-manager/fleet](https://techbuilder.pooniya.com/site-manager/fleet) | 6 | 0 / 0 | B |
-| [Vehicle details (registration and name)](#page-site-manager-fleet-id) | M | [/site-manager/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457](https://techbuilder.pooniya.com/site-manager/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457) | 9 | 6 / 0 | B |
-| [Add a vehicle](#page-site-manager-fleet-add-vehicle) | M | [/site-manager/fleet/add-vehicle](https://techbuilder.pooniya.com/site-manager/fleet/add-vehicle) | 7 | 7 / 0 | B |
-| [Requests](#page-site-manager-fleet-my-requests) | M | [/site-manager/fleet/my-requests](https://techbuilder.pooniya.com/site-manager/fleet/my-requests) | 1 | 7 / 0 | B |
-| [Upcoming](#page-site-manager-fleet-reminders) | M | [/site-manager/fleet/reminders](https://techbuilder.pooniya.com/site-manager/fleet/reminders) | 1 | 6 / 1 | B |
-| [Vehicle types](#page-site-manager-fleet-types) | M | [/site-manager/fleet/types](https://techbuilder.pooniya.com/site-manager/fleet/types) | 1 | 7 / 0 | B |
-| [Vehicle change requests](#page-site-manager-fleet-vehicle-change-requests) | M | [/site-manager/fleet/vehicle-change-requests](https://techbuilder.pooniya.com/site-manager/fleet/vehicle-change-requests) | 7 | 6 / 1 | B |
-| [Driver details (driver name)](#page-site-manager-fleet-driver-id) | M | [/site-manager/fleet/driver/01a02daa-bf01-77da-b676-07441a031010](https://techbuilder.pooniya.com/site-manager/fleet/driver/01a02daa-bf01-77da-b676-07441a031010) | 5 | 0 / 0 | B |
+| Page / exact heading                                                        | Access | TechBuilder URL                                                                                                                                                   | Sections | Entry / filter forms | Evidence |
+| --------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fleet](#page-site-manager-fleet)                                           | M      | [/site-manager/fleet](https://techbuilder.pooniya.com/site-manager/fleet)                                                                                         |        6 |                0 / 0 | B        |
+| [Vehicle details (registration and name)](#page-site-manager-fleet-id)      | M      | [/site-manager/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457](https://techbuilder.pooniya.com/site-manager/fleet/01a137b1-faa3-7994-ae7e-00c4eb0f1457)               |        9 |                6 / 0 | B        |
+| [Add a vehicle](#page-site-manager-fleet-add-vehicle)                       | M      | [/site-manager/fleet/add-vehicle](https://techbuilder.pooniya.com/site-manager/fleet/add-vehicle)                                                                 |        7 |                7 / 0 | B        |
+| [Requests](#page-site-manager-fleet-my-requests)                            | M      | [/site-manager/fleet/my-requests](https://techbuilder.pooniya.com/site-manager/fleet/my-requests)                                                                 |        1 |                7 / 0 | B        |
+| [Upcoming](#page-site-manager-fleet-reminders)                              | M      | [/site-manager/fleet/reminders](https://techbuilder.pooniya.com/site-manager/fleet/reminders)                                                                     |        1 |                6 / 1 | B        |
+| [Vehicle types](#page-site-manager-fleet-types)                             | M      | [/site-manager/fleet/types](https://techbuilder.pooniya.com/site-manager/fleet/types)                                                                             |        1 |                7 / 0 | B        |
+| [Vehicle change requests](#page-site-manager-fleet-vehicle-change-requests) | M      | [/site-manager/fleet/vehicle-change-requests](https://techbuilder.pooniya.com/site-manager/fleet/vehicle-change-requests)                                         |        7 |                6 / 1 | B        |
+| [Driver details (driver name)](#page-site-manager-fleet-driver-id)          | M      | [/site-manager/fleet/driver/01a02daa-bf01-77da-b676-07441a031010](https://techbuilder.pooniya.com/site-manager/fleet/driver/01a02daa-bf01-77da-b676-07441a031010) |        5 |                0 / 0 | B        |
 
 #### Fuel
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fuel](#page-site-manager-fuel) | M | [/site-manager/fuel](https://techbuilder.pooniya.com/site-manager/fuel) | 14 | 0 / 1 | B |
-| [Vehicle analysis](#page-site-manager-fuel-analysis) | M | [/site-manager/fuel/analysis](https://techbuilder.pooniya.com/site-manager/fuel/analysis) | 2 | 0 / 1 | B |
-| [Buy fuel stock](#page-site-manager-fuel-buy) | M | [/site-manager/fuel/buy](https://techbuilder.pooniya.com/site-manager/fuel/buy) | 1 | 1 / 0 | B |
-| [Log a fuel fill](#page-site-manager-fuel-entry) | M | [/site-manager/fuel/entry](https://techbuilder.pooniya.com/site-manager/fuel/entry) | 3 | 1 / 1 | B |
-| [Driver fills](#page-site-manager-fuel-fills) | M | [/site-manager/fuel/fills](https://techbuilder.pooniya.com/site-manager/fuel/fills) | 2 | 1 / 0 | B |
-| [Match flags](#page-site-manager-fuel-flags) | M | [/site-manager/fuel/flags](https://techbuilder.pooniya.com/site-manager/fuel/flags) | 1 | 0 / 1 | B |
-| [Issuances](#page-site-manager-fuel-issuances) | M | [/site-manager/fuel/issuances](https://techbuilder.pooniya.com/site-manager/fuel/issuances) | 1 | 0 / 1 | B |
-| [Issue to vehicle](#page-site-manager-fuel-issue) | M | [/site-manager/fuel/issue](https://techbuilder.pooniya.com/site-manager/fuel/issue) | 1 | 1 / 0 | B |
-| [Purchases](#page-site-manager-fuel-purchases) | M | [/site-manager/fuel/purchases](https://techbuilder.pooniya.com/site-manager/fuel/purchases) | 1 | 0 / 1 | B |
-| [Vehicle today — day-wise](#page-site-manager-fuel-vehicle-day) | M | [/site-manager/fuel/vehicle-day](https://techbuilder.pooniya.com/site-manager/fuel/vehicle-day) | 1 | 0 / 1 | B |
+| Page / exact heading                                            | Access | TechBuilder URL                                                                                 | Sections | Entry / filter forms | Evidence |
+| --------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fuel](#page-site-manager-fuel)                                 | M      | [/site-manager/fuel](https://techbuilder.pooniya.com/site-manager/fuel)                         |       14 |                0 / 1 | B        |
+| [Vehicle analysis](#page-site-manager-fuel-analysis)            | M      | [/site-manager/fuel/analysis](https://techbuilder.pooniya.com/site-manager/fuel/analysis)       |        2 |                0 / 1 | B        |
+| [Buy fuel stock](#page-site-manager-fuel-buy)                   | M      | [/site-manager/fuel/buy](https://techbuilder.pooniya.com/site-manager/fuel/buy)                 |        1 |                1 / 0 | B        |
+| [Log a fuel fill](#page-site-manager-fuel-entry)                | M      | [/site-manager/fuel/entry](https://techbuilder.pooniya.com/site-manager/fuel/entry)             |        3 |                1 / 1 | B        |
+| [Driver fills](#page-site-manager-fuel-fills)                   | M      | [/site-manager/fuel/fills](https://techbuilder.pooniya.com/site-manager/fuel/fills)             |        2 |                1 / 0 | B        |
+| [Match flags](#page-site-manager-fuel-flags)                    | M      | [/site-manager/fuel/flags](https://techbuilder.pooniya.com/site-manager/fuel/flags)             |        1 |                0 / 1 | B        |
+| [Issuances](#page-site-manager-fuel-issuances)                  | M      | [/site-manager/fuel/issuances](https://techbuilder.pooniya.com/site-manager/fuel/issuances)     |        1 |                0 / 1 | B        |
+| [Issue to vehicle](#page-site-manager-fuel-issue)               | M      | [/site-manager/fuel/issue](https://techbuilder.pooniya.com/site-manager/fuel/issue)             |        1 |                1 / 0 | B        |
+| [Purchases](#page-site-manager-fuel-purchases)                  | M      | [/site-manager/fuel/purchases](https://techbuilder.pooniya.com/site-manager/fuel/purchases)     |        1 |                0 / 1 | B        |
+| [Vehicle today — day-wise](#page-site-manager-fuel-vehicle-day) | M      | [/site-manager/fuel/vehicle-day](https://techbuilder.pooniya.com/site-manager/fuel/vehicle-day) |        1 |                0 / 1 | B        |
 
 #### Gallery
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Photo gallery](#page-site-manager-gallery) | M | [/site-manager/gallery](https://techbuilder.pooniya.com/site-manager/gallery) | 1 | 0 / 1 | B |
+| Page / exact heading                        | Access | TechBuilder URL                                                               | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | ------ | ----------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Photo gallery](#page-site-manager-gallery) | M      | [/site-manager/gallery](https://techbuilder.pooniya.com/site-manager/gallery) |        1 |                0 / 1 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-site-manager) | M | [/site-manager](https://techbuilder.pooniya.com/site-manager) | 18 | 0 / 0 | B |
+| Page / exact heading       | Access | TechBuilder URL                                               | Sections | Entry / filter forms | Evidence |
+| -------------------------- | ------ | ------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-site-manager) | M      | [/site-manager](https://techbuilder.pooniya.com/site-manager) |       18 |                0 / 0 | B        |
 
 #### Materials
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Materials](#page-site-manager-materials) | M | [/site-manager/materials](https://techbuilder.pooniya.com/site-manager/materials) | 4 | 0 / 0 | B |
-| [Material entry](#page-site-manager-materials-entry) | M | [/site-manager/materials/entry](https://techbuilder.pooniya.com/site-manager/materials/entry) | 2 | 1 / 1 | B |
-| [Material history](#page-site-manager-materials-history) | M | [/site-manager/materials/history](https://techbuilder.pooniya.com/site-manager/materials/history) | 2 | 0 / 1 | B |
-| [Material types](#page-site-manager-materials-types) | M | [/site-manager/materials/types](https://techbuilder.pooniya.com/site-manager/materials/types) | 1 | 2 / 0 | B |
+| Page / exact heading                                     | Access | TechBuilder URL                                                                                   | Sections | Entry / filter forms | Evidence |
+| -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Materials](#page-site-manager-materials)                | M      | [/site-manager/materials](https://techbuilder.pooniya.com/site-manager/materials)                 |        4 |                0 / 0 | B        |
+| [Material entry](#page-site-manager-materials-entry)     | M      | [/site-manager/materials/entry](https://techbuilder.pooniya.com/site-manager/materials/entry)     |        2 |                1 / 1 | B        |
+| [Material history](#page-site-manager-materials-history) | M      | [/site-manager/materials/history](https://techbuilder.pooniya.com/site-manager/materials/history) |        2 |                0 / 1 | B        |
+| [Material types](#page-site-manager-materials-types)     | M      | [/site-manager/materials/types](https://techbuilder.pooniya.com/site-manager/materials/types)     |        1 |                2 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Expense entry](#page-site-manager-expense) | M | [/site-manager/expense](https://techbuilder.pooniya.com/site-manager/expense) | 2 | 1 / 0 | B |
-| [Khata](#page-site-manager-khata) | M | [/site-manager/khata](https://techbuilder.pooniya.com/site-manager/khata) | 9 | 0 / 0 | B |
-| [Vendors](#page-site-manager-vendors) | M | [/site-manager/vendors](https://techbuilder.pooniya.com/site-manager/vendors) | 3 | 0 / 0 | B |
-| [Approvals](#page-site-manager-khata-approvals) | M | [/site-manager/khata/approvals](https://techbuilder.pooniya.com/site-manager/khata/approvals) | 2 | 1 / 1 | B |
-| [Expense entry](#page-site-manager-khata-expense) | M | [/site-manager/khata/expense](https://techbuilder.pooniya.com/site-manager/khata/expense) | 2 | 0 / 0 | B |
-| [Give money (work cash)](#page-site-manager-khata-give) | M | [/site-manager/khata/give](https://techbuilder.pooniya.com/site-manager/khata/give) | 2 | 1 / 1 | B |
-| [Receive money (work cash)](#page-site-manager-khata-receive) | M | [/site-manager/khata/receive](https://techbuilder.pooniya.com/site-manager/khata/receive) | 2 | 1 / 1 | B |
-| [Who holds what](#page-site-manager-khata-rollup) | M | [/site-manager/khata/rollup](https://techbuilder.pooniya.com/site-manager/khata/rollup) | 0 | 0 / 0 | B |
-| [Give salary](#page-site-manager-khata-salary) | M | [/site-manager/khata/salary](https://techbuilder.pooniya.com/site-manager/khata/salary) | 2 | 1 / 1 | B |
-| [Vendors](#page-site-manager-khata-vendors) | M | [/site-manager/khata/vendors](https://techbuilder.pooniya.com/site-manager/khata/vendors) | 3 | 0 / 0 | B |
-| [Expense](#page-site-manager-khata-expense-form) | M | [/site-manager/khata/expense/form](https://techbuilder.pooniya.com/site-manager/khata/expense/form) | 1 | 1 / 0 | B |
-| [Ramdev kirana](#page-site-manager-khata-vendors-vendorid) | M | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87) | 1 | 0 / 0 | B |
-| [Add vendor](#page-site-manager-khata-vendors-add) | M | [/site-manager/khata/vendors/add](https://techbuilder.pooniya.com/site-manager/khata/vendors/add) | 1 | 1 / 0 | B |
-| [Record a payment](#page-site-manager-khata-vendors-pay) | M | [/site-manager/khata/vendors/pay](https://techbuilder.pooniya.com/site-manager/khata/vendors/pay) | 1 | 1 / 0 | B |
-| [Payment history](#page-site-manager-khata-vendors-vendorid-history) | M | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) | 3 | 0 / 0 | B |
-| [Record a payment](#page-site-manager-khata-vendors-vendorid-pay) | M | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay) | 1 | 1 / 0 | B |
+| Page / exact heading                                                 | Access | TechBuilder URL                                                                                                                                                                     | Sections | Entry / filter forms | Evidence |
+| -------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Expense entry](#page-site-manager-expense)                          | M      | [/site-manager/expense](https://techbuilder.pooniya.com/site-manager/expense)                                                                                                       |        2 |                1 / 0 | B        |
+| [Khata](#page-site-manager-khata)                                    | M      | [/site-manager/khata](https://techbuilder.pooniya.com/site-manager/khata)                                                                                                           |        9 |                0 / 0 | B        |
+| [Vendors](#page-site-manager-vendors)                                | M      | [/site-manager/vendors](https://techbuilder.pooniya.com/site-manager/vendors)                                                                                                       |        3 |                0 / 0 | B        |
+| [Approvals](#page-site-manager-khata-approvals)                      | M      | [/site-manager/khata/approvals](https://techbuilder.pooniya.com/site-manager/khata/approvals)                                                                                       |        2 |                1 / 1 | B        |
+| [Expense entry](#page-site-manager-khata-expense)                    | M      | [/site-manager/khata/expense](https://techbuilder.pooniya.com/site-manager/khata/expense)                                                                                           |        2 |                0 / 0 | B        |
+| [Give money (work cash)](#page-site-manager-khata-give)              | M      | [/site-manager/khata/give](https://techbuilder.pooniya.com/site-manager/khata/give)                                                                                                 |        2 |                1 / 1 | B        |
+| [Receive money (work cash)](#page-site-manager-khata-receive)        | M      | [/site-manager/khata/receive](https://techbuilder.pooniya.com/site-manager/khata/receive)                                                                                           |        2 |                1 / 1 | B        |
+| [Who holds what](#page-site-manager-khata-rollup)                    | M      | [/site-manager/khata/rollup](https://techbuilder.pooniya.com/site-manager/khata/rollup)                                                                                             |        0 |                0 / 0 | B        |
+| [Give salary](#page-site-manager-khata-salary)                       | M      | [/site-manager/khata/salary](https://techbuilder.pooniya.com/site-manager/khata/salary)                                                                                             |        2 |                1 / 1 | B        |
+| [Vendors](#page-site-manager-khata-vendors)                          | M      | [/site-manager/khata/vendors](https://techbuilder.pooniya.com/site-manager/khata/vendors)                                                                                           |        3 |                0 / 0 | B        |
+| [Expense](#page-site-manager-khata-expense-form)                     | M      | [/site-manager/khata/expense/form](https://techbuilder.pooniya.com/site-manager/khata/expense/form)                                                                                 |        1 |                1 / 0 | B        |
+| [Ramdev kirana](#page-site-manager-khata-vendors-vendorid)           | M      | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87)                 |        1 |                0 / 0 | B        |
+| [Add vendor](#page-site-manager-khata-vendors-add)                   | M      | [/site-manager/khata/vendors/add](https://techbuilder.pooniya.com/site-manager/khata/vendors/add)                                                                                   |        1 |                1 / 0 | B        |
+| [Record a payment](#page-site-manager-khata-vendors-pay)             | M      | [/site-manager/khata/vendors/pay](https://techbuilder.pooniya.com/site-manager/khata/vendors/pay)                                                                                   |        1 |                1 / 0 | B        |
+| [Payment history](#page-site-manager-khata-vendors-vendorid-history) | M      | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) |        3 |                0 / 0 | B        |
+| [Record a payment](#page-site-manager-khata-vendors-vendorid-pay)    | M      | [/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/site-manager/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay)         |        1 |                1 / 0 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-site-manager-notifications) | M | [/site-manager/notifications](https://techbuilder.pooniya.com/site-manager/notifications) | 1 | 0 / 1 | B |
+| Page / exact heading                              | Access | TechBuilder URL                                                                           | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-site-manager-notifications) | M      | [/site-manager/notifications](https://techbuilder.pooniya.com/site-manager/notifications) |        1 |                0 / 1 | B        |
 
 #### People
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [People](#page-site-manager-people) | M | [/site-manager/people](https://techbuilder.pooniya.com/site-manager/people) | 5 | 0 / 0 | B |
-| [Person details (person name)](#page-site-manager-people-id) | M | [/site-manager/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb](https://techbuilder.pooniya.com/site-manager/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb) | 7 | 2 / 1 | B |
-| [New crew](#page-site-manager-people-add-crew) | M | [/site-manager/people/add-crew](https://techbuilder.pooniya.com/site-manager/people/add-crew) | 1 | 3 / 1 | B |
-| [Add member](#page-site-manager-people-add-member) | M | [/site-manager/people/add-member](https://techbuilder.pooniya.com/site-manager/people/add-member) | 4 | 3 / 1 | B |
-| [Crews](#page-site-manager-people-crews) | M | [/site-manager/people/crews](https://techbuilder.pooniya.com/site-manager/people/crews) | 5 | 4 / 1 | B |
-| [Site team ID cards](#page-site-manager-people-labour-master) | M | [/site-manager/people/labour-master](https://techbuilder.pooniya.com/site-manager/people/labour-master) | 3 | 2 / 1 | B |
-| [Logins](#page-site-manager-people-logins) | M | [/site-manager/people/logins](https://techbuilder.pooniya.com/site-manager/people/logins) | 4 | 3 / 1 | B |
+| Page / exact heading                                          | Access | TechBuilder URL                                                                                                                                       | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [People](#page-site-manager-people)                           | M      | [/site-manager/people](https://techbuilder.pooniya.com/site-manager/people)                                                                           |        5 |                0 / 0 | B        |
+| [Person details (person name)](#page-site-manager-people-id)  | M      | [/site-manager/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb](https://techbuilder.pooniya.com/site-manager/people/01a137b4-2f25-7cd6-94ca-108e36b5abfb) |        7 |                2 / 1 | B        |
+| [New crew](#page-site-manager-people-add-crew)                | M      | [/site-manager/people/add-crew](https://techbuilder.pooniya.com/site-manager/people/add-crew)                                                         |        1 |                3 / 1 | B        |
+| [Add member](#page-site-manager-people-add-member)            | M      | [/site-manager/people/add-member](https://techbuilder.pooniya.com/site-manager/people/add-member)                                                     |        4 |                3 / 1 | B        |
+| [Crews](#page-site-manager-people-crews)                      | M      | [/site-manager/people/crews](https://techbuilder.pooniya.com/site-manager/people/crews)                                                               |        5 |                4 / 1 | B        |
+| [Site team ID cards](#page-site-manager-people-labour-master) | M      | [/site-manager/people/labour-master](https://techbuilder.pooniya.com/site-manager/people/labour-master)                                               |        3 |                2 / 1 | B        |
+| [Logins](#page-site-manager-people-logins)                    | M      | [/site-manager/people/logins](https://techbuilder.pooniya.com/site-manager/people/logins)                                                             |        4 |                3 / 1 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-site-manager-profile) | M | [/site-manager/profile](https://techbuilder.pooniya.com/site-manager/profile) | 2 | 1 / 0 | B |
+| Page / exact heading                  | Access | TechBuilder URL                                                               | Sections | Entry / filter forms | Evidence |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-site-manager-profile) | M      | [/site-manager/profile](https://techbuilder.pooniya.com/site-manager/profile) |        2 |                1 / 0 | B        |
 
 #### Progress
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Progress](#page-site-manager-progress) | M | [/site-manager/progress](https://techbuilder.pooniya.com/site-manager/progress) | 4 | 0 / 0 | B |
-| [Report damage](#page-site-manager-progress-damage) | M | [/site-manager/progress/damage](https://techbuilder.pooniya.com/site-manager/progress/damage) | 3 | 2 / 0 | B |
-| [Material entry](#page-site-manager-progress-material) | M | [/site-manager/progress/material](https://techbuilder.pooniya.com/site-manager/progress/material) | 2 | 1 / 1 | B |
-| [Site progress report](#page-site-manager-progress-report) | M | [/site-manager/progress/report](https://techbuilder.pooniya.com/site-manager/progress/report) | 3 | 1 / 0 | B |
+| Page / exact heading                                       | Access | TechBuilder URL                                                                                   | Sections | Entry / filter forms | Evidence |
+| ---------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Progress](#page-site-manager-progress)                    | M      | [/site-manager/progress](https://techbuilder.pooniya.com/site-manager/progress)                   |        4 |                0 / 0 | B        |
+| [Report damage](#page-site-manager-progress-damage)        | M      | [/site-manager/progress/damage](https://techbuilder.pooniya.com/site-manager/progress/damage)     |        3 |                2 / 0 | B        |
+| [Material entry](#page-site-manager-progress-material)     | M      | [/site-manager/progress/material](https://techbuilder.pooniya.com/site-manager/progress/material) |        2 |                1 / 1 | B        |
+| [Site progress report](#page-site-manager-progress-report) | M      | [/site-manager/progress/report](https://techbuilder.pooniya.com/site-manager/progress/report)     |        3 |                1 / 0 | B        |
 
 #### Settings
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Settings](#page-site-manager-settings) | M | [/site-manager/settings](https://techbuilder.pooniya.com/site-manager/settings) | 5 | 0 / 0 | B |
-| [Expense categories](#page-site-manager-settings-categories) | M | [/site-manager/settings/categories](https://techbuilder.pooniya.com/site-manager/settings/categories) | 1 | 1 / 0 | B |
-| [Emergency contacts](#page-site-manager-settings-contacts) | M | [/site-manager/settings/contacts](https://techbuilder.pooniya.com/site-manager/settings/contacts) | 1 | 1 / 0 | B |
-| [Request-form fields](#page-site-manager-settings-fields) | M | [/site-manager/settings/fields](https://techbuilder.pooniya.com/site-manager/settings/fields) | 1 | 1 / 0 | B |
-| [Form configuration](#page-site-manager-settings-forms) | M | [/site-manager/settings/forms](https://techbuilder.pooniya.com/site-manager/settings/forms) | 1 | 0 / 0 | B |
-| [Limits](#page-site-manager-settings-limits) | M | [/site-manager/settings/limits](https://techbuilder.pooniya.com/site-manager/settings/limits) | 1 | 1 / 0 | B |
-| [Complaint](#page-site-manager-settings-forms-complaint) | M | [/site-manager/settings/forms/complaint](https://techbuilder.pooniya.com/site-manager/settings/forms/complaint) | 1 | 1 / 0 | B |
-| [Vehicle damage](#page-site-manager-settings-forms-damage) | M | [/site-manager/settings/forms/damage](https://techbuilder.pooniya.com/site-manager/settings/forms/damage) | 1 | 1 / 0 | B |
-| [Expense (direct entry)](#page-site-manager-settings-forms-expense) | M | [/site-manager/settings/forms/expense](https://techbuilder.pooniya.com/site-manager/settings/forms/expense) | 1 | 1 / 0 | B |
-| [Expense request (worker/driver)](#page-site-manager-settings-forms-expenserequest) | M | [/site-manager/settings/forms/expenseRequest](https://techbuilder.pooniya.com/site-manager/settings/forms/expenseRequest) | 1 | 1 / 0 | B |
-| [Fuel](#page-site-manager-settings-forms-fuel) | M | [/site-manager/settings/forms/fuel](https://techbuilder.pooniya.com/site-manager/settings/forms/fuel) | 1 | 1 / 0 | B |
-| [Material entry](#page-site-manager-settings-forms-materialentry) | M | [/site-manager/settings/forms/materialEntry](https://techbuilder.pooniya.com/site-manager/settings/forms/materialEntry) | 1 | 1 / 0 | B |
-| [Progress](#page-site-manager-settings-forms-progress) | M | [/site-manager/settings/forms/progress](https://techbuilder.pooniya.com/site-manager/settings/forms/progress) | 1 | 1 / 0 | B |
-| [Vehicle switch](#page-site-manager-settings-forms-vehicleswitch) | M | [/site-manager/settings/forms/vehicleSwitch](https://techbuilder.pooniya.com/site-manager/settings/forms/vehicleSwitch) | 1 | 1 / 0 | B |
+| Page / exact heading                                                                | Access | TechBuilder URL                                                                                                           | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Settings](#page-site-manager-settings)                                             | M      | [/site-manager/settings](https://techbuilder.pooniya.com/site-manager/settings)                                           |        5 |                0 / 0 | B        |
+| [Expense categories](#page-site-manager-settings-categories)                        | M      | [/site-manager/settings/categories](https://techbuilder.pooniya.com/site-manager/settings/categories)                     |        1 |                1 / 0 | B        |
+| [Emergency contacts](#page-site-manager-settings-contacts)                          | M      | [/site-manager/settings/contacts](https://techbuilder.pooniya.com/site-manager/settings/contacts)                         |        1 |                1 / 0 | B        |
+| [Request-form fields](#page-site-manager-settings-fields)                           | M      | [/site-manager/settings/fields](https://techbuilder.pooniya.com/site-manager/settings/fields)                             |        1 |                1 / 0 | B        |
+| [Form configuration](#page-site-manager-settings-forms)                             | M      | [/site-manager/settings/forms](https://techbuilder.pooniya.com/site-manager/settings/forms)                               |        1 |                0 / 0 | B        |
+| [Limits](#page-site-manager-settings-limits)                                        | M      | [/site-manager/settings/limits](https://techbuilder.pooniya.com/site-manager/settings/limits)                             |        1 |                1 / 0 | B        |
+| [Complaint](#page-site-manager-settings-forms-complaint)                            | M      | [/site-manager/settings/forms/complaint](https://techbuilder.pooniya.com/site-manager/settings/forms/complaint)           |        1 |                1 / 0 | B        |
+| [Vehicle damage](#page-site-manager-settings-forms-damage)                          | M      | [/site-manager/settings/forms/damage](https://techbuilder.pooniya.com/site-manager/settings/forms/damage)                 |        1 |                1 / 0 | B        |
+| [Expense (direct entry)](#page-site-manager-settings-forms-expense)                 | M      | [/site-manager/settings/forms/expense](https://techbuilder.pooniya.com/site-manager/settings/forms/expense)               |        1 |                1 / 0 | B        |
+| [Expense request (worker/driver)](#page-site-manager-settings-forms-expenserequest) | M      | [/site-manager/settings/forms/expenseRequest](https://techbuilder.pooniya.com/site-manager/settings/forms/expenseRequest) |        1 |                1 / 0 | B        |
+| [Fuel](#page-site-manager-settings-forms-fuel)                                      | M      | [/site-manager/settings/forms/fuel](https://techbuilder.pooniya.com/site-manager/settings/forms/fuel)                     |        1 |                1 / 0 | B        |
+| [Material entry](#page-site-manager-settings-forms-materialentry)                   | M      | [/site-manager/settings/forms/materialEntry](https://techbuilder.pooniya.com/site-manager/settings/forms/materialEntry)   |        1 |                1 / 0 | B        |
+| [Progress](#page-site-manager-settings-forms-progress)                              | M      | [/site-manager/settings/forms/progress](https://techbuilder.pooniya.com/site-manager/settings/forms/progress)             |        1 |                1 / 0 | B        |
+| [Vehicle switch](#page-site-manager-settings-forms-vehicleswitch)                   | M      | [/site-manager/settings/forms/vehicleSwitch](https://techbuilder.pooniya.com/site-manager/settings/forms/vehicleSwitch)   |        1 |                1 / 0 | B        |
 
 ### Accountant
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-accountant-complaints) | A | [/accountant/complaints](https://techbuilder.pooniya.com/accountant/complaints) | 2 | 1 / 0 | B |
+| Page / exact heading                      | Access | TechBuilder URL                                                                 | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------- | ------ | ------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-accountant-complaints) | A      | [/accountant/complaints](https://techbuilder.pooniya.com/accountant/complaints) |        2 |                1 / 0 | B        |
 
 #### Fuel
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fuel](#page-accountant-fuel) | A | [/accountant/fuel](https://techbuilder.pooniya.com/accountant/fuel) | 10 | 0 / 1 | B |
-| [Vehicle analysis](#page-accountant-fuel-analysis) | A | [/accountant/fuel/analysis](https://techbuilder.pooniya.com/accountant/fuel/analysis) | 1 | 0 / 1 | B |
-| [Driver fills](#page-accountant-fuel-fills) | A | [/accountant/fuel/fills](https://techbuilder.pooniya.com/accountant/fuel/fills) | 2 | 1 / 0 | B |
-| [Match flags](#page-accountant-fuel-flags) | A | [/accountant/fuel/flags](https://techbuilder.pooniya.com/accountant/fuel/flags) | 1 | 0 / 1 | B |
-| [Issuances](#page-accountant-fuel-issuances) | A | [/accountant/fuel/issuances](https://techbuilder.pooniya.com/accountant/fuel/issuances) | 1 | 0 / 1 | B |
-| [Purchases](#page-accountant-fuel-purchases) | A | [/accountant/fuel/purchases](https://techbuilder.pooniya.com/accountant/fuel/purchases) | 1 | 0 / 1 | B |
-| [Vehicle today — day-wise](#page-accountant-fuel-vehicle-day) | A | [/accountant/fuel/vehicle-day](https://techbuilder.pooniya.com/accountant/fuel/vehicle-day) | 1 | 0 / 1 | B |
+| Page / exact heading                                          | Access | TechBuilder URL                                                                             | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fuel](#page-accountant-fuel)                                 | A      | [/accountant/fuel](https://techbuilder.pooniya.com/accountant/fuel)                         |       10 |                0 / 1 | B        |
+| [Vehicle analysis](#page-accountant-fuel-analysis)            | A      | [/accountant/fuel/analysis](https://techbuilder.pooniya.com/accountant/fuel/analysis)       |        1 |                0 / 1 | B        |
+| [Driver fills](#page-accountant-fuel-fills)                   | A      | [/accountant/fuel/fills](https://techbuilder.pooniya.com/accountant/fuel/fills)             |        2 |                1 / 0 | B        |
+| [Match flags](#page-accountant-fuel-flags)                    | A      | [/accountant/fuel/flags](https://techbuilder.pooniya.com/accountant/fuel/flags)             |        1 |                0 / 1 | B        |
+| [Issuances](#page-accountant-fuel-issuances)                  | A      | [/accountant/fuel/issuances](https://techbuilder.pooniya.com/accountant/fuel/issuances)     |        1 |                0 / 1 | B        |
+| [Purchases](#page-accountant-fuel-purchases)                  | A      | [/accountant/fuel/purchases](https://techbuilder.pooniya.com/accountant/fuel/purchases)     |        1 |                0 / 1 | B        |
+| [Vehicle today — day-wise](#page-accountant-fuel-vehicle-day) | A      | [/accountant/fuel/vehicle-day](https://techbuilder.pooniya.com/accountant/fuel/vehicle-day) |        1 |                0 / 1 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-accountant) | A | [/accountant](https://techbuilder.pooniya.com/accountant) | 18 | 0 / 0 | B |
+| Page / exact heading     | Access | TechBuilder URL                                           | Sections | Entry / filter forms | Evidence |
+| ------------------------ | ------ | --------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-accountant) | A      | [/accountant](https://techbuilder.pooniya.com/accountant) |       18 |                0 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Khata](#page-accountant-khata) | A | [/accountant/khata](https://techbuilder.pooniya.com/accountant/khata) | 9 | 0 / 0 | B |
-| [Vendors](#page-accountant-vendors) | A | [/accountant/vendors](https://techbuilder.pooniya.com/accountant/vendors) | 1 | 0 / 0 | B |
-| [Verify](#page-accountant-verify) | A | [/accountant/verify](https://techbuilder.pooniya.com/accountant/verify) | 1 | 1 / 1 | B |
-| [Approvals](#page-accountant-khata-approvals) | A | [/accountant/khata/approvals](https://techbuilder.pooniya.com/accountant/khata/approvals) | 3 | 2 / 1 | B |
-| [Give money (work cash)](#page-accountant-khata-give) | A | [/accountant/khata/give](https://techbuilder.pooniya.com/accountant/khata/give) | 2 | 1 / 1 | B |
-| [Receive money (work cash)](#page-accountant-khata-receive) | A | [/accountant/khata/receive](https://techbuilder.pooniya.com/accountant/khata/receive) | 2 | 1 / 1 | B |
-| [Who holds what](#page-accountant-khata-rollup) | A | [/accountant/khata/rollup](https://techbuilder.pooniya.com/accountant/khata/rollup) | 0 | 0 / 0 | B |
-| [Give salary](#page-accountant-khata-salary) | A | [/accountant/khata/salary](https://techbuilder.pooniya.com/accountant/khata/salary) | 2 | 1 / 1 | B |
-| [Vendors](#page-accountant-khata-vendors) | A | [/accountant/khata/vendors](https://techbuilder.pooniya.com/accountant/khata/vendors) | 3 | 0 / 0 | B |
-| [Verify](#page-accountant-khata-verify) | A | [/accountant/khata/verify](https://techbuilder.pooniya.com/accountant/khata/verify) | 5 | 1 / 1 | B |
-| [Ramdev kirana](#page-accountant-khata-vendors-vendorid) | A | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87) | 1 | 0 / 0 | B |
-| [Add vendor](#page-accountant-khata-vendors-add) | A | [/accountant/khata/vendors/add](https://techbuilder.pooniya.com/accountant/khata/vendors/add) | 1 | 1 / 0 | B |
-| [Record a payment](#page-accountant-khata-vendors-pay) | A | [/accountant/khata/vendors/pay](https://techbuilder.pooniya.com/accountant/khata/vendors/pay) | 1 | 1 / 0 | B |
-| [Expenses awaiting your tick](#page-accountant-khata-verify-expenses) | A | [/accountant/khata/verify/expenses](https://techbuilder.pooniya.com/accountant/khata/verify/expenses) | 2 | 1 / 1 | B |
-| [Salary verification](#page-accountant-khata-verify-salary) | A | [/accountant/khata/verify/salary](https://techbuilder.pooniya.com/accountant/khata/verify/salary) | 1 | 0 / 1 | B |
-| [Cash transfers awaiting your tick](#page-accountant-khata-verify-transfers) | A | [/accountant/khata/verify/transfers](https://techbuilder.pooniya.com/accountant/khata/verify/transfers) | 2 | 1 / 1 | B |
-| [Vendor payments awaiting your tick](#page-accountant-khata-verify-vendor-payments) | A | [/accountant/khata/verify/vendor-payments](https://techbuilder.pooniya.com/accountant/khata/verify/vendor-payments) | 1 | 0 / 1 | B |
-| [Payment history](#page-accountant-khata-vendors-vendorid-history) | A | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) | 3 | 0 / 0 | B |
-| [Record a payment](#page-accountant-khata-vendors-vendorid-pay) | A | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay) | 1 | 1 / 0 | B |
+| Page / exact heading                                                                | Access | TechBuilder URL                                                                                                                                                                 | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Khata](#page-accountant-khata)                                                     | A      | [/accountant/khata](https://techbuilder.pooniya.com/accountant/khata)                                                                                                           |        9 |                0 / 0 | B        |
+| [Vendors](#page-accountant-vendors)                                                 | A      | [/accountant/vendors](https://techbuilder.pooniya.com/accountant/vendors)                                                                                                       |        1 |                0 / 0 | B        |
+| [Verify](#page-accountant-verify)                                                   | A      | [/accountant/verify](https://techbuilder.pooniya.com/accountant/verify)                                                                                                         |        1 |                1 / 1 | B        |
+| [Approvals](#page-accountant-khata-approvals)                                       | A      | [/accountant/khata/approvals](https://techbuilder.pooniya.com/accountant/khata/approvals)                                                                                       |        3 |                2 / 1 | B        |
+| [Give money (work cash)](#page-accountant-khata-give)                               | A      | [/accountant/khata/give](https://techbuilder.pooniya.com/accountant/khata/give)                                                                                                 |        2 |                1 / 1 | B        |
+| [Receive money (work cash)](#page-accountant-khata-receive)                         | A      | [/accountant/khata/receive](https://techbuilder.pooniya.com/accountant/khata/receive)                                                                                           |        2 |                1 / 1 | B        |
+| [Who holds what](#page-accountant-khata-rollup)                                     | A      | [/accountant/khata/rollup](https://techbuilder.pooniya.com/accountant/khata/rollup)                                                                                             |        0 |                0 / 0 | B        |
+| [Give salary](#page-accountant-khata-salary)                                        | A      | [/accountant/khata/salary](https://techbuilder.pooniya.com/accountant/khata/salary)                                                                                             |        2 |                1 / 1 | B        |
+| [Vendors](#page-accountant-khata-vendors)                                           | A      | [/accountant/khata/vendors](https://techbuilder.pooniya.com/accountant/khata/vendors)                                                                                           |        3 |                0 / 0 | B        |
+| [Verify](#page-accountant-khata-verify)                                             | A      | [/accountant/khata/verify](https://techbuilder.pooniya.com/accountant/khata/verify)                                                                                             |        5 |                1 / 1 | B        |
+| [Ramdev kirana](#page-accountant-khata-vendors-vendorid)                            | A      | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87)                 |        1 |                0 / 0 | B        |
+| [Add vendor](#page-accountant-khata-vendors-add)                                    | A      | [/accountant/khata/vendors/add](https://techbuilder.pooniya.com/accountant/khata/vendors/add)                                                                                   |        1 |                1 / 0 | B        |
+| [Record a payment](#page-accountant-khata-vendors-pay)                              | A      | [/accountant/khata/vendors/pay](https://techbuilder.pooniya.com/accountant/khata/vendors/pay)                                                                                   |        1 |                1 / 0 | B        |
+| [Expenses awaiting your tick](#page-accountant-khata-verify-expenses)               | A      | [/accountant/khata/verify/expenses](https://techbuilder.pooniya.com/accountant/khata/verify/expenses)                                                                           |        2 |                1 / 1 | B        |
+| [Salary verification](#page-accountant-khata-verify-salary)                         | A      | [/accountant/khata/verify/salary](https://techbuilder.pooniya.com/accountant/khata/verify/salary)                                                                               |        1 |                0 / 1 | B        |
+| [Cash transfers awaiting your tick](#page-accountant-khata-verify-transfers)        | A      | [/accountant/khata/verify/transfers](https://techbuilder.pooniya.com/accountant/khata/verify/transfers)                                                                         |        2 |                1 / 1 | B        |
+| [Vendor payments awaiting your tick](#page-accountant-khata-verify-vendor-payments) | A      | [/accountant/khata/verify/vendor-payments](https://techbuilder.pooniya.com/accountant/khata/verify/vendor-payments)                                                             |        1 |                0 / 1 | B        |
+| [Payment history](#page-accountant-khata-vendors-vendorid-history)                  | A      | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/history) |        3 |                0 / 0 | B        |
+| [Record a payment](#page-accountant-khata-vendors-vendorid-pay)                     | A      | [/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay](https://techbuilder.pooniya.com/accountant/khata/vendors/01a02fb1-5e58-74e1-9aa6-0cc42040fc87/pay)         |        1 |                1 / 0 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-accountant-notifications) | A | [/accountant/notifications](https://techbuilder.pooniya.com/accountant/notifications) | 0 | 0 / 1 | B |
+| Page / exact heading                            | Access | TechBuilder URL                                                                       | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------- | ------ | ------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-accountant-notifications) | A      | [/accountant/notifications](https://techbuilder.pooniya.com/accountant/notifications) |        0 |                0 / 1 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-accountant-profile) | A | [/accountant/profile](https://techbuilder.pooniya.com/accountant/profile) | 2 | 1 / 0 | B |
+| Page / exact heading                | Access | TechBuilder URL                                                           | Sections | Entry / filter forms | Evidence |
+| ----------------------------------- | ------ | ------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-accountant-profile) | A      | [/accountant/profile](https://techbuilder.pooniya.com/accountant/profile) |        2 |                1 / 0 | B        |
 
 #### Progress
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [My work](#page-accountant-progress) | A | [/accountant/progress](https://techbuilder.pooniya.com/accountant/progress) | 1 | 0 / 1 | B |
+| Page / exact heading                 | Access | TechBuilder URL                                                             | Sections | Entry / filter forms | Evidence |
+| ------------------------------------ | ------ | --------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [My work](#page-accountant-progress) | A      | [/accountant/progress](https://techbuilder.pooniya.com/accountant/progress) |        1 |                0 / 1 | B        |
 
 ### Supervisor
 
 #### Approvals
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Approvals](#page-supervisor-approvals) | S | [/supervisor/approvals](https://techbuilder.pooniya.com/supervisor/approvals) | 2 | 1 / 1 | B |
+| Page / exact heading                    | Access | TechBuilder URL                                                               | Sections | Entry / filter forms | Evidence |
+| --------------------------------------- | ------ | ----------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Approvals](#page-supervisor-approvals) | S      | [/supervisor/approvals](https://techbuilder.pooniya.com/supervisor/approvals) |        2 |                1 / 1 | B        |
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-supervisor-complaints) | S | [/supervisor/complaints](https://techbuilder.pooniya.com/supervisor/complaints) | 2 | 1 / 0 | B |
+| Page / exact heading                      | Access | TechBuilder URL                                                                 | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------- | ------ | ------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-supervisor-complaints) | S      | [/supervisor/complaints](https://techbuilder.pooniya.com/supervisor/complaints) |        2 |                1 / 0 | B        |
 
 #### Fleet
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fleet](#page-supervisor-fleet) | S | [/supervisor/fleet](https://techbuilder.pooniya.com/supervisor/fleet) | 1 | 1 / 0 | B |
+| Page / exact heading            | Access | TechBuilder URL                                                       | Sections | Entry / filter forms | Evidence |
+| ------------------------------- | ------ | --------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fleet](#page-supervisor-fleet) | S      | [/supervisor/fleet](https://techbuilder.pooniya.com/supervisor/fleet) |        1 |                1 / 0 | B        |
 
 #### Fuel
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fuel](#page-supervisor-fuel) | S | [/supervisor/fuel](https://techbuilder.pooniya.com/supervisor/fuel) | 5 | 0 / 0 | B |
-| [Buy stock](#page-supervisor-fuel-buy) | S | [/supervisor/fuel/buy](https://techbuilder.pooniya.com/supervisor/fuel/buy) | 1 | 1 / 0 | B |
-| [Driver fills](#page-supervisor-fuel-fills) | S | [/supervisor/fuel/fills](https://techbuilder.pooniya.com/supervisor/fuel/fills) | 2 | 1 / 0 | B |
-| [Issue to vehicle](#page-supervisor-fuel-issue) | S | [/supervisor/fuel/issue](https://techbuilder.pooniya.com/supervisor/fuel/issue) | 1 | 1 / 0 | B |
-| [Fuel records](#page-supervisor-fuel-records) | S | [/supervisor/fuel/records](https://techbuilder.pooniya.com/supervisor/fuel/records) | 3 | 0 / 1 | B |
+| Page / exact heading                            | Access | TechBuilder URL                                                                     | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------- | ------ | ----------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fuel](#page-supervisor-fuel)                   | S      | [/supervisor/fuel](https://techbuilder.pooniya.com/supervisor/fuel)                 |        5 |                0 / 0 | B        |
+| [Buy stock](#page-supervisor-fuel-buy)          | S      | [/supervisor/fuel/buy](https://techbuilder.pooniya.com/supervisor/fuel/buy)         |        1 |                1 / 0 | B        |
+| [Driver fills](#page-supervisor-fuel-fills)     | S      | [/supervisor/fuel/fills](https://techbuilder.pooniya.com/supervisor/fuel/fills)     |        2 |                1 / 0 | B        |
+| [Issue to vehicle](#page-supervisor-fuel-issue) | S      | [/supervisor/fuel/issue](https://techbuilder.pooniya.com/supervisor/fuel/issue)     |        1 |                1 / 0 | B        |
+| [Fuel records](#page-supervisor-fuel-records)   | S      | [/supervisor/fuel/records](https://techbuilder.pooniya.com/supervisor/fuel/records) |        3 |                0 / 1 | B        |
 
 #### Gallery
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Photo gallery](#page-supervisor-gallery) | S | [/supervisor/gallery](https://techbuilder.pooniya.com/supervisor/gallery) | 1 | 0 / 1 | B |
+| Page / exact heading                      | Access | TechBuilder URL                                                           | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------- | ------ | ------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Photo gallery](#page-supervisor-gallery) | S      | [/supervisor/gallery](https://techbuilder.pooniya.com/supervisor/gallery) |        1 |                0 / 1 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-supervisor) | S | [/supervisor](https://techbuilder.pooniya.com/supervisor) | 16 | 0 / 0 | B |
+| Page / exact heading     | Access | TechBuilder URL                                           | Sections | Entry / filter forms | Evidence |
+| ------------------------ | ------ | --------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-supervisor) | S      | [/supervisor](https://techbuilder.pooniya.com/supervisor) |       16 |                0 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Khata](#page-supervisor-khata) | S | [/supervisor/khata](https://techbuilder.pooniya.com/supervisor/khata) | 3 | 0 / 0 | B |
-| [New expense request](#page-supervisor-khata-form) | S | [/supervisor/khata/form](https://techbuilder.pooniya.com/supervisor/khata/form) | 1 | 1 / 0 | B |
-| [Money I've taken](#page-supervisor-khata-my-money) | S | [/supervisor/khata/my-money](https://techbuilder.pooniya.com/supervisor/khata/my-money) | 0 | 0 / 0 | B |
+| Page / exact heading                                | Access | TechBuilder URL                                                                         | Sections | Entry / filter forms | Evidence |
+| --------------------------------------------------- | ------ | --------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Khata](#page-supervisor-khata)                     | S      | [/supervisor/khata](https://techbuilder.pooniya.com/supervisor/khata)                   |        3 |                0 / 0 | B        |
+| [New expense request](#page-supervisor-khata-form)  | S      | [/supervisor/khata/form](https://techbuilder.pooniya.com/supervisor/khata/form)         |        1 |                1 / 0 | B        |
+| [Money I've taken](#page-supervisor-khata-my-money) | S      | [/supervisor/khata/my-money](https://techbuilder.pooniya.com/supervisor/khata/my-money) |        0 |                0 / 0 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-supervisor-notifications) | S | [/supervisor/notifications](https://techbuilder.pooniya.com/supervisor/notifications) | 1 | 0 / 1 | B |
+| Page / exact heading                            | Access | TechBuilder URL                                                                       | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------- | ------ | ------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-supervisor-notifications) | S      | [/supervisor/notifications](https://techbuilder.pooniya.com/supervisor/notifications) |        1 |                0 / 1 | B        |
 
 #### People
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [People](#page-supervisor-people) | S | [/supervisor/people](https://techbuilder.pooniya.com/supervisor/people) | 3 | 0 / 0 | B |
-| [Add member](#page-supervisor-people-add-member) | S | [/supervisor/people/add-member](https://techbuilder.pooniya.com/supervisor/people/add-member) | 2 | 2 / 0 | B |
-| [Site team ID cards](#page-supervisor-people-labour-master) | S | [/supervisor/people/labour-master](https://techbuilder.pooniya.com/supervisor/people/labour-master) | 1 | 1 / 0 | B |
-| [Logins](#page-supervisor-people-logins) | S | [/supervisor/people/logins](https://techbuilder.pooniya.com/supervisor/people/logins) | 1 | 2 / 0 | B |
+| Page / exact heading                                        | Access | TechBuilder URL                                                                                     | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [People](#page-supervisor-people)                           | S      | [/supervisor/people](https://techbuilder.pooniya.com/supervisor/people)                             |        3 |                0 / 0 | B        |
+| [Add member](#page-supervisor-people-add-member)            | S      | [/supervisor/people/add-member](https://techbuilder.pooniya.com/supervisor/people/add-member)       |        2 |                2 / 0 | B        |
+| [Site team ID cards](#page-supervisor-people-labour-master) | S      | [/supervisor/people/labour-master](https://techbuilder.pooniya.com/supervisor/people/labour-master) |        1 |                1 / 0 | B        |
+| [Logins](#page-supervisor-people-logins)                    | S      | [/supervisor/people/logins](https://techbuilder.pooniya.com/supervisor/people/logins)               |        1 |                2 / 0 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-supervisor-profile) | S | [/supervisor/profile](https://techbuilder.pooniya.com/supervisor/profile) | 2 | 1 / 0 | B |
+| Page / exact heading                | Access | TechBuilder URL                                                           | Sections | Entry / filter forms | Evidence |
+| ----------------------------------- | ------ | ------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-supervisor-profile) | S      | [/supervisor/profile](https://techbuilder.pooniya.com/supervisor/profile) |        2 |                1 / 0 | B        |
 
 #### Progress
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Progress](#page-supervisor-progress) | S | [/supervisor/progress](https://techbuilder.pooniya.com/supervisor/progress) | 4 | 0 / 0 | B |
-| [Report damage](#page-supervisor-progress-damage) | S | [/supervisor/progress/damage](https://techbuilder.pooniya.com/supervisor/progress/damage) | 3 | 2 / 0 | B |
-| [Material entry](#page-supervisor-progress-material) | S | [/supervisor/progress/material](https://techbuilder.pooniya.com/supervisor/progress/material) | 2 | 1 / 1 | B |
-| [Site progress report](#page-supervisor-progress-report) | S | [/supervisor/progress/report](https://techbuilder.pooniya.com/supervisor/progress/report) | 3 | 1 / 0 | B |
+| Page / exact heading                                     | Access | TechBuilder URL                                                                               | Sections | Entry / filter forms | Evidence |
+| -------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Progress](#page-supervisor-progress)                    | S      | [/supervisor/progress](https://techbuilder.pooniya.com/supervisor/progress)                   |        4 |                0 / 0 | B        |
+| [Report damage](#page-supervisor-progress-damage)        | S      | [/supervisor/progress/damage](https://techbuilder.pooniya.com/supervisor/progress/damage)     |        3 |                2 / 0 | B        |
+| [Material entry](#page-supervisor-progress-material)     | S      | [/supervisor/progress/material](https://techbuilder.pooniya.com/supervisor/progress/material) |        2 |                1 / 1 | B        |
+| [Site progress report](#page-supervisor-progress-report) | S      | [/supervisor/progress/report](https://techbuilder.pooniya.com/supervisor/progress/report)     |        3 |                1 / 0 | B        |
 
 ### Driver
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-driver-complaints) | D | [/driver/complaints](https://techbuilder.pooniya.com/driver/complaints) | 2 | 1 / 0 | B |
+| Page / exact heading                  | Access | TechBuilder URL                                                         | Sections | Entry / filter forms | Evidence |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-driver-complaints) | D      | [/driver/complaints](https://techbuilder.pooniya.com/driver/complaints) |        2 |                1 / 0 | B        |
 
 #### Fleet
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Damage](#page-driver-damage) | D | [/driver/damage](https://techbuilder.pooniya.com/driver/damage) | 2 | 2 / 0 | B |
-| [Vehicle](#page-driver-vehicle) | D | [/driver/vehicle](https://techbuilder.pooniya.com/driver/vehicle) | 3 | 1 / 0 | B |
+| Page / exact heading            | Access | TechBuilder URL                                                   | Sections | Entry / filter forms | Evidence |
+| ------------------------------- | ------ | ----------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Damage](#page-driver-damage)   | D      | [/driver/damage](https://techbuilder.pooniya.com/driver/damage)   |        2 |                2 / 0 | B        |
+| [Vehicle](#page-driver-vehicle) | D      | [/driver/vehicle](https://techbuilder.pooniya.com/driver/vehicle) |        3 |                1 / 0 | B        |
 
 #### Fuel
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Fuel](#page-driver-fuel) | D | [/driver/fuel](https://techbuilder.pooniya.com/driver/fuel) | 3 | 1 / 0 | B |
-| [Fuel](#page-driver-fuel-self-report) | D | [/driver/fuel/self-report](https://techbuilder.pooniya.com/driver/fuel/self-report) | 1 | 1 / 0 | B |
+| Page / exact heading                  | Access | TechBuilder URL                                                                     | Sections | Entry / filter forms | Evidence |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Fuel](#page-driver-fuel)             | D      | [/driver/fuel](https://techbuilder.pooniya.com/driver/fuel)                         |        3 |                1 / 0 | B        |
+| [Fuel](#page-driver-fuel-self-report) | D      | [/driver/fuel/self-report](https://techbuilder.pooniya.com/driver/fuel/self-report) |        1 |                1 / 0 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-driver) | D | [/driver](https://techbuilder.pooniya.com/driver) | 13 | 0 / 0 | B |
+| Page / exact heading | Access | TechBuilder URL                                   | Sections | Entry / filter forms | Evidence |
+| -------------------- | ------ | ------------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-driver) | D      | [/driver](https://techbuilder.pooniya.com/driver) |       13 |                0 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Khata](#page-driver-khata) | D | [/driver/khata](https://techbuilder.pooniya.com/driver/khata) | 3 | 0 / 0 | B |
-| [New expense request](#page-driver-khata-form) | D | [/driver/khata/form](https://techbuilder.pooniya.com/driver/khata/form) | 1 | 1 / 0 | B |
-| [Money I've taken](#page-driver-khata-my-money) | D | [/driver/khata/my-money](https://techbuilder.pooniya.com/driver/khata/my-money) | 0 | 0 / 0 | B |
+| Page / exact heading                            | Access | TechBuilder URL                                                                 | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------- | ------ | ------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Khata](#page-driver-khata)                     | D      | [/driver/khata](https://techbuilder.pooniya.com/driver/khata)                   |        3 |                0 / 0 | B        |
+| [New expense request](#page-driver-khata-form)  | D      | [/driver/khata/form](https://techbuilder.pooniya.com/driver/khata/form)         |        1 |                1 / 0 | B        |
+| [Money I've taken](#page-driver-khata-my-money) | D      | [/driver/khata/my-money](https://techbuilder.pooniya.com/driver/khata/my-money) |        0 |                0 / 0 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-driver-notifications) | D | [/driver/notifications](https://techbuilder.pooniya.com/driver/notifications) | 1 | 0 / 1 | B |
+| Page / exact heading                        | Access | TechBuilder URL                                                               | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | ------ | ----------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-driver-notifications) | D      | [/driver/notifications](https://techbuilder.pooniya.com/driver/notifications) |        1 |                0 / 1 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-driver-profile) | D | [/driver/profile](https://techbuilder.pooniya.com/driver/profile) | 3 | 1 / 0 | B |
+| Page / exact heading            | Access | TechBuilder URL                                                   | Sections | Entry / filter forms | Evidence |
+| ------------------------------- | ------ | ----------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-driver-profile) | D      | [/driver/profile](https://techbuilder.pooniya.com/driver/profile) |        3 |                1 / 0 | B        |
 
 #### Progress
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Progress](#page-driver-progress) | D | [/driver/progress](https://techbuilder.pooniya.com/driver/progress) | 3 | 2 / 0 | B |
+| Page / exact heading              | Access | TechBuilder URL                                                     | Sections | Entry / filter forms | Evidence |
+| --------------------------------- | ------ | ------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Progress](#page-driver-progress) | D      | [/driver/progress](https://techbuilder.pooniya.com/driver/progress) |        3 |                2 / 0 | B        |
 
 ### Worker
 
 #### Complaints
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Complaints](#page-worker-complaints) | W | [/worker/complaints](https://techbuilder.pooniya.com/worker/complaints) | 2 | 1 / 0 | B |
+| Page / exact heading                  | Access | TechBuilder URL                                                         | Sections | Entry / filter forms | Evidence |
+| ------------------------------------- | ------ | ----------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Complaints](#page-worker-complaints) | W      | [/worker/complaints](https://techbuilder.pooniya.com/worker/complaints) |        2 |                1 / 0 | B        |
 
 #### Home
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Home](#page-worker) | W | [/worker](https://techbuilder.pooniya.com/worker) | 8 | 0 / 0 | B |
+| Page / exact heading | Access | TechBuilder URL                                   | Sections | Entry / filter forms | Evidence |
+| -------------------- | ------ | ------------------------------------------------- | -------: | -------------------: | -------- |
+| [Home](#page-worker) | W      | [/worker](https://techbuilder.pooniya.com/worker) |        8 |                0 / 0 | B        |
 
 #### My Khata
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Khata](#page-worker-khata) | W | [/worker/khata](https://techbuilder.pooniya.com/worker/khata) | 3 | 0 / 0 | B |
-| [New expense request](#page-worker-khata-form) | W | [/worker/khata/form](https://techbuilder.pooniya.com/worker/khata/form) | 1 | 1 / 0 | B |
-| [Money I've taken](#page-worker-khata-my-money) | W | [/worker/khata/my-money](https://techbuilder.pooniya.com/worker/khata/my-money) | 0 | 0 / 0 | B |
+| Page / exact heading                            | Access | TechBuilder URL                                                                 | Sections | Entry / filter forms | Evidence |
+| ----------------------------------------------- | ------ | ------------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Khata](#page-worker-khata)                     | W      | [/worker/khata](https://techbuilder.pooniya.com/worker/khata)                   |        3 |                0 / 0 | B        |
+| [New expense request](#page-worker-khata-form)  | W      | [/worker/khata/form](https://techbuilder.pooniya.com/worker/khata/form)         |        1 |                1 / 0 | B        |
+| [Money I've taken](#page-worker-khata-my-money) | W      | [/worker/khata/my-money](https://techbuilder.pooniya.com/worker/khata/my-money) |        0 |                0 / 0 | B        |
 
 #### Notifications
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Notifications](#page-worker-notifications) | W | [/worker/notifications](https://techbuilder.pooniya.com/worker/notifications) | 1 | 0 / 1 | B |
+| Page / exact heading                        | Access | TechBuilder URL                                                               | Sections | Entry / filter forms | Evidence |
+| ------------------------------------------- | ------ | ----------------------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Notifications](#page-worker-notifications) | W      | [/worker/notifications](https://techbuilder.pooniya.com/worker/notifications) |        1 |                0 / 1 | B        |
 
 #### Profile
 
-| Page / exact heading | Access | TechBuilder URL | Sections | Entry / filter forms | Evidence |
-|---|---|---|---:|---:|---|
-| [Profile](#page-worker-profile) | W | [/worker/profile](https://techbuilder.pooniya.com/worker/profile) | 3 | 1 / 0 | B |
+| Page / exact heading            | Access | TechBuilder URL                                                   | Sections | Entry / filter forms | Evidence |
+| ------------------------------- | ------ | ----------------------------------------------------------------- | -------: | -------------------: | -------- |
+| [Profile](#page-worker-profile) | W      | [/worker/profile](https://techbuilder.pooniya.com/worker/profile) |        3 |                1 / 0 | B        |
 
 ## Unique form totals
 
-| Module | Entry / preference | Search / filter | Total | Stable IDs |
-|---|---:|---:|---:|---|
-| Account & onboarding | 2 | 0 | 2 | [AUTH-PASSWORD](#form-auth-password), [AUTH-SIGN-IN](#form-auth-sign-in) |
-| Company administration | 3 | 1 | 4 | [ADMIN-COMPANY](#form-admin-company), [ADMIN-LOGIN](#form-admin-login), [ADMIN-OWNER](#form-admin-owner), [ADMIN-SEARCH](#form-admin-search) |
-| Complaints | 1 | 1 | 2 | [SUPPORT-RAISE](#form-support-raise), [SUPPORT-SEARCH](#form-support-search) |
-| Fleet | 11 | 2 | 13 | [FLEET-ALLOT](#form-fleet-allot), [FLEET-CLOSE](#form-fleet-close), [FLEET-DAMAGE](#form-fleet-damage), [FLEET-DECIDE](#form-fleet-decide), [FLEET-DOC](#form-fleet-doc), [FLEET-EDIT](#form-fleet-edit), [FLEET-REMINDER](#form-fleet-reminder), [FLEET-REMINDER-FILTER](#form-fleet-reminder-filter), [FLEET-RESOLVE](#form-fleet-resolve), [FLEET-SWITCH](#form-fleet-switch), [FLEET-TYPE](#form-fleet-type), [FLEET-VCR-FILTER](#form-fleet-vcr-filter), [FLEET-VEHICLE](#form-fleet-vehicle) |
-| Fuel | 6 | 7 | 13 | [FUEL-ACK](#form-fuel-ack), [FUEL-ANALYSIS-FILTER](#form-fuel-analysis-filter), [FUEL-BUY](#form-fuel-buy), [FUEL-ENTRY](#form-fuel-entry), [FUEL-FLAG-FILTER](#form-fuel-flag-filter), [FUEL-ISSUE](#form-fuel-issue), [FUEL-ISSUE-FILTER](#form-fuel-issue-filter), [FUEL-PURCHASE-FILTER](#form-fuel-purchase-filter), [FUEL-RECORD-FILTER](#form-fuel-record-filter), [FUEL-REVIEW](#form-fuel-review), [FUEL-SCOPE](#form-fuel-scope), [FUEL-SELF](#form-fuel-self), [FUEL-VEHICLE-DAY](#form-fuel-vehicle-day) |
-| Gallery | 0 | 1 | 1 | [GALLERY-FILTER](#form-gallery-filter) |
-| Materials | 3 | 1 | 4 | [MAT-EDIT](#form-mat-edit), [MAT-HISTORY](#form-mat-history), [MAT-LOG](#form-mat-log), [MAT-TYPE](#form-mat-type) |
-| My Khata | 9 | 4 | 13 | [APPROVAL-FILTER](#form-approval-filter), [KH-APPROVE](#form-kh-approve), [KH-EXPENSE](#form-kh-expense), [KH-FLAG](#form-kh-flag), [KH-GIVE](#form-kh-give), [KH-HISTORY-FILTER](#form-kh-history-filter), [KH-RECEIVE](#form-kh-receive), [KH-REQUEST](#form-kh-request), [KH-SALARY](#form-kh-salary), [KH-SITE](#form-kh-site), [KH-VENDOR](#form-kh-vendor), [KH-VENDOR-PAY](#form-kh-vendor-pay), [KH-VERIFY-FILTER](#form-kh-verify-filter) |
-| Notifications | 0 | 1 | 1 | [NOTIF-FILTER](#form-notif-filter) |
-| People | 7 | 2 | 9 | [PEOPLE-ADD](#form-people-add), [PEOPLE-CREW](#form-people-crew), [PEOPLE-CREW-DETAIL](#form-people-crew-detail), [PEOPLE-CREW-MEMBERS](#form-people-crew-members), [PEOPLE-DETAIL-FILTER](#form-people-detail-filter), [PEOPLE-ID-EDIT](#form-people-id-edit), [PEOPLE-LOGIN-EDIT](#form-people-login-edit), [PEOPLE-LOGIN-FILTER](#form-people-login-filter), [PEOPLE-PAY](#form-people-pay) |
-| Profile | 1 | 0 | 1 | [PROFILE-GUARDIAN](#form-profile-guardian) |
-| Progress | 3 | 2 | 5 | [PROG-ACTIVITY](#form-prog-activity), [PROG-END](#form-prog-end), [PROG-REPORT](#form-prog-report), [PROG-SITE](#form-prog-site), [PROG-START](#form-prog-start) |
-| Public website | 1 | 0 | 1 | [PUBLIC-ENQUIRY](#form-public-enquiry) |
-| Settings | 8 | 0 | 8 | [SET-BRAND](#form-set-brand), [SET-CATEGORIES](#form-set-categories), [SET-CONTACT](#form-set-contact), [SET-CUTOFF](#form-set-cutoff), [SET-FIELDS](#form-set-fields), [SET-FORM-CONFIG](#form-set-form-config), [SET-LIMITS](#form-set-limits), [SET-ORG-EXPENSE](#form-set-org-expense) |
-| Sites | 2 | 1 | 3 | [SITE-CREATE](#form-site-create), [SITE-EDIT](#form-site-edit), [SITE-RECORD-FILTER](#form-site-record-filter) |
-| **Total** | **57** | **23** | **80** | |
+| Module                 | Entry / preference | Search / filter |  Total | Stable IDs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | -----------------: | --------------: | -----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account & onboarding   |                  2 |               0 |      2 | [AUTH-PASSWORD](#form-auth-password), [AUTH-SIGN-IN](#form-auth-sign-in)                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Company administration |                  3 |               1 |      4 | [ADMIN-COMPANY](#form-admin-company), [ADMIN-LOGIN](#form-admin-login), [ADMIN-OWNER](#form-admin-owner), [ADMIN-SEARCH](#form-admin-search)                                                                                                                                                                                                                                                                                                                                                                         |
+| Complaints             |                  1 |               1 |      2 | [SUPPORT-RAISE](#form-support-raise), [SUPPORT-SEARCH](#form-support-search)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Fleet                  |                 11 |               2 |     13 | [FLEET-ALLOT](#form-fleet-allot), [FLEET-CLOSE](#form-fleet-close), [FLEET-DAMAGE](#form-fleet-damage), [FLEET-DECIDE](#form-fleet-decide), [FLEET-DOC](#form-fleet-doc), [FLEET-EDIT](#form-fleet-edit), [FLEET-REMINDER](#form-fleet-reminder), [FLEET-REMINDER-FILTER](#form-fleet-reminder-filter), [FLEET-RESOLVE](#form-fleet-resolve), [FLEET-SWITCH](#form-fleet-switch), [FLEET-TYPE](#form-fleet-type), [FLEET-VCR-FILTER](#form-fleet-vcr-filter), [FLEET-VEHICLE](#form-fleet-vehicle)                   |
+| Fuel                   |                  6 |               7 |     13 | [FUEL-ACK](#form-fuel-ack), [FUEL-ANALYSIS-FILTER](#form-fuel-analysis-filter), [FUEL-BUY](#form-fuel-buy), [FUEL-ENTRY](#form-fuel-entry), [FUEL-FLAG-FILTER](#form-fuel-flag-filter), [FUEL-ISSUE](#form-fuel-issue), [FUEL-ISSUE-FILTER](#form-fuel-issue-filter), [FUEL-PURCHASE-FILTER](#form-fuel-purchase-filter), [FUEL-RECORD-FILTER](#form-fuel-record-filter), [FUEL-REVIEW](#form-fuel-review), [FUEL-SCOPE](#form-fuel-scope), [FUEL-SELF](#form-fuel-self), [FUEL-VEHICLE-DAY](#form-fuel-vehicle-day) |
+| Gallery                |                  0 |               1 |      1 | [GALLERY-FILTER](#form-gallery-filter)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Materials              |                  3 |               1 |      4 | [MAT-EDIT](#form-mat-edit), [MAT-HISTORY](#form-mat-history), [MAT-LOG](#form-mat-log), [MAT-TYPE](#form-mat-type)                                                                                                                                                                                                                                                                                                                                                                                                   |
+| My Khata               |                  9 |               4 |     13 | [APPROVAL-FILTER](#form-approval-filter), [KH-APPROVE](#form-kh-approve), [KH-EXPENSE](#form-kh-expense), [KH-FLAG](#form-kh-flag), [KH-GIVE](#form-kh-give), [KH-HISTORY-FILTER](#form-kh-history-filter), [KH-RECEIVE](#form-kh-receive), [KH-REQUEST](#form-kh-request), [KH-SALARY](#form-kh-salary), [KH-SITE](#form-kh-site), [KH-VENDOR](#form-kh-vendor), [KH-VENDOR-PAY](#form-kh-vendor-pay), [KH-VERIFY-FILTER](#form-kh-verify-filter)                                                                   |
+| Notifications          |                  0 |               1 |      1 | [NOTIF-FILTER](#form-notif-filter)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| People                 |                  7 |               2 |      9 | [PEOPLE-ADD](#form-people-add), [PEOPLE-CREW](#form-people-crew), [PEOPLE-CREW-DETAIL](#form-people-crew-detail), [PEOPLE-CREW-MEMBERS](#form-people-crew-members), [PEOPLE-DETAIL-FILTER](#form-people-detail-filter), [PEOPLE-ID-EDIT](#form-people-id-edit), [PEOPLE-LOGIN-EDIT](#form-people-login-edit), [PEOPLE-LOGIN-FILTER](#form-people-login-filter), [PEOPLE-PAY](#form-people-pay)                                                                                                                       |
+| Profile                |                  1 |               0 |      1 | [PROFILE-GUARDIAN](#form-profile-guardian)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Progress               |                  3 |               2 |      5 | [PROG-ACTIVITY](#form-prog-activity), [PROG-END](#form-prog-end), [PROG-REPORT](#form-prog-report), [PROG-SITE](#form-prog-site), [PROG-START](#form-prog-start)                                                                                                                                                                                                                                                                                                                                                     |
+| Public website         |                  1 |               0 |      1 | [PUBLIC-ENQUIRY](#form-public-enquiry)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Settings               |                  8 |               0 |      8 | [SET-BRAND](#form-set-brand), [SET-CATEGORIES](#form-set-categories), [SET-CONTACT](#form-set-contact), [SET-CUTOFF](#form-set-cutoff), [SET-FIELDS](#form-set-fields), [SET-FORM-CONFIG](#form-set-form-config), [SET-LIMITS](#form-set-limits), [SET-ORG-EXPENSE](#form-set-org-expense)                                                                                                                                                                                                                           |
+| Sites                  |                  2 |               1 |      3 | [SITE-CREATE](#form-site-create), [SITE-EDIT](#form-site-edit), [SITE-RECORD-FILTER](#form-site-record-filter)                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Total**              |             **57** |          **23** | **80** |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Each form ID represents a user action with editable input. Create/edit flows that write different records have separate IDs. Conditional payment choices, meter types, local configuration and wizard steps share the parent ID. A multi-photo component is one control regardless of file limit. The form subtotal includes input-driven preferences, and the filter subtotal includes scope/date selectors. Confirmation, copy, reveal, pagination, mark-read, reset-password generation and direct status actions have no editable field to count.
 
@@ -4345,29 +4345,29 @@ Sections or tabs in order of the observed page and its routed entries
 
 ## Redirects and same-URL navigation
 
-| Legacy URL | Destination |
-|---|---|
-| [`/accountant/approvals`](https://techbuilder.pooniya.com/accountant/approvals) | [/accountant/khata](#page-accountant-khata) |
-| [`/accountant/ledger`](https://techbuilder.pooniya.com/accountant/ledger) | [/accountant/khata](#page-accountant-khata) |
-| [`/accountant/more`](https://techbuilder.pooniya.com/accountant/more) | [/accountant](#page-accountant) |
-| [`/driver/expense`](https://techbuilder.pooniya.com/driver/expense) | [/driver/khata](#page-driver-khata) |
-| [`/driver/meter`](https://techbuilder.pooniya.com/driver/meter) | [/driver/progress](#page-driver-progress) |
-| [`/driver/more`](https://techbuilder.pooniya.com/driver/more) | [/driver](#page-driver) |
-| [`/owner/approvals`](https://techbuilder.pooniya.com/owner/approvals) | [/owner/khata](#page-owner-khata) |
-| [`/owner/expense`](https://techbuilder.pooniya.com/owner/expense) | [/owner/khata](#page-owner-khata) |
-| [`/owner/ledger`](https://techbuilder.pooniya.com/owner/ledger) | [/owner/khata](#page-owner-khata) |
-| [`/owner/more`](https://techbuilder.pooniya.com/owner/more) | [/owner](#page-owner) |
-| [`/owner/vendors`](https://techbuilder.pooniya.com/owner/vendors) | [/owner/khata](#page-owner-khata) |
-| [`/site-manager/approvals`](https://techbuilder.pooniya.com/site-manager/approvals) | [/site-manager/khata](#page-site-manager-khata) |
-| [`/site-manager/ledger`](https://techbuilder.pooniya.com/site-manager/ledger) | [/site-manager/khata](#page-site-manager-khata) |
-| [`/site-manager/more`](https://techbuilder.pooniya.com/site-manager/more) | [/site-manager](#page-site-manager) |
-| [`/site-manager/requests`](https://techbuilder.pooniya.com/site-manager/requests) | [/site-manager/fleet](#page-site-manager-fleet) |
-| [`/supervisor/expense`](https://techbuilder.pooniya.com/supervisor/expense) | [/supervisor/khata](#page-supervisor-khata) |
-| [`/supervisor/materials`](https://techbuilder.pooniya.com/supervisor/materials) | [/supervisor/progress](#page-supervisor-progress) |
-| [`/supervisor/more`](https://techbuilder.pooniya.com/supervisor/more) | [/supervisor](#page-supervisor) |
-| [`/supervisor/vehicle`](https://techbuilder.pooniya.com/supervisor/vehicle) | [/supervisor/fleet](#page-supervisor-fleet) |
-| [`/worker/expense`](https://techbuilder.pooniya.com/worker/expense) | [/worker/khata](#page-worker-khata) |
-| [`/worker/more`](https://techbuilder.pooniya.com/worker/more) | [/worker](#page-worker) |
+| Legacy URL                                                                          | Destination                                       |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [`/accountant/approvals`](https://techbuilder.pooniya.com/accountant/approvals)     | [/accountant/khata](#page-accountant-khata)       |
+| [`/accountant/ledger`](https://techbuilder.pooniya.com/accountant/ledger)           | [/accountant/khata](#page-accountant-khata)       |
+| [`/accountant/more`](https://techbuilder.pooniya.com/accountant/more)               | [/accountant](#page-accountant)                   |
+| [`/driver/expense`](https://techbuilder.pooniya.com/driver/expense)                 | [/driver/khata](#page-driver-khata)               |
+| [`/driver/meter`](https://techbuilder.pooniya.com/driver/meter)                     | [/driver/progress](#page-driver-progress)         |
+| [`/driver/more`](https://techbuilder.pooniya.com/driver/more)                       | [/driver](#page-driver)                           |
+| [`/owner/approvals`](https://techbuilder.pooniya.com/owner/approvals)               | [/owner/khata](#page-owner-khata)                 |
+| [`/owner/expense`](https://techbuilder.pooniya.com/owner/expense)                   | [/owner/khata](#page-owner-khata)                 |
+| [`/owner/ledger`](https://techbuilder.pooniya.com/owner/ledger)                     | [/owner/khata](#page-owner-khata)                 |
+| [`/owner/more`](https://techbuilder.pooniya.com/owner/more)                         | [/owner](#page-owner)                             |
+| [`/owner/vendors`](https://techbuilder.pooniya.com/owner/vendors)                   | [/owner/khata](#page-owner-khata)                 |
+| [`/site-manager/approvals`](https://techbuilder.pooniya.com/site-manager/approvals) | [/site-manager/khata](#page-site-manager-khata)   |
+| [`/site-manager/ledger`](https://techbuilder.pooniya.com/site-manager/ledger)       | [/site-manager/khata](#page-site-manager-khata)   |
+| [`/site-manager/more`](https://techbuilder.pooniya.com/site-manager/more)           | [/site-manager](#page-site-manager)               |
+| [`/site-manager/requests`](https://techbuilder.pooniya.com/site-manager/requests)   | [/site-manager/fleet](#page-site-manager-fleet)   |
+| [`/supervisor/expense`](https://techbuilder.pooniya.com/supervisor/expense)         | [/supervisor/khata](#page-supervisor-khata)       |
+| [`/supervisor/materials`](https://techbuilder.pooniya.com/supervisor/materials)     | [/supervisor/progress](#page-supervisor-progress) |
+| [`/supervisor/more`](https://techbuilder.pooniya.com/supervisor/more)               | [/supervisor](#page-supervisor)                   |
+| [`/supervisor/vehicle`](https://techbuilder.pooniya.com/supervisor/vehicle)         | [/supervisor/fleet](#page-supervisor-fleet)       |
+| [`/worker/expense`](https://techbuilder.pooniya.com/worker/expense)                 | [/worker/khata](#page-worker-khata)               |
+| [`/worker/more`](https://techbuilder.pooniya.com/worker/more)                       | [/worker](#page-worker)                           |
 
 The site’s role shell can return to the originating hub using Back and breadcrumb buttons. URL-routed subpages keep their location on refresh. Expanding an inline section, entering edit mode or opening a record detail held in component state retains the existing URL. The following exceptions are important for Android routing.
 
@@ -4405,11 +4405,11 @@ The site’s role shell can return to the originating hub using Back and breadcr
 
 3 required. Public entry from header Log in, an auth redirect, or demo quick fill.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Organisation ID | Text | Required | Blank or demo quick fill | Trimmed/lowercased company identifier. Help explains that the ID was issued when the company account was created. Preview below mobile displays the composed login. |
-| Mobile number | Telephone | Required | Blank or demo quick fill | 10 digits; input strips non-digits and limits to 10; composed with company ID. |
-| Password | Password | Required | Blank or demo quick fill | Show password / Hide password changes masking. Login failure is shown inline. |
+| Label           | Control   | Requirement | Initial value or placeholder | Options, conditions and validation                                                                                                                                  |
+| --------------- | --------- | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organisation ID | Text      | Required    | Blank or demo quick fill     | Trimmed/lowercased company identifier. Help explains that the ID was issued when the company account was created. Preview below mobile displays the composed login. |
+| Mobile number   | Telephone | Required    | Blank or demo quick fill     | 10 digits; input strips non-digits and limits to 10; composed with company ID.                                                                                      |
+| Password        | Password  | Required    | Blank or demo quick fill     | Show password / Hide password changes masking. Login failure is shown inline.                                                                                       |
 
 Observed English control attributes
 
@@ -4428,11 +4428,11 @@ Observed English control attributes
 
 3 required. First login with an issued temporary password routes here, as does Change password from the application menu. Form success includes a return-to-login flow.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Current password | Password | Required | Blank | Must match existing password. Can show or hide. |
-| New password | Password | Required | Blank | Minimum 8 characters; must differ from current password. Can show or hide. |
-| Confirm new password | Password | Required | Blank | Must match new password. Local confirmation, omitted from API. |
+| Label                | Control  | Requirement | Initial value or placeholder | Options, conditions and validation                                         |
+| -------------------- | -------- | ----------- | ---------------------------- | -------------------------------------------------------------------------- |
+| Current password     | Password | Required    | Blank                        | Must match existing password. Can show or hide.                            |
+| New password         | Password | Required    | Blank                        | Minimum 8 characters; must differ from current password. Can show or hide. |
+| Confirm new password | Password | Required    | Blank                        | Must match new password. Local confirmation, omitted from API.             |
 
 <a id="form-public-enquiry"></a>
 
@@ -4446,15 +4446,15 @@ Observed English control attributes
 
 Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 required + 3 optional. Seven controls overall, three required. Back preserves draft. Final submit revisits the first invalid step.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Name | Text | Required | Blank | Trimmed. Browser name autocomplete. |
-| Mobile | Telephone | Required | Blank; 9876543210 | Digit/phone validation; phone autocomplete. |
-| Company name | Text | Required | Blank | Organisation autocomplete. |
-| City | Text | Optional | Blank | Address-level2 autocomplete. |
-| Sites | Numeric text | Optional | Blank | Number of sites, context in enquiry message. |
-| Team size | Numeric text | Optional | Blank | Team size, context in enquiry message. |
-| Message | Textarea | Optional | Blank | Three visible rows; draft included with caller details in outbound enquiry. |
+| Label        | Control      | Requirement | Initial value or placeholder | Options, conditions and validation                                          |
+| ------------ | ------------ | ----------- | ---------------------------- | --------------------------------------------------------------------------- |
+| Name         | Text         | Required    | Blank                        | Trimmed. Browser name autocomplete.                                         |
+| Mobile       | Telephone    | Required    | Blank; 9876543210            | Digit/phone validation; phone autocomplete.                                 |
+| Company name | Text         | Required    | Blank                        | Organisation autocomplete.                                                  |
+| City         | Text         | Optional    | Blank                        | Address-level2 autocomplete.                                                |
+| Sites        | Numeric text | Optional    | Blank                        | Number of sites, context in enquiry message.                                |
+| Team size    | Numeric text | Optional    | Blank                        | Team size, context in enquiry message.                                      |
+| Message      | Textarea     | Optional    | Blank                        | Three visible rows; draft included with caller details in outbound enquiry. |
 
 <a id="form-admin-login"></a>
 
@@ -4468,10 +4468,10 @@ Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 re
 
 2 required, both blank.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Username | Text | Required | Blank | Trimmed; admin credentials are separate from tenant logins. |
-| Password | Password | Required | Blank | Show password / Hide password. Credentials required and admin must be active. |
+| Label    | Control  | Requirement | Initial value or placeholder | Options, conditions and validation                                            |
+| -------- | -------- | ----------- | ---------------------------- | ----------------------------------------------------------------------------- |
+| Username | Text     | Required    | Blank                        | Trimmed; admin credentials are separate from tenant logins.                   |
+| Password | Password | Required    | Blank                        | Show password / Hide password. Credentials required and admin must be active. |
 
 <a id="form-admin-company"></a>
 
@@ -4485,12 +4485,12 @@ Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 re
 
 4 required. Generated password and composed Owner login are shown read-only in handover.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Organisation id | Text | Required | Blank; scc | Normalised and unique, 2–16 characters; identifier rules from shared username helper. Proposed Owner login is previewed. |
-| Company name | Text | Required | Blank; Shree Construction Co. | Trimmed, 1–120 characters. |
-| Owner name | Text | Required | Blank | Trimmed, 1–120 characters. |
-| Owner mobile | Telephone | Required | Blank; 9876543210 | Indian 10-digit mobile; stored normalized. Generated temporary password forces change. |
+| Label           | Control   | Requirement | Initial value or placeholder  | Options, conditions and validation                                                                                       |
+| --------------- | --------- | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Organisation id | Text      | Required    | Blank; scc                    | Normalised and unique, 2–16 characters; identifier rules from shared username helper. Proposed Owner login is previewed. |
+| Company name    | Text      | Required    | Blank; Shree Construction Co. | Trimmed, 1–120 characters.                                                                                               |
+| Owner name      | Text      | Required    | Blank                         | Trimmed, 1–120 characters.                                                                                               |
+| Owner mobile    | Telephone | Required    | Blank; 9876543210             | Indian 10-digit mobile; stored normalized. Generated temporary password forces change.                                   |
 
 <a id="form-admin-owner"></a>
 
@@ -4504,10 +4504,10 @@ Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 re
 
 2 required. Company fixed by selected row.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Owner name | Text | Required | Blank | Trimmed, 1–120 characters. |
-| Owner mobile | Telephone | Required | Blank | 10-digit number; composed username unique in company. |
+| Label        | Control   | Requirement | Initial value or placeholder | Options, conditions and validation                    |
+| ------------ | --------- | ----------- | ---------------------------- | ----------------------------------------------------- |
+| Owner name   | Text      | Required    | Blank                        | Trimmed, 1–120 characters.                            |
+| Owner mobile | Telephone | Required    | Blank                        | 10-digit number; composed username unique in company. |
 
 <a id="form-admin-search"></a>
 
@@ -4521,9 +4521,9 @@ Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 re
 
 1 optional control, live.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Search companies | Text | Optional | Blank; Search company, organisation id, or owner | Matches current company list. |
+| Label            | Control | Requirement | Initial value or placeholder                     | Options, conditions and validation |
+| ---------------- | ------- | ----------- | ------------------------------------------------ | ---------------------------------- |
+| Search companies | Text    | Optional    | Blank; Search company, organisation id, or owner | Matches current company list.      |
 
 <a id="form-kh-give"></a>
 
@@ -4537,13 +4537,13 @@ Three steps in order. You 2 required; Company 1 required + 1 optional; Work 0 re
 
 3 required + 1 optional = 4 with photos hidden; 3 required + 2 optional = 5 with photos enabled. Owner's outer Site selector is KH-SITE. No edit form in history. Eligible unverified entries have Void followed by confirmation. History → row opens Entry details on the same URL.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Person | Dropdown | Required | Blank; Select person | Active /users, role-scoped, labelled name (role). O targets A/M/D/W in selected site, M targets D/W, A targets M/D/W. Eligibility also depends on backend scope and khata flag. “Pick a person.” No candidates replaces the form with empty state. |
-| Amount (₹) | Decimal number | Required | Blank | Step 0.01; converted to rounded integer paise and must be positive. “Enter an amount greater than 0.” |
-| Date | Business-date dropdown | Required | Kolkata today | O today + previous 7 days; M/A today + previous 2 days. Server rejects future dates and has no past window for transfers. |
-| Payment proof (UPI/bank screenshot) | Image group | Optional, conditional | Empty | Up to 4 images, appears when company photo flag enables it. Upload failures can save transfer and display warning. |
-| Note (optional) | Text | Optional | Blank | Trimmed, API maximum 2,000 characters, blank omitted. |
+| Label                               | Control                | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                                                                                                                                                                 |
+| ----------------------------------- | ---------------------- | --------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Person                              | Dropdown               | Required              | Blank; Select person         | Active /users, role-scoped, labelled name (role). O targets A/M/D/W in selected site, M targets D/W, A targets M/D/W. Eligibility also depends on backend scope and khata flag. “Pick a person.” No candidates replaces the form with empty state. |
+| Amount (₹)                          | Decimal number         | Required              | Blank                        | Step 0.01; converted to rounded integer paise and must be positive. “Enter an amount greater than 0.”                                                                                                                                              |
+| Date                                | Business-date dropdown | Required              | Kolkata today                | O today + previous 7 days; M/A today + previous 2 days. Server rejects future dates and has no past window for transfers.                                                                                                                          |
+| Payment proof (UPI/bank screenshot) | Image group            | Optional, conditional | Empty                        | Up to 4 images, appears when company photo flag enables it. Upload failures can save transfer and display warning.                                                                                                                                 |
+| Note (optional)                     | Text                   | Optional              | Blank                        | Trimmed, API maximum 2,000 characters, blank omitted.                                                                                                                                                                                              |
 
 Observed English control attributes
 
@@ -4567,13 +4567,13 @@ Observed English control attributes
 
 3 required + 1 optional = 4 with photos hidden; 3 required + 2 optional = 5 with photos enabled. Owner's outer Site selector is KH-SITE. No edit form in history. Eligible unverified entries have Void followed by confirmation. History → row opens Entry details on the same URL.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Person | Dropdown | Required | Blank; Select person | Active /users, role-scoped, labelled name (role). O targets A/M/D/W in selected site, M targets D/W, A targets M/D/W. Eligibility also depends on backend scope and khata flag. “Pick a person.” No candidates replaces the form with empty state. |
-| Amount (₹) | Decimal number | Required | Blank | Step 0.01; converted to rounded integer paise and must be positive. “Enter an amount greater than 0.” |
-| Date | Business-date dropdown | Required | Kolkata today | O today + previous 7 days; M/A today + previous 2 days. Server rejects future dates and has no past window for transfers. |
-| Payment proof (UPI/bank screenshot) | Image group | Optional, conditional | Empty | Up to 4 images, appears when company photo flag enables it. Upload failures can save transfer and display warning. |
-| Note (optional) | Text | Optional | Blank | Trimmed, API maximum 2,000 characters, blank omitted. |
+| Label                               | Control                | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                                                                                                                                                                 |
+| ----------------------------------- | ---------------------- | --------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Person                              | Dropdown               | Required              | Blank; Select person         | Active /users, role-scoped, labelled name (role). O targets A/M/D/W in selected site, M targets D/W, A targets M/D/W. Eligibility also depends on backend scope and khata flag. “Pick a person.” No candidates replaces the form with empty state. |
+| Amount (₹)                          | Decimal number         | Required              | Blank                        | Step 0.01; converted to rounded integer paise and must be positive. “Enter an amount greater than 0.”                                                                                                                                              |
+| Date                                | Business-date dropdown | Required              | Kolkata today                | O today + previous 7 days; M/A today + previous 2 days. Server rejects future dates and has no past window for transfers.                                                                                                                          |
+| Payment proof (UPI/bank screenshot) | Image group            | Optional, conditional | Empty                        | Up to 4 images, appears when company photo flag enables it. Upload failures can save transfer and display warning.                                                                                                                                 |
+| Note (optional)                     | Text                   | Optional              | Blank                        | Trimmed, API maximum 2,000 characters, blank omitted.                                                                                                                                                                                              |
 
 Observed English control attributes
 
@@ -4597,14 +4597,14 @@ Observed English control attributes
 
 4 required + 1 optional = 5 with photos hidden; 4 required + 2 optional = 6 with photos enabled. Site selector is KH-SITE. The Accountant's entry is verified immediately; Owner/Site Manager entries await the Accountant. Salary/personal direction is fixed GIVE.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Person | Dropdown | Required | Blank; Select person | Active scoped /users. O targets A/M/S/D/W in selected site; M targets S/D/W; A targets M/S/D/W. “Pick a person.” |
-| Amount (₹) | Decimal number | Required | Blank | Step 0.01, rounded paise >0; “Enter an amount greater than 0.” |
-| Date | Business-date dropdown | Required | Kolkata today | O 7 past days, M/A 2 past days. |
-| Given via | Dropdown | Required choice with default | Cash | Cash, UPI / Bank. |
-| Payment proof (UPI/bank screenshot) | Image group | Optional, conditional | Empty | Company photo flag, max 4. |
-| Note (optional) | Text | Optional | Blank | Trim up to 2,000 characters. |
+| Label                               | Control                | Requirement                  | Initial value or placeholder | Options, conditions and validation                                                                               |
+| ----------------------------------- | ---------------------- | ---------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Person                              | Dropdown               | Required                     | Blank; Select person         | Active scoped /users. O targets A/M/S/D/W in selected site; M targets S/D/W; A targets M/S/D/W. “Pick a person.” |
+| Amount (₹)                          | Decimal number         | Required                     | Blank                        | Step 0.01, rounded paise >0; “Enter an amount greater than 0.”                                                   |
+| Date                                | Business-date dropdown | Required                     | Kolkata today                | O 7 past days, M/A 2 past days.                                                                                  |
+| Given via                           | Dropdown               | Required choice with default | Cash                         | Cash, UPI / Bank.                                                                                                |
+| Payment proof (UPI/bank screenshot) | Image group            | Optional, conditional        | Empty                        | Company photo flag, max 4.                                                                                       |
+| Note (optional)                     | Text                   | Optional                     | Blank                        | Trim up to 2,000 characters.                                                                                     |
 
 Observed English control attributes
 
@@ -4624,17 +4624,17 @@ Observed English control attributes
 
 No shops/photos 3 required + 1 optional = 4. If shops are enabled, Cash 4 required + 1 optional = 5, On credit at Vendor 5 required + 1 optional = 6. Add 2 optional controls with company photos enabled and 1 optional with subcategories. Other moves Remark from optional to required. The role's fixed Site is shown outside the field list; Owner site selector is KH-SITE. No edit mode. Tap a recent row to open read-only expense detail in place.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date | Business-date dropdown | Required | Kolkata today | Today plus previous 7 days for O/M. Direct entry policy can send to approval when configured cap or server window is exceeded. |
-| Category | Choice buttons | Required | None selected | Enabled site categories or company defaults. Food, Supplies, Transport, Labour, Repair, Other in default/demo. “Pick a category.” |
-| Subcategory | Choice buttons | Optional, conditional | None selected | Site-configured choices under selected category. Changing Category clears this. |
-| Amount (₹) | Decimal number | Required | Blank | Step 0.01, finite positive rounded paise. “Enter an amount greater than 0.” Above the direct limit changes action to Send for approval. |
-| Paid by | Choice buttons | Required with default, conditional | Cash | Cash, On credit at Vendor. Shown when vendor field enabled and a site or org-wide vendor exists. |
-| Shop | Dropdown | Required on credit | Blank; Select shop | Eligible vendors from selected site plus global vendors. “Pick a shop.” Removed on Cash. |
-| Bill / receipt photo (optional) | Image group | Optional, conditional | Empty | 1 attachment under company photos flag. |
-| More photos (optional) | Image group | Optional, conditional | Empty | Up to 2 under company photos flag. |
-| Remark (optional) / Remark (required) | Textarea | Conditional required on Other | Blank; Anything to add? | Trim to 2,000 API characters. “Say what this expense is” for Other. Applies to both payment branches. No Bill Number control; API field billNo is optional up to 120 chars and this form does not send it. |
+| Label                                 | Control                | Requirement                        | Initial value or placeholder | Options, conditions and validation                                                                                                                                                                         |
+| ------------------------------------- | ---------------------- | ---------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Date                                  | Business-date dropdown | Required                           | Kolkata today                | Today plus previous 7 days for O/M. Direct entry policy can send to approval when configured cap or server window is exceeded.                                                                             |
+| Category                              | Choice buttons         | Required                           | None selected                | Enabled site categories or company defaults. Food, Supplies, Transport, Labour, Repair, Other in default/demo. “Pick a category.”                                                                          |
+| Subcategory                           | Choice buttons         | Optional, conditional              | None selected                | Site-configured choices under selected category. Changing Category clears this.                                                                                                                            |
+| Amount (₹)                            | Decimal number         | Required                           | Blank                        | Step 0.01, finite positive rounded paise. “Enter an amount greater than 0.” Above the direct limit changes action to Send for approval.                                                                    |
+| Paid by                               | Choice buttons         | Required with default, conditional | Cash                         | Cash, On credit at Vendor. Shown when vendor field enabled and a site or org-wide vendor exists.                                                                                                           |
+| Shop                                  | Dropdown               | Required on credit                 | Blank; Select shop           | Eligible vendors from selected site plus global vendors. “Pick a shop.” Removed on Cash.                                                                                                                   |
+| Bill / receipt photo (optional)       | Image group            | Optional, conditional              | Empty                        | 1 attachment under company photos flag.                                                                                                                                                                    |
+| More photos (optional)                | Image group            | Optional, conditional              | Empty                        | Up to 2 under company photos flag.                                                                                                                                                                         |
+| Remark (optional) / Remark (required) | Textarea               | Conditional required on Other      | Blank; Anything to add?      | Trim to 2,000 API characters. “Say what this expense is” for Other. Applies to both payment branches. No Bill Number control; API field billNo is optional up to 120 chars and this form does not send it. |
 
 Observed English control attributes
 
@@ -4663,15 +4663,15 @@ Observed English control attributes
 
 Base 3 required. Cash with selector adds one required defaulted choice; credit adds that choice plus one required Shop. Remark and combined attachment group each contribute one optional control when configured. Example demo with Remark and no photos is Cash 4 required + 1 optional = 5; credit 5 required + 1 optional = 6. No edit mode. A pending item can expose Cancel.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Amount (₹) | Decimal number | Required | Blank | Step 0.01; rounded paise >0. W/D request cap inherited from site then org, with localized amount-over-cap message; S has no W/D cap. “Enter an amount greater than 0.” |
-| Date | Dropdown | Required | Kolkata today | D/W default to today plus one prior day, configurable through company requestBackdateDays. Supervisor always gets today and yesterday in the picker. Backend enforces scope and dates. |
-| Category | Choice buttons | Required | Blank | Enabled site or org categories. “Pick a category.” |
-| Paid by | Choice buttons | Required with default, conditional | Cash | Cash, On credit at Vendor. Only if enabled and an eligible shop exists. |
-| Shop | Dropdown | Required on credit | Blank; Select shop | Site or global vendors. “Pick a shop.” |
-| Photos (optional) | Image group | Optional, conditional | Empty | Company flag and site bill/extra photo toggles. Maximum 3 with extra photos or 1 with bill-only. |
-| Remark (optional) | Textarea | Optional, conditional | Blank | Site toggle controls visibility. Site configured controls govern the request; Bill Number is absent. |
+| Label             | Control        | Requirement                        | Initial value or placeholder | Options, conditions and validation                                                                                                                                                     |
+| ----------------- | -------------- | ---------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Amount (₹)        | Decimal number | Required                           | Blank                        | Step 0.01; rounded paise >0. W/D request cap inherited from site then org, with localized amount-over-cap message; S has no W/D cap. “Enter an amount greater than 0.”                 |
+| Date              | Dropdown       | Required                           | Kolkata today                | D/W default to today plus one prior day, configurable through company requestBackdateDays. Supervisor always gets today and yesterday in the picker. Backend enforces scope and dates. |
+| Category          | Choice buttons | Required                           | Blank                        | Enabled site or org categories. “Pick a category.”                                                                                                                                     |
+| Paid by           | Choice buttons | Required with default, conditional | Cash                         | Cash, On credit at Vendor. Only if enabled and an eligible shop exists.                                                                                                                |
+| Shop              | Dropdown       | Required on credit                 | Blank; Select shop           | Site or global vendors. “Pick a shop.”                                                                                                                                                 |
+| Photos (optional) | Image group    | Optional, conditional              | Empty                        | Company flag and site bill/extra photo toggles. Maximum 3 with extra photos or 1 with bill-only.                                                                                       |
+| Remark (optional) | Textarea       | Optional, conditional              | Blank                        | Site toggle controls visibility. Site configured controls govern the request; Bill Number is absent.                                                                                   |
 
 Observed English control attributes
 
@@ -4696,12 +4696,12 @@ Observed English control attributes
 
 M/A: 1 required + 2 optional = 3. Owner: an internal Site picker precedes these controls, for up to 4 editable controls. The outer Khata site scope is KH-SITE.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Dropdown | Conditional | Hub-selected / current site | Owner only, initially prefilled by the hub default. Other roles create under backend-resolved access scope. |
-| Shop name | Text | Required | Blank | Trimmed; “Enter the shop name.” |
-| Phone (optional) | Telephone/text | Optional | Blank | Vendor contact value; backend max length applies. |
-| What they sell (optional) | Text | Optional | Blank | Trim and omit empty value. |
+| Label                     | Control        | Requirement | Initial value or placeholder | Options, conditions and validation                                                                          |
+| ------------------------- | -------------- | ----------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Site                      | Dropdown       | Conditional | Hub-selected / current site  | Owner only, initially prefilled by the hub default. Other roles create under backend-resolved access scope. |
+| Shop name                 | Text           | Required    | Blank                        | Trimmed; “Enter the shop name.”                                                                             |
+| Phone (optional)          | Telephone/text | Optional    | Blank                        | Vendor contact value; backend max length applies.                                                           |
+| What they sell (optional) | Text           | Optional    | Blank                        | Trim and omit empty value.                                                                                  |
 
 <a id="form-kh-vendor-pay"></a>
 
@@ -4715,13 +4715,13 @@ M/A: 1 required + 2 optional = 3. Owner: an internal Site picker precedes these 
 
 Landing initially 1 required vendor picker. After pick 4 required + 1 optional = 5; from a vendor detail 3 required + 1 optional = 4, vendor read-only from route. Same ID for Payment and Receipt variants.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Which vendor? | Dropdown | Required in global entry | Blank; select a vendor | Visible site/global vendors. No vendors gives empty state. Scope and ownership checked on server. |
-| Direction | Choice buttons | Required with default | Payment | Payment and Receipt. Labels change the amount caption for money out/in. |
-| Amount paid (₹) / Amount received (₹) | Decimal number | Required | Blank | Step 0.01, rounded positive paise. “Enter an amount greater than 0.” |
-| Date | Native date picker | Required | Kolkata today | Max today, native browser calendar. |
-| Note (optional) | Text | Optional | Blank | Sent only when trimmed text is nonempty. |
+| Label                                 | Control            | Requirement              | Initial value or placeholder | Options, conditions and validation                                                                |
+| ------------------------------------- | ------------------ | ------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| Which vendor?                         | Dropdown           | Required in global entry | Blank; select a vendor       | Visible site/global vendors. No vendors gives empty state. Scope and ownership checked on server. |
+| Direction                             | Choice buttons     | Required with default    | Payment                      | Payment and Receipt. Labels change the amount caption for money out/in.                           |
+| Amount paid (₹) / Amount received (₹) | Decimal number     | Required                 | Blank                        | Step 0.01, rounded positive paise. “Enter an amount greater than 0.”                              |
+| Date                                  | Native date picker | Required                 | Kolkata today                | Max today, native browser calendar.                                                               |
+| Note (optional)                       | Text               | Optional                 | Blank                        | Sent only when trimmed text is nonempty.                                                          |
 
 Observed English control attributes
 
@@ -4740,10 +4740,10 @@ Observed English control attributes
 
 Pending approval row → decision panel. Expense approval 1 required prefilled category + 1 optional comment; reject / non-expense variant 0 required + 1 optional comment (category only applies to approval). Status determines action availability. Supervisor vehicle decision listed under FLEET-DECIDE.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Final category | Dropdown | Conditional, prefilled | Submitted expense category | Expense categories; reviewer override sent on approval where applicable. |
-| Comment (optional) | Textarea | Optional | Blank | Trimmed, up to 2,000 characters by API. Decision only on a pending request within review scope. |
+| Label              | Control  | Requirement            | Initial value or placeholder | Options, conditions and validation                                                              |
+| ------------------ | -------- | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Final category     | Dropdown | Conditional, prefilled | Submitted expense category   | Expense categories; reviewer override sent on approval where applicable.                        |
+| Comment (optional) | Textarea | Optional               | Blank                        | Trimmed, up to 2,000 characters by API. Decision only on a pending request within review scope. |
 
 <a id="form-kh-flag"></a>
 
@@ -4757,9 +4757,9 @@ Pending approval row → decision panel. Expense approval 1 required prefilled c
 
 Row → Flag reveals one remark field and confirm/cancel. Verify is a direct action. Eligible items and flag availability vary by queue.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| What didn't match? | Textarea | Required when flagging | Blank | “A note is required to flag”. Up to 2,000 characters by the verification schema. |
+| Label              | Control  | Requirement            | Initial value or placeholder | Options, conditions and validation                                               |
+| ------------------ | -------- | ---------------------- | ---------------------------- | -------------------------------------------------------------------------------- |
+| What didn't match? | Textarea | Required when flagging | Blank                        | “A note is required to flag”. Up to 2,000 characters by the verification schema. |
 
 <a id="form-kh-site"></a>
 
@@ -4773,9 +4773,9 @@ Row → Flag reveals one remark field and confirm/cancel. Verify is a direct act
 
 1 defaulted choice. Available to Owner on landing and money desk pages where the site card is mounted.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Dropdown | Optional browsing filter | First site | Accessible site name (code), plus All sites. All sites is org-wide read context. Select a site before scope-specific expense/vendor writes. |
+| Label | Control  | Requirement              | Initial value or placeholder | Options, conditions and validation                                                                                                          |
+| ----- | -------- | ------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site  | Dropdown | Optional browsing filter | First site                   | Accessible site name (code), plus All sites. All sites is org-wide read context. Select a site before scope-specific expense/vendor writes. |
 
 <a id="form-kh-history-filter"></a>
 
@@ -4789,11 +4789,11 @@ Row → Flag reveals one remark field and confirm/cancel. Verify is a direct act
 
 Up to three groups where supplied. History expands list, then View all opens an in-page full view.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Default history range | Presets and underlying Asia/Kolkata dates. |
-| Person | Dropdown | Optional | Everyone | Visible scoped people. |
-| Flagged only | Toggle | Optional | Off | Shows flagged transfers. |
+| Label        | Control        | Requirement | Initial value or placeholder | Options, conditions and validation         |
+| ------------ | -------------- | ----------- | ---------------------------- | ------------------------------------------ |
+| Date range   | Choice buttons | Optional    | Default history range        | Presets and underlying Asia/Kolkata dates. |
+| Person       | Dropdown       | Optional    | Everyone                     | Visible scoped people.                     |
+| Flagged only | Toggle         | Optional    | Off                          | Shows flagged transfers.                   |
 
 <a id="form-kh-verify-filter"></a>
 
@@ -4807,10 +4807,10 @@ Up to three groups where supplied. History expands list, then View all opens an 
 
 Filters vary by subqueue. Pending/done and flagged may also appear as separate page sections. Inspect queue-specific actions in page tree.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Status | Choice chips | Optional | Pending | Pending, Done, Flagged where shown. |
-| Date | Range chips | Optional | Today or default window | Select a past window for completed checks. |
+| Label  | Control      | Requirement | Initial value or placeholder | Options, conditions and validation         |
+| ------ | ------------ | ----------- | ---------------------------- | ------------------------------------------ |
+| Status | Choice chips | Optional    | Pending                      | Pending, Done, Flagged where shown.        |
+| Date   | Range chips  | Optional    | Today or default window      | Select a past window for completed checks. |
 
 <a id="form-approval-filter"></a>
 
@@ -4824,10 +4824,10 @@ Filters vary by subqueue. Pending/done and flagged may also appear as separate p
 
 One status input, plus editable Site where available. Type is narrowed by mount role and source.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Site tabs / chooser | Optional, conditional | First / All where offered | Accessible sites. |
-| Status | Choice buttons | Optional | Pending | Pending, Approved, Rejected, All. |
+| Label  | Control             | Requirement           | Initial value or placeholder | Options, conditions and validation |
+| ------ | ------------------- | --------------------- | ---------------------------- | ---------------------------------- |
+| Site   | Site tabs / chooser | Optional, conditional | First / All where offered    | Accessible sites.                  |
+| Status | Choice buttons      | Optional              | Pending                      | Pending, Approved, Rejected, All.  |
 
 <a id="form-prog-report"></a>
 
@@ -4841,13 +4841,13 @@ One status input, plus editable Site where available. Type is narrowed by mount 
 
 Date + text = 2 controls when photos are off (both required). Photos on adds 2 optional image groups; requirement becomes text or at least one attached photo. Owner site selector may add one required input, other roles use assigned site.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker or read-only | Conditional | First live site for O; assigned site for M/S | Changes report and history scope. |
-| Date | Dropdown | Required | Kolkata today | Business-date window O/M 7 prior days, S 1 prior day in UI. |
-| What was done today | Textarea | Required unless photo present | Blank; Describe today’s work… | Trim text. “Write something, or attach a photo.” |
-| Site photos (optional, up to 20) | Image group | Optional, conditional | Empty | Maximum 20, hidden when photos disabled. |
-| Bill photos (optional) | Image group | Optional, conditional | Empty | Up to 4 bill photos when enabled, independently of the 20 site photo slots. |
+| Label                            | Control             | Requirement                   | Initial value or placeholder                 | Options, conditions and validation                                          |
+| -------------------------------- | ------------------- | ----------------------------- | -------------------------------------------- | --------------------------------------------------------------------------- |
+| Site                             | Picker or read-only | Conditional                   | First live site for O; assigned site for M/S | Changes report and history scope.                                           |
+| Date                             | Dropdown            | Required                      | Kolkata today                                | Business-date window O/M 7 prior days, S 1 prior day in UI.                 |
+| What was done today              | Textarea            | Required unless photo present | Blank; Describe today’s work…                | Trim text. “Write something, or attach a photo.”                            |
+| Site photos (optional, up to 20) | Image group         | Optional, conditional         | Empty                                        | Maximum 20, hidden when photos disabled.                                    |
+| Bill photos (optional)           | Image group         | Optional, conditional         | Empty                                        | Up to 4 bill photos when enabled, independently of the 20 site photo slots. |
 
 Observed English control attributes
 
@@ -4865,11 +4865,11 @@ Observed English control attributes
 
 KM/Hours 1 required meter; BOTH 2 required meters. Photos on adds 1 required meter-photo input and 1 optional extra-photo group. Photos off leaves the required meter(s) only. Driver, vehicle, date and tracking mode are derived.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Meter photo | Camera/file | Required when shown | Empty | Organisation photo toggle. Missing image gives inline error. |
-| Start odometer (km) / Start hour meter (hours) | Number | Required where metered | Blank | Nonnegative. BOTH uses odometer first then a second hour-meter decimal input (0.01 step). |
-| Extra photos | Image group | Optional, conditional | Empty | Up to 3. Save posts vehicle start once, locks start display for the date. |
+| Label                                          | Control     | Requirement            | Initial value or placeholder | Options, conditions and validation                                                        |
+| ---------------------------------------------- | ----------- | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Meter photo                                    | Camera/file | Required when shown    | Empty                        | Organisation photo toggle. Missing image gives inline error.                              |
+| Start odometer (km) / Start hour meter (hours) | Number      | Required where metered | Blank                        | Nonnegative. BOTH uses odometer first then a second hour-meter decimal input (0.01 step). |
+| Extra photos                                   | Image group | Optional, conditional  | Empty                        | Up to 3. Save posts vehicle start once, locks start display for the date.                 |
 
 Observed English control attributes
 
@@ -4888,13 +4888,13 @@ Observed English control attributes
 
 After Start of day is saved: KM or HOURS with photos off 1 required + 3 optional = 4; BOTH with photos off 2 required + 3 optional = 5. Photos enabled adds one required Meter photo, making 5 or 6 controls. Hours worked, Loads count and Note are optional. Start readings are read-only.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Meter photo | Camera/file | Required when shown | Empty | “Take a photo of the meter before saving.” Photo field removed when disabled. |
-| End odometer (km) / End hour meter (hours) | Number | Required where metered | Blank | Cannot be earlier than starting reading. BOTH adds hour-meter number. |
-| Hours worked | Decimal | Optional | Blank | Nonnegative and step 0.5. “Two shifts? Add the hours together.” |
-| Loads count | Integer | Optional | Blank | Nonnegative whole loads. |
-| Note | Textarea | Optional | Blank | Trimmed, max 2,000 server characters. Vehicle and morning readings are read-only context. |
+| Label                                      | Control     | Requirement            | Initial value or placeholder | Options, conditions and validation                                                        |
+| ------------------------------------------ | ----------- | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Meter photo                                | Camera/file | Required when shown    | Empty                        | “Take a photo of the meter before saving.” Photo field removed when disabled.             |
+| End odometer (km) / End hour meter (hours) | Number      | Required where metered | Blank                        | Cannot be earlier than starting reading. BOTH adds hour-meter number.                     |
+| Hours worked                               | Decimal     | Optional               | Blank                        | Nonnegative and step 0.5. “Two shifts? Add the hours together.”                           |
+| Loads count                                | Integer     | Optional               | Blank                        | Nonnegative whole loads.                                                                  |
+| Note                                       | Textarea    | Optional               | Blank                        | Trimmed, max 2,000 server characters. Vehicle and morning readings are read-only context. |
 
 <a id="form-prog-site"></a>
 
@@ -4908,9 +4908,9 @@ After Start of day is saved: KM or HOURS with photos off 1 required + 3 optional
 
 One scope chooser where available. Site may collapse to fixed info for a single-site user.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker | Defaulted scope | First available site | Backend-scoped live site list; updates rows, dropdown candidates and summary reads. |
+| Label | Control | Requirement     | Initial value or placeholder | Options, conditions and validation                                                  |
+| ----- | ------- | --------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| Site  | Picker  | Defaulted scope | First available site         | Backend-scoped live site list; updates rows, dropdown candidates and summary reads. |
 
 <a id="form-prog-activity"></a>
 
@@ -4924,9 +4924,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 One optional range control for Done/recent activity.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice chips | Optional | Initial view | Today, Yesterday, Last 7 days, Last 30 days. |
+| Label      | Control      | Requirement | Initial value or placeholder | Options, conditions and validation           |
+| ---------- | ------------ | ----------- | ---------------------------- | -------------------------------------------- |
+| Date range | Choice chips | Optional    | Initial view                 | Today, Yesterday, Last 7 days, Last 30 days. |
 
 <a id="form-fuel-buy"></a>
 
@@ -4940,14 +4940,14 @@ One optional range control for Done/recent activity.
 
 4 required (litres, price, total, date) + 1 optional note = 5; with photos enabled 4 required + 2 optional = 6. Selecting a site takes place on the hub. Price and quantity fill the total, which remains editable. The server compares the total to litres × price.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Litres | Decimal number | Required | Blank | Positive, step 0.01. |
-| Price per litre (₹) | Decimal number | Required | Blank | Positive/finite. With quantity it can derive the amount. |
-| Amount (₹) | Decimal number | Required | Blank | Auto-filled from positive litres × price and rounded to two decimals. Can be edited; server checks consistency. |
-| Date | Dropdown | Required | Today | Role window O/M 7 days and S 1 day backwards. |
-| Bill photo | Image | Optional, conditional | Empty | Single photo subject to org flag. |
-| Note (optional) | Text | Optional | Blank | Trimmed, empty omitted. |
+| Label               | Control        | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                              |
+| ------------------- | -------------- | --------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Litres              | Decimal number | Required              | Blank                        | Positive, step 0.01.                                                                                            |
+| Price per litre (₹) | Decimal number | Required              | Blank                        | Positive/finite. With quantity it can derive the amount.                                                        |
+| Amount (₹)          | Decimal number | Required              | Blank                        | Auto-filled from positive litres × price and rounded to two decimals. Can be edited; server checks consistency. |
+| Date                | Dropdown       | Required              | Today                        | Role window O/M 7 days and S 1 day backwards.                                                                   |
+| Bill photo          | Image          | Optional, conditional | Empty                        | Single photo subject to org flag.                                                                               |
+| Note (optional)     | Text           | Optional              | Blank                        | Trimmed, empty omitted.                                                                                         |
 
 Observed English control attributes
 
@@ -4967,14 +4967,14 @@ Observed English control attributes
 
 Litres and Date required. Vehicle is required only if the chooser is displayed; a sole vehicle is fixed. Main meter and Note optional, with one additional optional hour reading for BOTH. Either enter both meters or leave both blank for BOTH. Add an optional photo when enabled. Thus fixed vehicle single-meter, photos off = 2 required + 2 optional; multi-vehicle BOTH with photos = 3 required + 4 optional.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Vehicle | Dropdown or fixed | Required | Blank or sole vehicle | Site vehicles, registration/name. Empty list replaces entry controls. |
-| Litres | Decimal number | Required | Blank | Positive. Cannot exceed available stock where known; server checks stock transactionally. |
-| Reading / Hour reading | Number | Optional; paired in BOTH | Blank | Nonnegative; label and visibility follow tracking mode. BOTH gets second numeric hours control. |
-| Date | Dropdown | Required | Today | Role window. |
-| Photo | Image | Optional, conditional | Empty | One file if enabled. |
-| Note (optional) | Text | Optional | Blank | Trimmed. |
+| Label                  | Control           | Requirement              | Initial value or placeholder | Options, conditions and validation                                                              |
+| ---------------------- | ----------------- | ------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------- |
+| Vehicle                | Dropdown or fixed | Required                 | Blank or sole vehicle        | Site vehicles, registration/name. Empty list replaces entry controls.                           |
+| Litres                 | Decimal number    | Required                 | Blank                        | Positive. Cannot exceed available stock where known; server checks stock transactionally.       |
+| Reading / Hour reading | Number            | Optional; paired in BOTH | Blank                        | Nonnegative; label and visibility follow tracking mode. BOTH gets second numeric hours control. |
+| Date                   | Dropdown          | Required                 | Today                        | Role window.                                                                                    |
+| Photo                  | Image             | Optional, conditional    | Empty                        | One file if enabled.                                                                            |
+| Note (optional)        | Text              | Optional                 | Blank                        | Trimmed.                                                                                        |
 
 Observed English control attributes
 
@@ -4994,14 +4994,14 @@ Observed English control attributes
 
 4 required (reading, litres, amount and date) with fixed vehicle. Add one required chooser when more than one eligible vehicle, one required hour reading in BOTH, and one optional receipt input when photos are enabled. The page site selector is counted as FUEL-SCOPE.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Vehicle | Dropdown | Required when selectable | First eligible vehicle | Eligible selected-site vehicles. |
-| Meter reading | Number | Required | Blank | Nonnegative; second hour value shown for BOTH, step 0.01. |
-| Litres | Decimal | Required | Blank | Positive, step 0.01. |
-| Amount (₹) | Decimal | Required | Blank | Finite positive input. “Enter an amount greater than 0.” The web form always posts integer paise, although the shared fuel-log API permits an omitted amount in other flows. |
-| Date | Dropdown | Required | Today | O/M seven previous days. |
-| Receipt photo | Image | Optional, conditional | Empty | One file with photos on. |
+| Label         | Control  | Requirement              | Initial value or placeholder | Options, conditions and validation                                                                                                                                           |
+| ------------- | -------- | ------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vehicle       | Dropdown | Required when selectable | First eligible vehicle       | Eligible selected-site vehicles.                                                                                                                                             |
+| Meter reading | Number   | Required                 | Blank                        | Nonnegative; second hour value shown for BOTH, step 0.01.                                                                                                                    |
+| Litres        | Decimal  | Required                 | Blank                        | Positive, step 0.01.                                                                                                                                                         |
+| Amount (₹)    | Decimal  | Required                 | Blank                        | Finite positive input. “Enter an amount greater than 0.” The web form always posts integer paise, although the shared fuel-log API permits an omitted amount in other flows. |
+| Date          | Dropdown | Required                 | Today                        | O/M seven previous days.                                                                                                                                                     |
+| Receipt photo | Image    | Optional, conditional    | Empty                        | One file with photos on.                                                                                                                                                     |
 
 Observed English control attributes
 
@@ -5022,17 +5022,17 @@ Observed English control attributes
 
 With one meter and photos off, Site stock / no payment has 3 required (meter, litres, payment source) + 1 optional (price) = 4. I paid money adds 1 required Amount = 5. On a shop’s khata (udhaar) adds required Shop and makes Price required = 5 required. BOTH adds 1 required meter; photos-enabled adds 2 optional attachment controls across branches. Current vehicle and Kolkata today are fixed.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Odometer (km) / Hour reading | Number | Required when metered | Blank | Current vehicle tracking. BOTH adds a separate hour reading after Litres. Meter ≥0. |
-| Litres | Decimal | Required | Blank | Positive step 0.01. |
-| Hour reading (hour meter) | Decimal | Required in BOTH | Blank | Nonnegative, step 0.01. |
-| Price per litre (₹) | Decimal | Required for vendor credit; otherwise optional | Blank | Nonnegative per-litre amount in rupees. Positive total required in self-paid branch. |
-| Payment source | Radio group | Required with default | Site stock / no payment | Site stock / no payment, I paid money, On a shop's khata (udhaar). Vendor without eligible choices shows an empty-shop state. |
-| Amount (₹) | Decimal | Conditional | Blank | Self-pay amount; converted to paise. |
-| Which shop? | Dropdown | Required for vendor | Blank | Site/global vendors, mutually exclusive with paid-by-driver payload. |
-| Receipt photo | Image | Optional, conditional | Empty | One file. |
-| Odometer photos | Image group | Optional, conditional | Empty | Up to 2. |
+| Label                        | Control     | Requirement                                    | Initial value or placeholder | Options, conditions and validation                                                                                            |
+| ---------------------------- | ----------- | ---------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Odometer (km) / Hour reading | Number      | Required when metered                          | Blank                        | Current vehicle tracking. BOTH adds a separate hour reading after Litres. Meter ≥0.                                           |
+| Litres                       | Decimal     | Required                                       | Blank                        | Positive step 0.01.                                                                                                           |
+| Hour reading (hour meter)    | Decimal     | Required in BOTH                               | Blank                        | Nonnegative, step 0.01.                                                                                                       |
+| Price per litre (₹)          | Decimal     | Required for vendor credit; otherwise optional | Blank                        | Nonnegative per-litre amount in rupees. Positive total required in self-paid branch.                                          |
+| Payment source               | Radio group | Required with default                          | Site stock / no payment      | Site stock / no payment, I paid money, On a shop's khata (udhaar). Vendor without eligible choices shows an empty-shop state. |
+| Amount (₹)                   | Decimal     | Conditional                                    | Blank                        | Self-pay amount; converted to paise.                                                                                          |
+| Which shop?                  | Dropdown    | Required for vendor                            | Blank                        | Site/global vendors, mutually exclusive with paid-by-driver payload.                                                          |
+| Receipt photo                | Image       | Optional, conditional                          | Empty                        | One file.                                                                                                                     |
+| Odometer photos              | Image group | Optional, conditional                          | Empty                        | Up to 2.                                                                                                                      |
 
 Observed English control attributes
 
@@ -5061,11 +5061,11 @@ Observed English control attributes
 
 Confirm on single-meter vehicle: 1 required reading + optional remark. Flag adds required remark in place of the optional one. BOTH adds a second required meter. Company photos add one optional group when shown.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Reading / Hour reading | Numeric | Required; second field in BOTH | Prefill where previous readings exist | Nonnegative. BOTH exposes a second meter. |
-| Remark | Text | Required for Flag | Blank | Shown with optional label for Confirm, required label for Flag. |
-| Photos | Image group | Optional, conditional | Empty | Up to 2 with company photos enabled. |
+| Label                  | Control     | Requirement                    | Initial value or placeholder          | Options, conditions and validation                              |
+| ---------------------- | ----------- | ------------------------------ | ------------------------------------- | --------------------------------------------------------------- |
+| Reading / Hour reading | Numeric     | Required; second field in BOTH | Prefill where previous readings exist | Nonnegative. BOTH exposes a second meter.                       |
+| Remark                 | Text        | Required for Flag              | Blank                                 | Shown with optional label for Confirm, required label for Flag. |
+| Photos                 | Image group | Optional, conditional          | Empty                                 | Up to 2 with company photos enabled.                            |
 
 <a id="form-fuel-review"></a>
 
@@ -5079,9 +5079,9 @@ Confirm on single-meter vehicle: 1 required reading + optional remark. Flag adds
 
 Verify is direct; Flag opens one editable remark on pending fill. Same route.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Remark | Text | Required for Flag | Blank | Fill issue description; row remains visible in review history. |
+| Label  | Control | Requirement       | Initial value or placeholder | Options, conditions and validation                             |
+| ------ | ------- | ----------------- | ---------------------------- | -------------------------------------------------------------- |
+| Remark | Text    | Required for Flag | Blank                        | Fill issue description; row remains visible in review history. |
 
 <a id="form-fuel-scope"></a>
 
@@ -5095,9 +5095,9 @@ Verify is direct; Flag opens one editable remark on pending fill. Same route.
 
 One scope chooser where available. Site may collapse to fixed info for a single-site user.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker | Defaulted scope | First available site | Backend-scoped live site list; updates rows, dropdown candidates and summary reads. |
+| Label | Control | Requirement     | Initial value or placeholder | Options, conditions and validation                                                  |
+| ----- | ------- | --------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| Site  | Picker  | Defaulted scope | First available site         | Backend-scoped live site list; updates rows, dropdown candidates and summary reads. |
 
 <a id="form-fuel-purchase-filter"></a>
 
@@ -5111,9 +5111,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 1 optional date range chooser.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Today | Today, Yesterday, Last 7 days, Last 30 days. |
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation           |
+| ---------- | -------------- | ----------- | ---------------------------- | -------------------------------------------- |
+| Date range | Choice buttons | Optional    | Today                        | Today, Yesterday, Last 7 days, Last 30 days. |
 
 <a id="form-fuel-issue-filter"></a>
 
@@ -5127,9 +5127,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 1 optional date range chooser.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Today | Today, Yesterday, Last 7 days, Last 30 days. |
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation           |
+| ---------- | -------------- | ----------- | ---------------------------- | -------------------------------------------- |
+| Date range | Choice buttons | Optional    | Today                        | Today, Yesterday, Last 7 days, Last 30 days. |
 
 <a id="form-fuel-vehicle-day"></a>
 
@@ -5143,9 +5143,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 1 optional date range chooser.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Today | Today, Yesterday, Last 7 days, Last 30 days. |
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation           |
+| ---------- | -------------- | ----------- | ---------------------------- | -------------------------------------------- |
+| Date range | Choice buttons | Optional    | Today                        | Today, Yesterday, Last 7 days, Last 30 days. |
 
 <a id="form-fuel-analysis-filter"></a>
 
@@ -5159,9 +5159,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 1 optional range chooser.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Last 30 days | Last 7 days, Last 30 days, Last 90 days. |
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation       |
+| ---------- | -------------- | ----------- | ---------------------------- | ---------------------------------------- |
+| Date range | Choice buttons | Optional    | Last 30 days                 | Last 7 days, Last 30 days, Last 90 days. |
 
 <a id="form-fuel-record-filter"></a>
 
@@ -5175,9 +5175,9 @@ One scope chooser where available. Site may collapse to fixed info for a single-
 
 One selectable period. Records contain both recent purchases and recent issuances where available.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice chips | Optional | Today | Today, Yesterday, Last 7 days. |
+| Label      | Control      | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ---------- | ------------ | ----------- | ---------------------------- | ---------------------------------- |
+| Date range | Choice chips | Optional    | Today                        | Today, Yesterday, Last 7 days.     |
 
 <a id="form-fleet-vehicle"></a>
 
@@ -5191,14 +5191,14 @@ One selectable period. Records contain both recent purchases and recent issuance
 
 4 required + 2 optional = 6 when site is editable; 3 required + 2 optional = 5 when assigned site is fixed. Existing type and a site are prerequisites.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Registration number | Text | Required | Blank | Trim and normalize; registration must be unique in applicable company scope. |
-| Vehicle name | Text | Optional | Blank | Display name. |
-| Vehicle type | Dropdown | Required | Select type | Applicable /vehicle-types, labels include tracking mode. |
-| Site | Dropdown or read-only | Required when selectable | Select site / own site | Owner active sites. Single assigned Site Manager site may be fixed. |
-| Driver | Dropdown | Optional | No driver | Accessible people with Driver skill. The create screen filters the roster by skill before presenting it. |
-| Status | Dropdown | Required with default | Idle | Active, Idle, Maintenance, Sold. New record status defaults to Idle. |
+| Label               | Control               | Requirement              | Initial value or placeholder | Options, conditions and validation                                                                       |
+| ------------------- | --------------------- | ------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Registration number | Text                  | Required                 | Blank                        | Trim and normalize; registration must be unique in applicable company scope.                             |
+| Vehicle name        | Text                  | Optional                 | Blank                        | Display name.                                                                                            |
+| Vehicle type        | Dropdown              | Required                 | Select type                  | Applicable /vehicle-types, labels include tracking mode.                                                 |
+| Site                | Dropdown or read-only | Required when selectable | Select site / own site       | Owner active sites. Single assigned Site Manager site may be fixed.                                      |
+| Driver              | Dropdown              | Optional                 | No driver                    | Accessible people with Driver skill. The create screen filters the roster by skill before presenting it. |
+| Status              | Dropdown              | Required with default    | Idle                         | Active, Idle, Maintenance, Sold. New record status defaults to Idle.                                     |
 
 Observed English control attributes
 
@@ -5219,10 +5219,10 @@ Observed English control attributes
 
 2 required. Existing type list is read-only on this page.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Type name | Text | Required | Blank | Trimmed; backend uniqueness. |
-| Tracking mode | Dropdown | Required with default | Kilometres | Kilometres, Hours and Both (km + hours), from the tracking enum KM, HOURS, BOTH. |
+| Label         | Control  | Requirement           | Initial value or placeholder | Options, conditions and validation                                               |
+| ------------- | -------- | --------------------- | ---------------------------- | -------------------------------------------------------------------------------- |
+| Type name     | Text     | Required              | Blank                        | Trimmed; backend uniqueness.                                                     |
+| Tracking mode | Dropdown | Required with default | Kilometres                   | Kilometres, Hours and Both (km + hours), from the tracking enum KM, HOURS, BOTH. |
 
 Observed English control attributes
 
@@ -5240,9 +5240,9 @@ Observed English control attributes
 
 1 optional editable value. Registration, type, site and status displayed in detail. Lifecycle/assignment actions have separate controls.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Vehicle name | Text | Optional | Existing name | Trimmed, blank clears display name where supported. |
+| Label        | Control | Requirement | Initial value or placeholder | Options, conditions and validation                  |
+| ------------ | ------- | ----------- | ---------------------------- | --------------------------------------------------- |
+| Vehicle name | Text    | Optional    | Existing name                | Trimmed, blank clears display name where supported. |
 
 <a id="form-fleet-allot"></a>
 
@@ -5256,9 +5256,9 @@ Observed English control attributes
 
 1 required. Vehicle fixed from surrounding row/detail. Unassign/release is separate zero-input action where offered.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Assign driver / Change driver / Allot to | Dropdown | Required | Select driver | Eligible site or crew drivers. Current assignment read-only and display may include driver's assigned vehicle. |
+| Label                                    | Control  | Requirement | Initial value or placeholder | Options, conditions and validation                                                                             |
+| ---------------------------------------- | -------- | ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Assign driver / Change driver / Allot to | Dropdown | Required    | Select driver                | Eligible site or crew drivers. Current assignment read-only and display may include driver's assigned vehicle. |
 
 <a id="form-fleet-doc"></a>
 
@@ -5272,13 +5272,13 @@ Observed English control attributes
 
 2 required + 3 optional = 5. Form toggled inside Documents, same URL. Attachment counts when control shown. Row delete is direct/confirmation where offered.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Title | Text | Required | Blank | Trimmed. |
-| Type | Dropdown | Required with default | RC | Choices are enum-labelled document kinds, including RC, Insurance, PUC, Fitness, Permit and Other. |
-| Expiry date (optional) | Native date | Optional | Blank | ISO date only. Can generate expiry reminder. |
-| Note (optional) | Textarea | Optional | Blank | Trimmed. |
-| Photo / file | Image | Optional | Empty | Single image, upload associated with Vehicle document. |
+| Label                  | Control     | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                 |
+| ---------------------- | ----------- | --------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| Title                  | Text        | Required              | Blank                        | Trimmed.                                                                                           |
+| Type                   | Dropdown    | Required with default | RC                           | Choices are enum-labelled document kinds, including RC, Insurance, PUC, Fitness, Permit and Other. |
+| Expiry date (optional) | Native date | Optional              | Blank                        | ISO date only. Can generate expiry reminder.                                                       |
+| Note (optional)        | Textarea    | Optional              | Blank                        | Trimmed.                                                                                           |
+| Photo / file           | Image       | Optional              | Empty                        | Single image, upload associated with Vehicle document.                                             |
 
 Observed English control attributes
 
@@ -5301,13 +5301,13 @@ Observed English control attributes
 
 5 inputs. Label and due date required plus 3 fields with defaults. Row Active is an immediate Boolean control; Mark done / Delete are zero-field operations where offered.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Label | Text | Required | Blank | Trimmed. |
-| Type | Dropdown | Required with default | Custom | Expiry, EMI, Custom. |
-| Due date | Native date | Required | Blank | Date-only. |
-| Repeats | Dropdown | Required with default | One time | Once, Monthly, Yearly. |
-| Remind days before | Integer | Required with default | 7 | Integer 0–365 on the control; the current submit handler falls back to 7 when the input coerces to 0. |
+| Label              | Control     | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                    |
+| ------------------ | ----------- | --------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Label              | Text        | Required              | Blank                        | Trimmed.                                                                                              |
+| Type               | Dropdown    | Required with default | Custom                       | Expiry, EMI, Custom.                                                                                  |
+| Due date           | Native date | Required              | Blank                        | Date-only.                                                                                            |
+| Repeats            | Dropdown    | Required with default | One time                     | Once, Monthly, Yearly.                                                                                |
+| Remind days before | Integer     | Required with default | 7                            | Integer 0–365 on the control; the current submit handler falls back to 7 when the input coerces to 0. |
 
 Observed English control attributes
 
@@ -5332,9 +5332,9 @@ Observed English control attributes
 
 One optional horizon.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| When | Choice buttons | Optional | Everything | Everything, Late only, Next 7 days, Next 30 days, Next 90 days. |
+| Label | Control        | Requirement | Initial value or placeholder | Options, conditions and validation                              |
+| ----- | -------------- | ----------- | ---------------------------- | --------------------------------------------------------------- |
+| When  | Choice buttons | Optional    | Everything                   | Everything, Late only, Next 7 days, Next 30 days, Next 90 days. |
 
 <a id="form-fleet-switch"></a>
 
@@ -5348,11 +5348,11 @@ One optional horizon.
 
 Site Manager: Vehicle and Reason required, Desired type optional. Driver: target vehicle chosen from same-site card; reason required and any exposed desired-type choice is optional. Type is pinned to Vehicle change when it is the only enabled request type.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Vehicle | Dropdown or card picker | Required | Blank | Scoped fleet vehicles; Driver's target from available vehicle cards. Same-site direct switch can be a separate zero-field action. Needs approval links to #request-vehicle. |
-| Desired vehicle type (optional) | Dropdown | Optional | None | Visible vehicle types from catalog. |
-| Reason | Textarea | Required | Blank | Trimmed reason required; vehicle scope/type validated server-side. |
+| Label                           | Control                 | Requirement | Initial value or placeholder | Options, conditions and validation                                                                                                                                          |
+| ------------------------------- | ----------------------- | ----------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vehicle                         | Dropdown or card picker | Required    | Blank                        | Scoped fleet vehicles; Driver's target from available vehicle cards. Same-site direct switch can be a separate zero-field action. Needs approval links to #request-vehicle. |
+| Desired vehicle type (optional) | Dropdown                | Optional    | None                         | Visible vehicle types from catalog.                                                                                                                                         |
+| Reason                          | Textarea                | Required    | Blank                        | Trimmed reason required; vehicle scope/type validated server-side.                                                                                                          |
 
 Observed English control attributes
 
@@ -5372,9 +5372,9 @@ Observed English control attributes
 
 Supervisor Approvals → pending vehicle request row can show comment and decision. Owner/Site Manager Fleet queue has direct Approve and Reject, 0 editable inputs.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Comment (optional) | Textarea | Optional, where offered | Blank | Decision only for pending requests in permitted scope. |
+| Label              | Control  | Requirement             | Initial value or placeholder | Options, conditions and validation                     |
+| ------------------ | -------- | ----------------------- | ---------------------------- | ------------------------------------------------------ |
+| Comment (optional) | Textarea | Optional, where offered | Blank                        | Decision only for pending requests in permitted scope. |
 
 <a id="form-fleet-damage"></a>
 
@@ -5388,12 +5388,12 @@ Supervisor Approvals → pending vehicle request row can show comment and decisi
 
 Driver 2 required + up to 1 optional image group. M/S add one required vehicle input if more than one eligible vehicle; singleton vehicle is fixed. Today's date and reporter resolved automatically.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Vehicle | Dropdown or fixed text | Required if selectable | Blank/eligible singleton | Driver uses current vehicle. M/S scoped assigned fleet. |
-| Severity | Dropdown | Required with default | Small | Small, Medium, Big. |
-| Description | Textarea | Required | Blank | Trimmed. Empty prompts required error. |
-| Photos | Image group | Optional, conditional | Empty | Up to 4 if enabled. |
+| Label       | Control                | Requirement            | Initial value or placeholder | Options, conditions and validation                      |
+| ----------- | ---------------------- | ---------------------- | ---------------------------- | ------------------------------------------------------- |
+| Vehicle     | Dropdown or fixed text | Required if selectable | Blank/eligible singleton     | Driver uses current vehicle. M/S scoped assigned fleet. |
+| Severity    | Dropdown               | Required with default  | Small                        | Small, Medium, Big.                                     |
+| Description | Textarea               | Required               | Blank                        | Trimmed. Empty prompts required error.                  |
+| Photos      | Image group            | Optional, conditional  | Empty                        | Up to 4 if enabled.                                     |
 
 <a id="form-fleet-resolve"></a>
 
@@ -5407,9 +5407,9 @@ Driver 2 required + up to 1 optional image group. M/S add one required vehicle i
 
 1 required textarea. Opens on an eligible open issue. Owner/Site Manager see the issue and vehicle as read-only context.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| What was done? | Textarea | Required | Blank | “Describe what was repaired.” Only open issues within scope can be resolved. |
+| Label          | Control  | Requirement | Initial value or placeholder | Options, conditions and validation                                           |
+| -------------- | -------- | ----------- | ---------------------------- | ---------------------------------------------------------------------------- |
+| What was done? | Textarea | Required    | Blank                        | “Describe what was repaired.” Only open issues within scope can be resolved. |
 
 <a id="form-fleet-close"></a>
 
@@ -5423,9 +5423,9 @@ Driver 2 required + up to 1 optional image group. M/S add one required vehicle i
 
 1 optional editable entry where eligible. Resolved damage → Close issue.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Closing note | Textarea | Optional | Blank | Max 2,000 chars. Creator acknowledges closure, issue retains RESOLVED state with closure metadata. |
+| Label        | Control  | Requirement | Initial value or placeholder | Options, conditions and validation                                                                 |
+| ------------ | -------- | ----------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| Closing note | Textarea | Optional    | Blank                        | Max 2,000 chars. Creator acknowledges closure, issue retains RESOLVED state with closure metadata. |
 
 <a id="form-people-add"></a>
 
@@ -5445,25 +5445,25 @@ Additional settings adds O 5 optional on login-only and 8 on Worker/Driver; M 4 
 
 Created login and temporary password are derived. The success panel shows them for handover and can separately warn that salary or crew setup failed after member creation.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Role | Dropdown or fixed label | Required | Default permitted role | O: Site Manager, Supervisor, Driver, Worker, Accountant, in that order. M: Supervisor, Driver, Worker, Accountant. S: Worker, Driver. |
-| Site | Dropdown or read-only | Conditional | Current assigned site / selected Owner site | Active scoped sites. Site selection constrains crew/supervisor choices. Some roles can have org scope. |
-| Name | Text | Required | Blank | Name label becomes person name for Worker/Driver roles. Trimmed. |
-| Mobile number | Telephone | Required | Blank | A valid 10-digit phone is required for all modes, including person-only. Login preview derives orgCode-mobile. |
-| Guardian name | Text | Optional | Blank | Shown across role choices. Trim before submit. |
-| Guardian mobile | Telephone | Optional | Blank | Shown across role choices. If supplied, must be a valid phone. |
-| Remark | Text | Optional | Blank | Shown across role choices. Maximum 200 characters after trim. |
-| Create login | Checkbox | Optional, conditional | Role default | Turns account creation on/off for Worker/Driver. Other login-only roles inherit login creation. |
-| Khata enabled | Checkbox | Optional, conditional | Role default | Worker/Driver login setting, affects navigation and work-cash eligibility. |
-| Pay period | Dropdown | Optional, conditional | Placeholder | Additional settings; enum period options. Paired with Pay when set. |
-| Pay / Salary | Decimal | Optional, conditional | Blank | Positive amount when entering a pay schedule, paise conversion. |
-| Only Owner can see pay | Checkbox | Optional, conditional | Off | Pay visibility restriction. |
-| Supervisor | Dropdown | Optional, conditional | None | Crew + supervisor candidates from selected site. |
-| Show supervisors from all sites | Checkbox | Optional, conditional | Off | Owner expands scope where offered. |
-| Skill | Dropdown | Optional, conditional | None | Person skills, including skilled/unskilled/semi-skilled choices. |
-| Email | Email | Optional, conditional | Blank | Address validation when supplied. |
-| Reference | Text | Optional, conditional | Blank | Maximum 200 characters after trim. |
+| Label                           | Control                 | Requirement           | Initial value or placeholder                | Options, conditions and validation                                                                                                    |
+| ------------------------------- | ----------------------- | --------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Role                            | Dropdown or fixed label | Required              | Default permitted role                      | O: Site Manager, Supervisor, Driver, Worker, Accountant, in that order. M: Supervisor, Driver, Worker, Accountant. S: Worker, Driver. |
+| Site                            | Dropdown or read-only   | Conditional           | Current assigned site / selected Owner site | Active scoped sites. Site selection constrains crew/supervisor choices. Some roles can have org scope.                                |
+| Name                            | Text                    | Required              | Blank                                       | Name label becomes person name for Worker/Driver roles. Trimmed.                                                                      |
+| Mobile number                   | Telephone               | Required              | Blank                                       | A valid 10-digit phone is required for all modes, including person-only. Login preview derives orgCode-mobile.                        |
+| Guardian name                   | Text                    | Optional              | Blank                                       | Shown across role choices. Trim before submit.                                                                                        |
+| Guardian mobile                 | Telephone               | Optional              | Blank                                       | Shown across role choices. If supplied, must be a valid phone.                                                                        |
+| Remark                          | Text                    | Optional              | Blank                                       | Shown across role choices. Maximum 200 characters after trim.                                                                         |
+| Create login                    | Checkbox                | Optional, conditional | Role default                                | Turns account creation on/off for Worker/Driver. Other login-only roles inherit login creation.                                       |
+| Khata enabled                   | Checkbox                | Optional, conditional | Role default                                | Worker/Driver login setting, affects navigation and work-cash eligibility.                                                            |
+| Pay period                      | Dropdown                | Optional, conditional | Placeholder                                 | Additional settings; enum period options. Paired with Pay when set.                                                                   |
+| Pay / Salary                    | Decimal                 | Optional, conditional | Blank                                       | Positive amount when entering a pay schedule, paise conversion.                                                                       |
+| Only Owner can see pay          | Checkbox                | Optional, conditional | Off                                         | Pay visibility restriction.                                                                                                           |
+| Supervisor                      | Dropdown                | Optional, conditional | None                                        | Crew + supervisor candidates from selected site.                                                                                      |
+| Show supervisors from all sites | Checkbox                | Optional, conditional | Off                                         | Owner expands scope where offered.                                                                                                    |
+| Skill                           | Dropdown                | Optional, conditional | None                                        | Person skills, including skilled/unskilled/semi-skilled choices.                                                                      |
+| Email                           | Email                   | Optional, conditional | Blank                                       | Address validation when supplied.                                                                                                     |
+| Reference                       | Text                    | Optional, conditional | Blank                                       | Maximum 200 characters after trim.                                                                                                    |
 
 Observed English control attributes
 
@@ -5489,11 +5489,11 @@ Observed English control attributes
 
 1 required (Name), 1 optional (Phone) in the row Edit, plus Khata toggle where supported. Reset password is a separate generated-credential action.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Name | Text | Required | Existing | Trimmed. |
-| Phone (optional) | Telephone | Optional | Existing | Updates login identifier where changed; duplicate login rejected. |
-| Khata enabled | Checkbox | Conditional | Existing | Worker/Driver only if permitted. Role/site read-only. |
+| Label            | Control   | Requirement | Initial value or placeholder | Options, conditions and validation                                |
+| ---------------- | --------- | ----------- | ---------------------------- | ----------------------------------------------------------------- |
+| Name             | Text      | Required    | Existing                     | Trimmed.                                                          |
+| Phone (optional) | Telephone | Optional    | Existing                     | Updates login identifier where changed; duplicate login rejected. |
+| Khata enabled    | Checkbox  | Conditional | Existing                     | Worker/Driver only if permitted. Role/site read-only.             |
 
 **Browser branch evidence.** The following labels were read from editable DOM controls. Choice buttons, radio groups and attachment controls use the field counts above.
 
@@ -5511,12 +5511,12 @@ Observed English control attributes
 
 Labour Master edit up to 4 editable fields; person's dedicated detail can expose 3 without Name. Existing values prefill. Update scope enforced by backend.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Name | Text | Required in Labour Master mode | Existing | Trimmed. Detail mode keeps name as heading. |
-| Mobile | Telephone | Optional | Existing | Indian mobile validation where supplied. |
-| Guardian name | Text | Optional, conditional | Existing | Person detail data. |
-| Guardian mobile | Telephone | Optional, conditional | Existing | Validated and normalized if entered. |
+| Label           | Control   | Requirement                    | Initial value or placeholder | Options, conditions and validation          |
+| --------------- | --------- | ------------------------------ | ---------------------------- | ------------------------------------------- |
+| Name            | Text      | Required in Labour Master mode | Existing                     | Trimmed. Detail mode keeps name as heading. |
+| Mobile          | Telephone | Optional                       | Existing                     | Indian mobile validation where supplied.    |
+| Guardian name   | Text      | Optional, conditional          | Existing                     | Person detail data.                         |
+| Guardian mobile | Telephone | Optional, conditional          | Existing                     | Validated and normalized if entered.        |
 
 <a id="form-people-pay"></a>
 
@@ -5530,13 +5530,13 @@ Labour Master edit up to 4 editable fields; person's dedicated detail can expose
 
 O has 3 required + 2 optional = 5. M has 3 required + 1 optional = 4. The form writes a new effective salary record, with a person or user fixed by the page. Current pay and earlier records are read-only.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Amount (₹) | Decimal | Required | Existing or blank | Finite positive paise value; step 0.01. |
-| Pay period | Dropdown | Required | Existing or default | Daily, Monthly, Yearly. |
-| Effective from | Native date | Required | Business today / existing | Date-only. |
-| Note | Text | Optional | Blank or existing | Trimmed. |
-| Only Owner can see pay | Checkbox | Owner only, optional | Existing | Owner visibility flag where write allowed. |
+| Label                  | Control     | Requirement          | Initial value or placeholder | Options, conditions and validation         |
+| ---------------------- | ----------- | -------------------- | ---------------------------- | ------------------------------------------ |
+| Amount (₹)             | Decimal     | Required             | Existing or blank            | Finite positive paise value; step 0.01.    |
+| Pay period             | Dropdown    | Required             | Existing or default          | Daily, Monthly, Yearly.                    |
+| Effective from         | Native date | Required             | Business today / existing    | Date-only.                                 |
+| Note                   | Text        | Optional             | Blank or existing            | Trimmed.                                   |
+| Only Owner can see pay | Checkbox    | Owner only, optional | Existing                     | Owner visibility flag where write allowed. |
 
 <a id="form-people-crew"></a>
 
@@ -5550,11 +5550,11 @@ O has 3 required + 2 optional = 5. M has 3 required + 1 optional = 4. The form w
 
 2 core inputs plus N optional candidate checkboxes. N is eligible site people count, no fixed per-row maximum in this control. Active site is fixed for Site Manager.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Crew name | Text | Required | Blank | Trimmed. |
-| Supervisor | Dropdown | Required | Pick a supervisor | Site-scoped active Supervisors, name + username. |
-| Members | Checkbox list | Optional | None preselected | One checkbox for each visible person, name plus skill. Site eligibility enforced server-side. |
+| Label      | Control       | Requirement | Initial value or placeholder | Options, conditions and validation                                                            |
+| ---------- | ------------- | ----------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| Crew name  | Text          | Required    | Blank                        | Trimmed.                                                                                      |
+| Supervisor | Dropdown      | Required    | Pick a supervisor            | Site-scoped active Supervisors, name + username.                                              |
+| Members    | Checkbox list | Optional    | None preselected             | One checkbox for each visible person, name plus skill. Site eligibility enforced server-side. |
 
 <a id="form-people-crew-detail"></a>
 
@@ -5568,10 +5568,10 @@ O has 3 required + 2 optional = 5. M has 3 required + 1 optional = 4. The form w
 
 2 editable values. Opens when selecting crew row. Site is fixed.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Name | Text | Required | Current crew name | Trimmed. |
-| Supervisor | Dropdown | Optional | Current supervisor | Site supervisors; dash clears. |
+| Label      | Control  | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ---------- | -------- | ----------- | ---------------------------- | ---------------------------------- |
+| Name       | Text     | Required    | Current crew name            | Trimmed.                           |
+| Supervisor | Dropdown | Optional    | Current supervisor           | Site supervisors; dash clears.     |
 
 <a id="form-people-crew-members"></a>
 
@@ -5585,9 +5585,9 @@ O has 3 required + 2 optional = 5. M has 3 required + 1 optional = 4. The form w
 
 N optional checkboxes, preselected for existing members. No inputs when no eligible person.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Members | Checkbox list | Optional | Existing membership | One per eligible person. Save sends a full replacement set. |
+| Label   | Control       | Requirement | Initial value or placeholder | Options, conditions and validation                          |
+| ------- | ------------- | ----------- | ---------------------------- | ----------------------------------------------------------- |
+| Members | Checkbox list | Optional    | Existing membership          | One per eligible person. Save sends a full replacement set. |
 
 <a id="form-mat-type"></a>
 
@@ -5601,14 +5601,14 @@ N optional checkboxes, preselected for existing members. No inputs when no eligi
 
 Name and Unit plus three Boolean policy switches; Owner adds editable Site and M fixed site. Default type settings populate all switches.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Material name | Text | Required | Blank | Trimmed, 1–120 by API. Duplicate name can conflict at scope. |
-| Unit | Dropdown | Required | BAG | BAG, KG, CFT, NOS, MT, LITRE. |
-| Site | Dropdown or fixed | Conditional | Selected/default site | Active sites or Global where permitted. |
-| Supervisor logs | Checkbox | Optional configuration | Default true | Controls supervisor logging. |
-| Driver picks | Checkbox | Optional configuration | Default config | Controls driver pickup policy. |
-| Driver view only | Checkbox | Optional configuration | Default config | Controls read-only driver visibility policy. |
+| Label            | Control           | Requirement            | Initial value or placeholder | Options, conditions and validation                           |
+| ---------------- | ----------------- | ---------------------- | ---------------------------- | ------------------------------------------------------------ |
+| Material name    | Text              | Required               | Blank                        | Trimmed, 1–120 by API. Duplicate name can conflict at scope. |
+| Unit             | Dropdown          | Required               | BAG                          | BAG, KG, CFT, NOS, MT, LITRE.                                |
+| Site             | Dropdown or fixed | Conditional            | Selected/default site        | Active sites or Global where permitted.                      |
+| Supervisor logs  | Checkbox          | Optional configuration | Default true                 | Controls supervisor logging.                                 |
+| Driver picks     | Checkbox          | Optional configuration | Default config               | Controls driver pickup policy.                               |
+| Driver view only | Checkbox          | Optional configuration | Default config               | Controls read-only driver visibility policy.                 |
 
 Observed English control attributes
 
@@ -5628,12 +5628,12 @@ Observed English control attributes
 
 1 required + 3 optional Boolean controls. Unit/site remain read-only. Existing values prefill edit from row.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Material name | Text | Required | Current name | Trimmed, 1–120 by API. |
-| Supervisor logs | Checkbox | Optional | Existing | Boolean. |
-| Driver picks | Checkbox | Optional | Existing | Boolean. |
-| Driver view only | Checkbox | Optional | Existing | Boolean. |
+| Label            | Control  | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ---------------- | -------- | ----------- | ---------------------------- | ---------------------------------- |
+| Material name    | Text     | Required    | Current name                 | Trimmed, 1–120 by API.             |
+| Supervisor logs  | Checkbox | Optional    | Existing                     | Boolean.                           |
+| Driver picks     | Checkbox | Optional    | Existing                     | Boolean.                           |
+| Driver view only | Checkbox | Optional    | Existing                     | Boolean.                           |
 
 <a id="form-mat-log"></a>
 
@@ -5647,14 +5647,14 @@ Observed English control attributes
 
 Fixed site initial state has 4 required controls (Date, Material, Entry type, Quantity). Own site or hub site is display context. Owner selectable Site adds 1 required defaulted control where shown. Selecting Other adds 1 required What is it? textarea. The textarea is hidden for other materials.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker or read-only | Conditional | Selected/assigned site | Fetches accessible site and global material options. |
-| Date | Dropdown | Required | Kolkata today | Owner/Site Manager previous 7 days, Supervisor previous 1. |
-| Material | Dropdown | Required | Blank; Select material | Active scoped types displayed with UOM; hides unavailable types per role policy. |
-| Entry type | Choice buttons | Required with default | IN (received) | IN (received), Used / consumed. |
-| Quantity | Decimal | Required | Blank | Step 0.01, finite positive; display unit comes from Material. |
-| What is it? | Textarea | Required for Other, hidden otherwise | Blank | Trimmed, API max 2,000. |
+| Label       | Control             | Requirement                          | Initial value or placeholder | Options, conditions and validation                                               |
+| ----------- | ------------------- | ------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------- |
+| Site        | Picker or read-only | Conditional                          | Selected/assigned site       | Fetches accessible site and global material options.                             |
+| Date        | Dropdown            | Required                             | Kolkata today                | Owner/Site Manager previous 7 days, Supervisor previous 1.                       |
+| Material    | Dropdown            | Required                             | Blank; Select material       | Active scoped types displayed with UOM; hides unavailable types per role policy. |
+| Entry type  | Choice buttons      | Required with default                | IN (received)                | IN (received), Used / consumed.                                                  |
+| Quantity    | Decimal             | Required                             | Blank                        | Step 0.01, finite positive; display unit comes from Material.                    |
+| What is it? | Textarea            | Required for Other, hidden otherwise | Blank                        | Trimmed, API max 2,000.                                                          |
 
 <a id="form-mat-history"></a>
 
@@ -5668,9 +5668,9 @@ Fixed site initial state has 4 required controls (Date, Material, Entry type, Qu
 
 One optional range, on some pages site scope is taken from the outer picker. List rows and pagination are display actions.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice chips | Optional | Default period | Owner Today, Yesterday, Last 7 days, Last 30 days, Last 60 days. Other role choices follow the mounted history variant. |
+| Label      | Control      | Requirement | Initial value or placeholder | Options, conditions and validation                                                                                      |
+| ---------- | ------------ | ----------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Date range | Choice chips | Optional    | Default period               | Owner Today, Yesterday, Last 7 days, Last 30 days, Last 60 days. Other role choices follow the mounted history variant. |
 
 <a id="form-site-create"></a>
 
@@ -5684,10 +5684,10 @@ One optional range, on some pages site scope is taken from the outer picker. Lis
 
 2 required. Owner Settings → Create a new site. Site list below is read-only navigation.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site name | Text | Required | Blank | Trimmed, must be nonempty. |
-| Site code | Text | Required | Blank | Site identifier validation and uniqueness. Current site selection elsewhere uses both name and code. |
+| Label     | Control | Requirement | Initial value or placeholder | Options, conditions and validation                                                                   |
+| --------- | ------- | ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Site name | Text    | Required    | Blank                        | Trimmed, must be nonempty.                                                                           |
+| Site code | Text    | Required    | Blank                        | Site identifier validation and uniqueness. Current site selection elsewhere uses both name and code. |
 
 <a id="form-site-edit"></a>
 
@@ -5701,14 +5701,14 @@ One optional range, on some pages site scope is taken from the outer picker. Lis
 
 3 required + 3 optional = 6. Prefilled site details from selected site, same URL. Archive/delete are confirmation actions.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site name | Text | Required | Existing | Trimmed. |
-| Site code | Text | Required | Existing | Unique; normalized/validated by sites service. |
-| Status | Dropdown | Required | Existing | Site status enum labels. |
-| Budget | Decimal | Optional | Existing or blank | Nonnegative, step 0.01, stored as paise. |
-| Start date | Native date | Optional | Existing or blank | ISO date. |
-| End date | Native date | Optional | Existing or blank | ISO date, date ordering applies. |
+| Label      | Control     | Requirement | Initial value or placeholder | Options, conditions and validation             |
+| ---------- | ----------- | ----------- | ---------------------------- | ---------------------------------------------- |
+| Site name  | Text        | Required    | Existing                     | Trimmed.                                       |
+| Site code  | Text        | Required    | Existing                     | Unique; normalized/validated by sites service. |
+| Status     | Dropdown    | Required    | Existing                     | Site status enum labels.                       |
+| Budget     | Decimal     | Optional    | Existing or blank            | Nonnegative, step 0.01, stored as paise.       |
+| Start date | Native date | Optional    | Existing or blank            | ISO date.                                      |
+| End date   | Native date | Optional    | Existing or blank            | ISO date, date ordering applies.               |
 
 Observed English control attributes
 
@@ -5731,9 +5731,9 @@ Observed English control attributes
 
 Company → Edit, one required control. Preview and Organisation ID are read-only.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Company name | Text | Required | Current company name | Trimmed, must be present. Changes company branding across shell. |
+| Label        | Control | Requirement | Initial value or placeholder | Options, conditions and validation                               |
+| ------------ | ------- | ----------- | ---------------------------- | ---------------------------------------------------------------- |
+| Company name | Text    | Required    | Current company name         | Trimmed, must be present. Changes company branding across shell. |
 
 <a id="form-set-cutoff"></a>
 
@@ -5747,9 +5747,9 @@ Company → Edit, one required control. Preview and Organisation ID are read-onl
 
 One required control. Cutoff affects day completeness and displays in local business timezone.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Day cutoff | Time | Required | Existing configuration | Native time input, HH:mm. |
+| Label      | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ---------- | ------- | ----------- | ---------------------------- | ---------------------------------- |
+| Day cutoff | Time    | Required    | Existing configuration       | Native time input, HH:mm.          |
 
 <a id="form-set-org-expense"></a>
 
@@ -5763,12 +5763,12 @@ One required control. Cutoff affects day completeness and displays in local busi
 
 4 editable, all must parse as nonnegative numeric values. Two monetary fields convert to integer paise. Two backdate fields are whole day counts.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Worker / driver request cap (₹) | Decimal | Required | Current default | Nonnegative paise, step 0.01. |
-| Supervisor direct-entry limit (₹) | Decimal | Required | Current default | Nonnegative amount. |
-| Request backdating (days) | Integer | Required | Current default | Whole nonnegative day count. |
-| Supervisor backdating (days) | Integer | Required | Current default | Whole nonnegative day count. |
+| Label                             | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
+| --------------------------------- | ------- | ----------- | ---------------------------- | ---------------------------------- |
+| Worker / driver request cap (₹)   | Decimal | Required    | Current default              | Nonnegative paise, step 0.01.      |
+| Supervisor direct-entry limit (₹) | Decimal | Required    | Current default              | Nonnegative amount.                |
+| Request backdating (days)         | Integer | Required    | Current default              | Whole nonnegative day count.       |
+| Supervisor backdating (days)      | Integer | Required    | Current default              | Whole nonnegative day count.       |
 
 Observed English control attributes
 
@@ -5789,10 +5789,10 @@ Observed English control attributes
 
 2 editable overrides. Site Manager direct-entry threshold is company-owned and read-only on this page.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Worker / driver request cap (₹) | Decimal | Optional | Override or company-value placeholder | Nonnegative, step 0.01, blank inherits company cap. |
-| Supervisor direct-entry limit (₹) | Decimal | Optional | Override or company-value placeholder | Nonnegative, step 0.01, blank inherits company limit. |
+| Label                             | Control | Requirement | Initial value or placeholder          | Options, conditions and validation                    |
+| --------------------------------- | ------- | ----------- | ------------------------------------- | ----------------------------------------------------- |
+| Worker / driver request cap (₹)   | Decimal | Optional    | Override or company-value placeholder | Nonnegative, step 0.01, blank inherits company cap.   |
+| Supervisor direct-entry limit (₹) | Decimal | Optional    | Override or company-value placeholder | Nonnegative, step 0.01, blank inherits company limit. |
 
 Observed English control attributes
 
@@ -5811,12 +5811,12 @@ Observed English control attributes
 
 Android shows one enabled toggle and one required English label per base category. Six base categories give 12 editable controls. A new subcategory adds Parent category and English label, plus a read-only generated key. Existing subcategories each have one enabled toggle. Add commits into the draft list. Save settings sends the combined configuration.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Enabled | Choice/toggle | Optional setting | Current | One per baseline category. |
-| English label | Text | Required | Current site label or company default | Save requires a non-empty label after trimming. |
-| Parent category | Dropdown | Required for new subcategory | Current/default | Configured category list. |
-| English label | Text | Required for new subcategory | Blank | Generates read-only key; validates uniqueness and size. |
+| Label           | Control       | Requirement                  | Initial value or placeholder          | Options, conditions and validation                      |
+| --------------- | ------------- | ---------------------------- | ------------------------------------- | ------------------------------------------------------- |
+| Enabled         | Choice/toggle | Optional setting             | Current                               | One per baseline category.                              |
+| English label   | Text          | Required                     | Current site label or company default | Save requires a non-empty label after trimming.         |
+| Parent category | Dropdown      | Required for new subcategory | Current/default                       | Configured category list.                               |
+| English label   | Text          | Required for new subcategory | Blank                                 | Generates read-only key; validates uniqueness and size. |
 
 **Web contract compatibility.** The shared schema requires non-empty `labelEn` and `labelHi`. Keep `labelHi` out of Android forms and preserve its existing value when editing. For a new item, send the English label as the compatibility value when no legacy value exists. [Shared expense configuration schema](../shared/src/config.ts)
 
@@ -5832,13 +5832,13 @@ Android shows one enabled toggle and one required English label per base categor
 
 5 editable setting toggles, each prefilled, with no mandatory typed input. This screen edits Request-form fields.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Bill photo | Shown / Hidden button | Setting | Current or inherited | Used for single-photo allowance when extra photos are hidden. |
-| Extra photos | Shown / Hidden button | Setting | Current or inherited | Allows the request photo group up to three images. |
-| Remark | Shown / Hidden button | Setting | Current or inherited | Shows the Remark textarea. |
-| Voice note | Shown / Hidden button | Setting | Current or inherited | Stored configuration; no voice control is mounted in the current expense request form. |
-| Vendor | Shown / Hidden button | Setting | Current or inherited | Controls the payment source and eligible Shop picker. |
+| Label        | Control               | Requirement | Initial value or placeholder | Options, conditions and validation                                                     |
+| ------------ | --------------------- | ----------- | ---------------------------- | -------------------------------------------------------------------------------------- |
+| Bill photo   | Shown / Hidden button | Setting     | Current or inherited         | Used for single-photo allowance when extra photos are hidden.                          |
+| Extra photos | Shown / Hidden button | Setting     | Current or inherited         | Allows the request photo group up to three images.                                     |
+| Remark       | Shown / Hidden button | Setting     | Current or inherited         | Shows the Remark textarea.                                                             |
+| Voice note   | Shown / Hidden button | Setting     | Current or inherited         | Stored configuration; no voice control is mounted in the current expense request form. |
+| Vendor       | Shown / Hidden button | Setting     | Current or inherited         | Controls the payment source and eligible Shop picker.                                  |
 
 <a id="form-set-form-config"></a>
 
@@ -5854,10 +5854,10 @@ Android shows one enabled toggle and one required English label per base categor
 
 Each route edits the following controls per field. Expense (direct entry) 8 editable (Bill photo, Extra photos, Remark, Vendor); Expense request (worker/driver) 10 editable (Bill photo, Extra photos, Remark, Voice note, Vendor); Fuel 4 editable (Receipt photo, Odometer reading); Vehicle damage 4 editable (Photos, Note); Progress 2 editable (Photo); Material entry 4 editable (Photo, Remark); Complaint 2 editable (Photos); Vehicle switch 2 editable (Note).
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Shown / Hidden | Two-state button | Optional setting | Shown or existing | Changes visible Boolean. |
-| Required / Optional | Two-state button | Optional setting | Optional or existing | Changes required Boolean. |
+| Label               | Control          | Requirement      | Initial value or placeholder | Options, conditions and validation |
+| ------------------- | ---------------- | ---------------- | ---------------------------- | ---------------------------------- |
+| Shown / Hidden      | Two-state button | Optional setting | Shown or existing            | Changes visible Boolean.           |
+| Required / Optional | Two-state button | Optional setting | Optional or existing         | Changes required Boolean.          |
 
 <a id="form-set-contact"></a>
 
@@ -5871,11 +5871,11 @@ Each route edits the following controls per field. Expense (direct entry) 8 edit
 
 N rows × 3 editable inputs, with a defaulted required Kind and required Label and Phone per row. Empty state has no row inputs. Add contact and Remove update the draft.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Kind | Dropdown | Required with default | Default/existing kind | Police, Ambulance, Hospital, Fire, Site office, Other. |
-| Label | Text | Required | Blank or existing | Contact display name; enter a label. |
-| Phone | Telephone | Required | Blank or existing | Valid phone required. “Enter a valid phone number.” |
+| Label | Control   | Requirement           | Initial value or placeholder | Options, conditions and validation                     |
+| ----- | --------- | --------------------- | ---------------------------- | ------------------------------------------------------ |
+| Kind  | Dropdown  | Required with default | Default/existing kind        | Police, Ambulance, Hospital, Fire, Site office, Other. |
+| Label | Text      | Required              | Blank or existing            | Contact display name; enter a label.                   |
+| Phone | Telephone | Required              | Blank or existing            | Valid phone required. “Enter a valid phone number.”    |
 
 <a id="form-support-raise"></a>
 
@@ -5889,11 +5889,11 @@ N rows × 3 editable inputs, with a defaulted required Kind and required Label a
 
 A/S/D/W 2 required + 1 optional when photos enabled. M via My complaints has 1 required + 1 optional and fixed Owner target. Owner views/handles inbox. Resolve and delete/withdraw are zero-field actions, visible according to status and ownership.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Send to | Choice buttons | Required with default | Site Manager | Site Manager, Owner only (private); Site Manager's own target is fixed Owner and selector hidden. |
-| What happened? | Textarea | Required | Blank | Trim, nonempty. Server scopes site/addressee, row gets sequential complaint number and OPEN status. |
-| Photos | Image group | Optional, conditional | Empty | Up to 4 with photos enabled. |
+| Label          | Control        | Requirement           | Initial value or placeholder | Options, conditions and validation                                                                  |
+| -------------- | -------------- | --------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| Send to        | Choice buttons | Required with default | Site Manager                 | Site Manager, Owner only (private); Site Manager's own target is fixed Owner and selector hidden.   |
+| What happened? | Textarea       | Required              | Blank                        | Trim, nonempty. Server scopes site/addressee, row gets sequential complaint number and OPEN status. |
+| Photos         | Image group    | Optional, conditional | Empty                        | Up to 4 with photos enabled.                                                                        |
 
 Observed English control attributes
 
@@ -5915,8 +5915,8 @@ Observed English control attributes
 
 1 optional criteria input; must be populated to search. The search and form in My complaints are independent.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
+| Label          | Control    | Requirement      | Initial value or placeholder                  | Options, conditions and validation                                            |
+| -------------- | ---------- | ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
 | Find by number | Digit text | Required to find | Blank; number shown in complaint confirmation | Uses the numbered complaint ID, scope remains inbox/tab. Find button submits. |
 
 Observed English control attributes
@@ -5935,10 +5935,10 @@ Observed English control attributes
 
 2 required, both blank. Offered only for eligible linked people with both guardian values empty. Once saved, profile shows values as read-only and directs the user to Site Manager/Owner for changes.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Guardian name | Text | Required | Current / blank | Trim and require nonempty. |
-| Guardian mobile | Telephone | Required | Current / blank | Validate and normalize. |
+| Label           | Control   | Requirement | Initial value or placeholder | Options, conditions and validation |
+| --------------- | --------- | ----------- | ---------------------------- | ---------------------------------- |
+| Guardian name   | Text      | Required    | Current / blank              | Trim and require nonempty.         |
+| Guardian mobile | Telephone | Required    | Current / blank              | Validate and normalize.            |
 
 <a id="form-gallery-filter"></a>
 
@@ -5952,11 +5952,11 @@ Observed English control attributes
 
 Site where available, date range and source when rendered. Gallery is hidden or empty if media policies/data disallow viewing.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker | Optional, conditional | All sites | Owner accessible site options; SM and supervisor scoped. |
-| Date range | Choice chips | Optional | Default window | Gallery window chips. |
-| Source | Choice chips | Optional | Everything | Everything, Progress, Money & bills, Complaints & damage. |
+| Label      | Control      | Requirement           | Initial value or placeholder | Options, conditions and validation                        |
+| ---------- | ------------ | --------------------- | ---------------------------- | --------------------------------------------------------- |
+| Site       | Picker       | Optional, conditional | All sites                    | Owner accessible site options; SM and supervisor scoped.  |
+| Date range | Choice chips | Optional              | Default window               | Gallery window chips.                                     |
+| Source     | Choice chips | Optional              | Everything                   | Everything, Progress, Money & bills, Complaints & damage. |
 
 <a id="form-fuel-flag-filter"></a>
 
@@ -5970,9 +5970,9 @@ Site where available, date range and source when rendered. Gallery is hidden or 
 
 1 optional date range chooser.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Choice buttons | Optional | Today | Today, Yesterday, Last 7 days, Last 30 days. |
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation           |
+| ---------- | -------------- | ----------- | ---------------------------- | -------------------------------------------- |
+| Date range | Choice buttons | Optional    | Today                        | Today, Yesterday, Last 7 days, Last 30 days. |
 
 <a id="form-fleet-vcr-filter"></a>
 
@@ -5986,10 +5986,10 @@ Site where available, date range and source when rendered. Gallery is hidden or 
 
 One status input plus an Owner site picker when available.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Picker | Optional, conditional | Default site/all | Company sites for Owner. |
-| Status | Choice buttons | Optional | Pending | Pending, Approved, Rejected, All. |
+| Label  | Control        | Requirement           | Initial value or placeholder | Options, conditions and validation |
+| ------ | -------------- | --------------------- | ---------------------------- | ---------------------------------- |
+| Site   | Picker         | Optional, conditional | Default site/all             | Company sites for Owner.           |
+| Status | Choice buttons | Optional              | Pending                      | Pending, Approved, Rejected, All.  |
 
 <a id="form-people-login-filter"></a>
 
@@ -6003,9 +6003,9 @@ One status input plus an Owner site picker when available.
 
 One optional selection.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Site | Choice tabs | Optional | All | All plus accessible sites. |
+| Label | Control     | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ----- | ----------- | ----------- | ---------------------------- | ---------------------------------- |
+| Site  | Choice tabs | Optional    | All                          | All plus accessible sites.         |
 
 <a id="form-notif-filter"></a>
 
@@ -6019,9 +6019,9 @@ One optional selection.
 
 One optional selection.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Status | Choice chips | Optional | All | All, Unread, Needs action, with counts when present. |
+| Label  | Control      | Requirement | Initial value or placeholder | Options, conditions and validation                   |
+| ------ | ------------ | ----------- | ---------------------------- | ---------------------------------------------------- |
+| Status | Choice chips | Optional    | All                          | All, Unread, Needs action, with counts when present. |
 
 <a id="form-site-record-filter"></a>
 
@@ -6035,10 +6035,10 @@ One optional selection.
 
 2 optional browsing controls, each defaulted. Both stay on the site detail URL.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date window | Choice tabs | Optional | 7 days | 7 days and 30 days. |
-| Records | Choice tabs | Optional | Expenses | Expenses, Progress, Fuel. |
+| Label       | Control     | Requirement | Initial value or placeholder | Options, conditions and validation |
+| ----------- | ----------- | ----------- | ---------------------------- | ---------------------------------- |
+| Date window | Choice tabs | Optional    | 7 days                       | 7 days and 30 days.                |
+| Records     | Choice tabs | Optional    | Expenses                     | Expenses, Progress, Fuel.          |
 
 <a id="form-people-detail-filter"></a>
 
@@ -6052,10 +6052,9 @@ One optional selection.
 
 1 optional date-range group. Read-only totals and day drilldown are excluded from the editable count.
 
-| Label | Control | Requirement | Initial value or placeholder | Options, conditions and validation |
-|---|---|---|---|---|
-| Date range | Preset choices | Optional | Today | Available date windows from DatePresets. The same selection scopes the person drill-down and linked lists. |
-
+| Label      | Control        | Requirement | Initial value or placeholder | Options, conditions and validation                                                                         |
+| ---------- | -------------- | ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Date range | Preset choices | Optional    | Today                        | Available date windows from DatePresets. The same selection scopes the person drill-down and linked lists. |
 
 ## Verification findings and remaining gaps
 

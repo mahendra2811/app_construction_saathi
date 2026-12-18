@@ -8,8 +8,8 @@
  *
  * PURE — spec'd in search.spec.ts.
  */
-import { CATEGORY_LABELS } from '../constants';
-import type { Calculator } from '../types';
+import { CATEGORY_LABELS } from "../constants";
+import type { Calculator } from "../types";
 
 /** Higher is better. 0 = no match. */
 export function scoreCalculator(calc: Calculator, query: string): number {
@@ -41,7 +41,8 @@ function scoreTerm(calc: Calculator, term: string): number {
   }
   const cat = CATEGORY_LABELS[calc.category];
   if (cat.en.toLowerCase().includes(term) || cat.hi.includes(term)) return 10;
-  if ((calc.useEn ?? '').toLowerCase().includes(term) || (calc.useHi ?? '').includes(term)) return 8;
+  if ((calc.useEn ?? "").toLowerCase().includes(term) || (calc.useHi ?? "").includes(term))
+    return 8;
   return 0;
 }
 

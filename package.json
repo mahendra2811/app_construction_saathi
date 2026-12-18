@@ -7,6 +7,8 @@
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint app src scripts --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "build:check": "expo export --platform android",
@@ -52,6 +54,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.3",
     "supabase": "^2.121.0",
     "typescript": "~6.0.3"
   },

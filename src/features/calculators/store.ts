@@ -38,7 +38,7 @@ async function storeDb() {
   database ??= (async () => {
     const db = await SQLite.openDatabaseAsync("calculator-preferences.db");
     await db.execAsync(
-      "PRAGMA journal_mode = WAL; CREATE TABLE IF NOT EXISTS calculator_state (user_id TEXT PRIMARY KEY NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
+      "PRAGMA journal_mode = WAL; CREATE TABLE IF NOT EXISTS calculator_state (user_id TEXT PRIMARY KEY NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
     );
     return db;
   })();
@@ -48,7 +48,7 @@ export async function readCalculatorStore(userId: string): Promise<CalculatorSto
   const db = await storeDb();
   const row = await db.getFirstAsync<{ state_json: string }>(
     "SELECT state_json FROM calculator_state WHERE user_id=?",
-    userId
+    userId,
   );
   if (!row) return emptyCalculatorStore;
   try {
@@ -65,14 +65,14 @@ export async function readCalculatorStore(userId: string): Promise<CalculatorSto
         parsed.unitPrefs && typeof parsed.unitPrefs === "object"
           ? Object.fromEntries(
               Object.entries(parsed.unitPrefs).filter(
-                (entry): entry is [string, string] => typeof entry[1] === "string"
-              )
+                (entry): entry is [string, string] => typeof entry[1] === "string",
+              ),
             )
           : {},
       history: Array.isArray(parsed.history)
         ? parsed.history
             .filter((x): x is SavedCalculation =>
-              Boolean(x && typeof x.id === "string" && typeof x.calcId === "string" && x.state)
+              Boolean(x && typeof x.id === "string" && typeof x.calcId === "string" && x.state),
             )
             .slice(0, 50)
         : [],
@@ -86,6 +86,6 @@ export async function writeCalculatorStore(userId: string, state: CalculatorStor
   await db.runAsync(
     "INSERT INTO calculator_state(user_id,state_json,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET state_json=excluded.state_json,updated_at=CURRENT_TIMESTAMP",
     userId,
-    JSON.stringify(state)
+    JSON.stringify(state),
   );
 }

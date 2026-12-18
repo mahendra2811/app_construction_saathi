@@ -117,9 +117,13 @@ export function CompanyAdmin({
   if (!snapshot.data)
     return (
       <Screen title="Company admin" onBack={onBack} refresh={queryRefresh(snapshot)}>
-        {snapshot.error ? <Copy error>{snapshot.error.message}</Copy>
-          : snapshot.isPaused ? <Copy>Reconnect to load company administration.</Copy>
-          : <Loading label="Loading company administration" skeleton />}
+        {snapshot.error ? (
+          <Copy error>{snapshot.error.message}</Copy>
+        ) : snapshot.isPaused ? (
+          <Copy>Reconnect to load company administration.</Copy>
+        ) : (
+          <Loading label="Loading company administration" skeleton />
+        )}
       </Screen>
     );
 
@@ -139,7 +143,9 @@ export function CompanyAdmin({
   if (editingContacts)
     return <SiteContactsSettings workspace={workspace} onBack={() => setEditingContacts(false)} />;
   if (editingForms)
-    return <FormConfigurationSettings workspace={workspace} onBack={() => setEditingForms(false)} />;
+    return (
+      <FormConfigurationSettings workspace={workspace} onBack={() => setEditingForms(false)} />
+    );
 
   function start(next: Form) {
     action.resetFeedback();
@@ -174,8 +180,8 @@ export function CompanyAdmin({
           "money",
           "report-sites",
         ].map((area) =>
-          cache.invalidateQueries({ queryKey: area === "report-sites" ? [area] : [area, account] })
-        )
+          cache.invalidateQueries({ queryKey: area === "report-sites" ? [area] : [area, account] }),
+        ),
       );
       setForm(undefined);
       setReview(undefined);
@@ -432,7 +438,7 @@ export function CompanyAdmin({
                               "weeklyOff",
                               days.includes(index)
                                 ? days.filter((value) => value !== index)
-                                : [...days, index]
+                                : [...days, index],
                             )
                           }
                         />
@@ -592,9 +598,9 @@ export function CompanyAdmin({
                 ...new Map(
                   data.grants
                     .filter(
-                      (grant) => grant.active && (!grant.siteId || grant.siteId === values.siteId)
+                      (grant) => grant.active && (!grant.siteId || grant.siteId === values.siteId),
                     )
-                    .map((grant) => [grant.userId, grant])
+                    .map((grant) => [grant.userId, grant]),
                 ).values(),
               ].map((grant) => (
                 <Button
@@ -921,7 +927,7 @@ export function CompanyAdmin({
                     start({ kind: "grant", values: { userId: grant.userId, siteId: defaultSite } })
                   }
                 />
-              )
+              ),
             )}
           </Panel>
         </>

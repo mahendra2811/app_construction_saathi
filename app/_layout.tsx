@@ -16,7 +16,7 @@ const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, 
 
 focusManager.setEventListener((setFocused) => {
   const subscription = AppState.addEventListener("change", (state) =>
-    setFocused(state === "active")
+    setFocused(state === "active"),
   );
   return () => subscription.remove();
 });

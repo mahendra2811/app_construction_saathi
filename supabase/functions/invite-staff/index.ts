@@ -3,7 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 Deno.serve(async (request) => {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const authorization = request.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return Response.json({ message: "Sign in to send an invitation." }, { status: 401 });
+  if (!authorization?.startsWith("Bearer "))
+    return Response.json({ message: "Sign in to send an invitation." }, { status: 401 });
 
   const address = Deno.env.get("INVITE_MAILPIT_URL");
   const resendKey = Deno.env.get("INVITE_RESEND_API_KEY");
@@ -32,7 +33,10 @@ Deno.serve(async (request) => {
       p_site: body.site ?? null,
     });
     if (error) {
-      return Response.json({ message: error.message }, { status: error.code === "42501" ? 403 : 400 });
+      return Response.json(
+        { message: error.message },
+        { status: error.code === "42501" ? 403 : 400 },
+      );
     }
 
     link.searchParams.set("token", data.token);
@@ -45,18 +49,27 @@ Deno.serve(async (request) => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             From: { Email: "local-invitations@example.test", Name: "Construction Saathi" },
-            To: [{ Email: data.email }], Subject: subject, Text: text,
+            To: [{ Email: data.email }],
+            Subject: subject,
+            Text: text,
           }),
           signal: deadline,
         })
       : await fetch("https://api.resend.com/emails", {
           method: "POST",
-          headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json", "Idempotency-Key": `staff-invite-${data.id}` },
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `staff-invite-${data.id}`,
+          },
           body: JSON.stringify({ from: sender, to: [data.email], subject, text }),
           signal: deadline,
         });
     if (!delivery.ok) {
-      return Response.json({ message: "The email could not be delivered. Try again or use the share option." }, { status: 502 });
+      return Response.json(
+        { message: "The email could not be delivered. Try again or use the share option." },
+        { status: 502 },
+      );
     }
     return Response.json({ sent: true });
   } catch {

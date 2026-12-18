@@ -162,12 +162,12 @@ npx eas project:info
 
 The checked-in EAS profiles are:
 
-| Profile | App ID | Artifact | Use |
-| --- | --- | --- | --- |
-| `development` | `com.pooniya.constructionsaathi.development` | Development client APK | Metro and native development |
-| `preview` | `com.pooniya.constructionsaathi.preview` | APK | Hosted staging and direct installs |
-| `production-apk` | `com.pooniya.constructionsaathi` | Production-signed APK | Direct installation of the production package |
-| `production` | `com.pooniya.constructionsaathi` | AAB | Google Play upload |
+| Profile          | App ID                                       | Artifact               | Use                                           |
+| ---------------- | -------------------------------------------- | ---------------------- | --------------------------------------------- |
+| `development`    | `com.pooniya.constructionsaathi.development` | Development client APK | Metro and native development                  |
+| `preview`        | `com.pooniya.constructionsaathi.preview`     | APK                    | Hosted staging and direct installs            |
+| `production-apk` | `com.pooniya.constructionsaathi`             | Production-signed APK  | Direct installation of the production package |
+| `production`     | `com.pooniya.constructionsaathi`             | AAB                    | Google Play upload                            |
 
 Build a development client or hosted preview APK:
 

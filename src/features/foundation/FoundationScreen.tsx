@@ -219,7 +219,7 @@ export function FoundationScreen() {
     setMessage("");
     void action()
       .catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setError(reason instanceof Error ? reason.message : String(reason)),
       )
       .finally(() => {
         submitting.current = false;
@@ -278,18 +278,25 @@ export function FoundationScreen() {
     enabled: Boolean(user) && mode !== "reset",
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspaces").abortSignal(signal);
-      if (result.error) throw Object.assign(new Error(result.error.message), { transportFailure: result.status === 0 && !result.error.code });
+      if (result.error)
+        throw Object.assign(new Error(result.error.message), {
+          transportFailure: result.status === 0 && !result.error.code,
+        });
       return result.data as Workspace[];
     },
   });
   useEffect(() => {
     if (!user || !workspaces.data) return;
     let active = true;
-    void migrateLegacyDraftsForAccount(user, workspaces.data.map((workspace) => workspace.grant_id)).catch(
-      (reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Could not migrate saved drafts to Supabase.");
-      },
-    );
+    void migrateLegacyDraftsForAccount(
+      user,
+      workspaces.data.map((workspace) => workspace.grant_id),
+    ).catch((reason: unknown) => {
+      if (active)
+        setError(
+          reason instanceof Error ? reason.message : "Could not migrate saved drafts to Supabase.",
+        );
+    });
     return () => {
       active = false;
     };
@@ -314,7 +321,10 @@ export function FoundationScreen() {
     enabled: Boolean(chosen) && mode !== "choose" && !invite,
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspace_home", { p_grant: selection }).abortSignal(signal);
-      if (result.error) throw Object.assign(new Error(result.error.message), { transportFailure: result.status === 0 && !result.error.code });
+      if (result.error)
+        throw Object.assign(new Error(result.error.message), {
+          transportFailure: result.status === 0 && !result.error.code,
+        });
       return result.data as HomeData;
     },
   });
@@ -481,20 +491,29 @@ export function FoundationScreen() {
   if (session === undefined)
     return (
       <Screen title="Construction Saathi">
-        {sessionSlow ? <>
-          <Copy>{error || "Checking your sign-in is taking longer than expected."}</Copy>
-          <Button title="Try again" busy={busy} onPress={() => run(async () => {
-            const { data, error: authError } = await db().auth.getSession();
-            if (authError) throw authError;
-            setSession(data.session);
-          })} />
-        </> : <Loading label="Restoring your session" />}
+        {sessionSlow ? (
+          <>
+            <Copy>{error || "Checking your sign-in is taking longer than expected."}</Copy>
+            <Button
+              title="Try again"
+              busy={busy}
+              onPress={() =>
+                run(async () => {
+                  const { data, error: authError } = await db().auth.getSession();
+                  if (authError) throw authError;
+                  setSession(data.session);
+                })
+              }
+            />
+          </>
+        ) : (
+          <Loading label="Restoring your session" />
+        )}
       </Screen>
     );
 
   const openPublicHelp = () => setPublicHelp(true);
-  if (publicHelp)
-    return <Support onBack={() => setPublicHelp(false)} />;
+  if (publicHelp) return <Support onBack={() => setPublicHelp(false)} />;
 
   if (mode === "check")
     return (
@@ -639,7 +658,7 @@ export function FoundationScreen() {
         workspace={chosen}
         onBack={() => changeMode(user && homeShortcut !== "help" ? "settings" : "welcome")}
         onDeletion={user ? () => changeMode("delete-account") : undefined}
-      />
+      />,
     );
 
   if (mode === "delete-account" && user)
@@ -655,7 +674,7 @@ export function FoundationScreen() {
             setMode("welcome");
           }
         }}
-      />
+      />,
     );
 
   if (!session) {
@@ -715,7 +734,9 @@ export function FoundationScreen() {
               />
             </View>
           </View>
-        ) : useCode ? null : passwordField}
+        ) : useCode ? null : (
+          passwordField
+        )}
         {feedback}
         <Button
           title={signup ? "Create account" : useCode ? "Send code" : "Log in"}
@@ -809,7 +830,11 @@ export function FoundationScreen() {
   if (workspaces.isPending || storedWorkspace.isPending)
     return (
       <Screen title="Checking access">
-        {workspaces.isPaused ? <Copy>Reconnect to check workspace access.</Copy> : <Loading label="Checking workspace access" skeleton />}
+        {workspaces.isPaused ? (
+          <Copy>Reconnect to check workspace access.</Copy>
+        ) : (
+          <Loading label="Checking workspace access" skeleton />
+        )}
       </Screen>
     );
   if (workspaces.error && !(workspaces.data && isTransportFailure(workspaces.error)))
@@ -896,23 +921,37 @@ export function FoundationScreen() {
           setActivityLink(undefined);
           changeMode("notifications");
         }}
-      />
+      />,
     );
   }
 
   if (!options.length && mode !== "company-create") {
     const profileName = session.user.user_metadata.name;
-    const accountName = typeof profileName === "string" && profileName.trim()
-      ? profileName.trim()
-      : "Your account";
+    const accountName =
+      typeof profileName === "string" && profileName.trim() ? profileName.trim() : "Your account";
     return (
-      <Screen appearance="entry" title="No company access" onBack={() => run(logOut)} navigationDisabled={busy} onHelp={openPublicHelp}>
+      <Screen
+        appearance="entry"
+        title="No company access"
+        onBack={() => run(logOut)}
+        navigationDisabled={busy}
+        onHelp={openPublicHelp}
+      >
         <Panel title={accountName} category="people">
           {session.user.email ? <Copy>{session.user.email}</Copy> : null}
-          <Button title="Sign out" variant="text" icon="sign-out" disabled={busy} onPress={() => run(logOut)} />
+          <Button
+            title="Sign out"
+            variant="text"
+            icon="sign-out"
+            disabled={busy}
+            onPress={() => run(logOut)}
+          />
         </Panel>
         <Copy>This account doesn’t have access to a company yet.</Copy>
-        <Copy>Create a company for your firm to get started. If your firm already has a workspace, ask its owner to invite this email.</Copy>
+        <Copy>
+          Create a company for your firm to get started. If your firm already has a workspace, ask
+          its owner to invite this email.
+        </Copy>
         {feedback}
         <Button
           title="Create your company"
@@ -931,8 +970,17 @@ export function FoundationScreen() {
 
   if (!options.length && mode === "company-create")
     return (
-      <Screen appearance="entry" title="Set up your company" onBack={() => changeMode("welcome")} navigationDisabled={busy} onHelp={openPublicHelp}>
-        <Copy>Choose your firm’s name and a unique company username. Company names can be shared; usernames identify your company.</Copy>
+      <Screen
+        appearance="entry"
+        title="Set up your company"
+        onBack={() => changeMode("welcome")}
+        navigationDisabled={busy}
+        onHelp={openPublicHelp}
+      >
+        <Copy>
+          Choose your firm’s name and a unique company username. Company names can be shared;
+          usernames identify your company.
+        </Copy>
         <Field
           label="Company name"
           value={name}
@@ -957,7 +1005,12 @@ export function FoundationScreen() {
           onChangeText={(value) => {
             setError("");
             setCompanyUsernameEdited(true);
-            setCompanyUsername(value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32));
+            setCompanyUsername(
+              value
+                .toLowerCase()
+                .replace(/[^a-z0-9-]/g, "")
+                .slice(0, 32),
+            );
           }}
         />
         {feedback}
@@ -970,7 +1023,10 @@ export function FoundationScreen() {
             run(async () => {
               const companyName = name.trim();
               const username = companyUsername.trim();
-              if (operation.current?.name !== companyName || operation.current?.username !== username)
+              if (
+                operation.current?.name !== companyName ||
+                operation.current?.username !== username
+              )
                 operation.current = { name: companyName, username, id: Crypto.randomUUID() };
               const result = await db().rpc("create_company", {
                 p_name: companyName,
@@ -987,7 +1043,14 @@ export function FoundationScreen() {
     );
 
   if (!chosen || mode === "choose") {
-    const companies = [...new Map(options.map((item) => [item.company_id, { name: item.company_name, username: item.company_username }]))];
+    const companies = [
+      ...new Map(
+        options.map((item) => [
+          item.company_id,
+          { name: item.company_name, username: item.company_username },
+        ]),
+      ),
+    ];
     const companyId = company ?? (companies.length === 1 ? companies[0]?.[0] : undefined);
     const inCompany = options.filter((item) => item.company_id === companyId);
     const roles = [...new Set(inCompany.map((item) => item.role))];
@@ -1057,7 +1120,11 @@ export function FoundationScreen() {
   if (!home.data)
     return (
       <Screen title="Loading workspace">
-        {home.isPaused ? <Copy>Reconnect to load this workspace.</Copy> : <Loading label="Loading workspace" skeleton />}
+        {home.isPaused ? (
+          <Copy>Reconnect to load this workspace.</Copy>
+        ) : (
+          <Loading label="Loading workspace" skeleton />
+        )}
       </Screen>
     );
 
@@ -1075,7 +1142,7 @@ export function FoundationScreen() {
           setStaffSite(item?.siteId ?? undefined);
           changeMode("invite");
         }}
-      />
+      />,
     );
 
   if (
@@ -1091,7 +1158,7 @@ export function FoundationScreen() {
         workspace={chosen}
         onBack={() => changeMode("welcome")}
         onNavigate={changeMode}
-      />
+      />,
     );
   }
 
@@ -1120,7 +1187,7 @@ export function FoundationScreen() {
           vehicle: home.data.vehicle?.id,
         }}
         onBack={() => changeMode("welcome")}
-      />
+      />,
     );
   }
   if (user && mode === "money") {
@@ -1147,7 +1214,7 @@ export function FoundationScreen() {
           site: home.data.siteCount === 1 ? home.data.siteProgress?.[0]?.id : undefined,
         }}
         onBack={() => changeMode("welcome")}
-      />
+      />,
     );
   }
 
@@ -1158,17 +1225,28 @@ export function FoundationScreen() {
         account={user}
         workspace={chosen}
         onBack={() => changeMode("welcome")}
-      />
+      />,
     );
   if (mode === "reports" && ["owner", "site_manager", "accountant"].includes(chosen.role)) {
     return inWorkspace(
-      <Reports key={chosen.grant_id} workspace={chosen} onBack={() => changeMode("welcome")} />
+      <Reports key={chosen.grant_id} workspace={chosen} onBack={() => changeMode("welcome")} />,
     );
   }
 
   if (mode === "calculators" && user) {
-    const calcRole = ({owner:"OWNER",site_manager:"SITE_MANAGER",accountant:"ACCOUNTANT",supervisor:"SUPERVISOR",driver:"DRIVER",worker:"WORKER"} as const)[chosen.role];
-    return inWorkspace(<Calculators role={calcRole} account={user} onBack={() => changeMode("welcome")} />);
+    const calcRole = (
+      {
+        owner: "OWNER",
+        site_manager: "SITE_MANAGER",
+        accountant: "ACCOUNTANT",
+        supervisor: "SUPERVISOR",
+        driver: "DRIVER",
+        worker: "WORKER",
+      } as const
+    )[chosen.role];
+    return inWorkspace(
+      <Calculators role={calcRole} account={user} onBack={() => changeMode("welcome")} />,
+    );
   }
 
   if (mode === "insights" && ["owner", "site_manager"].includes(chosen.role)) {
@@ -1178,7 +1256,7 @@ export function FoundationScreen() {
         workspace={chosen}
         onBack={() => changeMode("welcome")}
         onOpen={(destination) => changeMode(destination)}
-      />
+      />,
     );
   }
 
@@ -1188,7 +1266,7 @@ export function FoundationScreen() {
         account={user}
         workspace={chosen}
         onBack={() => changeMode(homeShortcut === "profile" ? "welcome" : "settings")}
-      />
+      />,
     );
 
   if (mode === "settings")
@@ -1211,7 +1289,13 @@ export function FoundationScreen() {
           ) : null}
         </Panel>
         <Panel title="Account">
-          {user ? <Copy>{session.user.user_metadata.name?.toString().trim() || session.user.email || "Signed in"}</Copy> : null}
+          {user ? (
+            <Copy>
+              {session.user.user_metadata.name?.toString().trim() ||
+                session.user.email ||
+                "Signed in"}
+            </Copy>
+          ) : null}
           <Copy>@{chosen.company_username}</Copy>
           <SectionLink
             title="Profile"
@@ -1224,7 +1308,9 @@ export function FoundationScreen() {
               title="Privacy and ad choices"
               category="people"
               icon="lock-simple"
-              onPress={() => { void ads.showPrivacyOptions(); }}
+              onPress={() => {
+                void ads.showPrivacyOptions();
+              }}
             />
           ) : null}
           <SectionLink
@@ -1233,10 +1319,16 @@ export function FoundationScreen() {
             icon="lock-simple"
             onPress={() => changeMode("help")}
           />
-          <Button title="Sign out" variant="text" icon="sign-out" disabled={busy} onPress={() => run(logOut)} />
+          <Button
+            title="Sign out"
+            variant="text"
+            icon="sign-out"
+            disabled={busy}
+            onPress={() => run(logOut)}
+          />
         </Panel>
         {feedback}
-      </Screen>
+      </Screen>,
     );
 
   if (mode === "site")
@@ -1370,7 +1462,7 @@ export function FoundationScreen() {
                   throw new Error(details.message ?? "Invitation email is unavailable.");
                 }
                 throw new Error(
-                  "Invitation email is unavailable. Try again or use the share option."
+                  "Invitation email is unavailable. Try again or use the share option.",
                 );
               }
               setMessage("Invitation email sent.");
@@ -1425,7 +1517,14 @@ export function FoundationScreen() {
       onSignOut={() => run(logOut)}
       onAction={navigateHomeAction}
       refresh={queryRefresh(home)}
-      feedback={<>{feedback}{home.error || workspaces.error ? <Copy error>Could not check for updates. Showing the last loaded workspace.</Copy> : null}</>}
-    />
+      feedback={
+        <>
+          {feedback}
+          {home.error || workspaces.error ? (
+            <Copy error>Could not check for updates. Showing the last loaded workspace.</Copy>
+          ) : null}
+        </>
+      }
+    />,
   );
 }

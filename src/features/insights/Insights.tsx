@@ -199,7 +199,7 @@ export function Insights({
       queryRpc<Summary>(
         "insights_summary",
         { p_grant: grant, p_site: siteId, p_from: from, p_to: to },
-        signal
+        signal,
       ),
   });
   const rollupQuery = useQuery({
@@ -215,7 +215,7 @@ export function Insights({
       queryRpc<SalaryBill>(
         "salary_bill",
         { p_grant: grant, p_site: siteId, p_from: from, p_to: to },
-        signal
+        signal,
       ),
   });
   const vendorQuery = useQuery({
@@ -225,7 +225,7 @@ export function Insights({
       queryRpc<VendorLedger>(
         "money_vendor_ledger",
         { p_grant: grant, p_site: siteId, p_vendor: vendorId },
-        signal
+        signal,
       ),
   });
   const data = summaryQuery.data;

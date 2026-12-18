@@ -41,7 +41,7 @@ export function SiteContactsSettings({
   const invalid =
     rows.length > 20 ||
     rows.some(
-      (row) => !row.label.trim() || row.label.trim().length > 100 || !phoneValid(row.phone)
+      (row) => !row.label.trim() || row.label.trim().length > 100 || !phoneValid(row.phone),
     );
   const change = (index: number, values: Partial<Contact>) => {
     action.resetFeedback();

@@ -1,5 +1,13 @@
 import { FlashList } from "@shopify/flash-list";
-import { createContext, useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
 import { useNetworkState } from "expo-network";
 import {
   ActivityIndicator,
@@ -80,30 +88,56 @@ function TopProgress({ label, progress }: { label?: string; progress?: number })
   useEffect(() => {
     if (!active) return;
     const timer = setTimeout(() => setVisible(true), 200);
-    return () => { clearTimeout(timer); setVisible(false); };
+    return () => {
+      clearTimeout(timer);
+      setVisible(false);
+    };
   }, [active]);
 
   const indeterminate = progress === undefined;
   useEffect(() => {
     if (!visible || reduceMotion || !indeterminate) return;
     position.setValue(0);
-    const animation = Animated.loop(Animated.timing(position, {
-      toValue: 1, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: true,
-    }));
+    const animation = Animated.loop(
+      Animated.timing(position, {
+        toValue: 1,
+        duration: 850,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }),
+    );
     animation.start();
     return () => animation.stop();
   }, [indeterminate, position, reduceMotion, visible]);
 
   if (!active || !visible) return null;
-  const percent = progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100);
+  const percent =
+    progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100);
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLiveRegion="polite" accessibilityLabel={label}
-      accessibilityValue={percent === undefined ? { text: "In progress" } : { min: 0, max: 100, now: percent }}
-      style={styles.progressTrack}>
-      <Animated.View style={[styles.progressFill, {
-        width: percent === undefined ? "32%" : `${percent}%`,
-        transform: [{ translateX: indeterminate && !reduceMotion ? Animated.multiply(position, width * 0.68) : 0 }],
-      }]} />
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={label}
+      accessibilityValue={
+        percent === undefined ? { text: "In progress" } : { min: 0, max: 100, now: percent }
+      }
+      style={styles.progressTrack}
+    >
+      <Animated.View
+        style={[
+          styles.progressFill,
+          {
+            width: percent === undefined ? "32%" : `${percent}%`,
+            transform: [
+              {
+                translateX:
+                  indeterminate && !reduceMotion ? Animated.multiply(position, width * 0.68) : 0,
+              },
+            ],
+          },
+        ]}
+      />
     </View>
   );
 }
@@ -161,10 +195,13 @@ export function Screen<Item extends { id: string }>({
     pullingLock.current = true;
     setRefreshError(false);
     if (pull) setPulling(true);
-    void refresh.onRefresh().catch(() => setRefreshError(true)).finally(() => {
-      pullingLock.current = false;
-      setPulling(false);
-    });
+    void refresh
+      .onRefresh()
+      .catch(() => setRefreshError(true))
+      .finally(() => {
+        pullingLock.current = false;
+        setPulling(false);
+      });
   }
   const auth = appearance === "auth";
   const entry = appearance === "entry";
@@ -230,33 +267,76 @@ export function Screen<Item extends { id: string }>({
   );
 
   const contentHidden = drawer || Boolean(discard);
-  const refreshControl = refresh ? <RefreshControl colors={[colors.primary]} refreshing={pulling}
-    enabled={!offline && !refresh.fetching && !contentHidden}
-    onRefresh={() => refreshScreen(true)} /> : undefined;
-  const scrollContent = <>
-    {auth ? (
-      <View style={styles.authBrand}>
-        <Image source={require("../../assets/brand/logo.webp")} style={styles.authLogo} resizeMode="contain" />
-        <Text style={styles.wordmark}>Construction Saathi</Text>
-      </View>
-    ) : null}
-    {entry && onBack ? (
-      <View style={styles.entryBack}>
-        <Button title="Back" icon="arrow-left" variant="text" disabled={navigationDisabled} onPress={() => navigate(onBack)} />
-      </View>
-    ) : null}
-    {!auth ? heading : null}
-    {refresh ? (
-      <Button title={refresh.fetching ? "Refreshing…" : refresh.failed && !refresh.updatedAt ? "Retry" : "Refresh"} variant="text"
-        busy={refresh.fetching && !pulling} disabled={offline || pulling || refresh.fetching}
-        onPress={() => refreshScreen()} />
-    ) : null}
-    {refresh?.updatedAt ? <Copy>Last updated {new Date(refresh.updatedAt).toLocaleString("en-IN", {
-      timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
-    })}</Copy> : null}
-    {refreshError && refresh?.failed !== false ? <Copy error>Could not refresh. Try again.</Copy> : null}
-    {auth ? <View style={styles.authCard}>{heading}{children}</View> : children}
-  </>;
+  const refreshControl = refresh ? (
+    <RefreshControl
+      colors={[colors.primary]}
+      refreshing={pulling}
+      enabled={!offline && !refresh.fetching && !contentHidden}
+      onRefresh={() => refreshScreen(true)}
+    />
+  ) : undefined;
+  const scrollContent = (
+    <>
+      {auth ? (
+        <View style={styles.authBrand}>
+          <Image
+            source={require("../../assets/brand/logo.webp")}
+            style={styles.authLogo}
+            resizeMode="contain"
+          />
+          <Text style={styles.wordmark}>Construction Saathi</Text>
+        </View>
+      ) : null}
+      {entry && onBack ? (
+        <View style={styles.entryBack}>
+          <Button
+            title="Back"
+            icon="arrow-left"
+            variant="text"
+            disabled={navigationDisabled}
+            onPress={() => navigate(onBack)}
+          />
+        </View>
+      ) : null}
+      {!auth ? heading : null}
+      {refresh ? (
+        <Button
+          title={
+            refresh.fetching
+              ? "Refreshing…"
+              : refresh.failed && !refresh.updatedAt
+                ? "Retry"
+                : "Refresh"
+          }
+          variant="text"
+          busy={refresh.fetching && !pulling}
+          disabled={offline || pulling || refresh.fetching}
+          onPress={() => refreshScreen()}
+        />
+      ) : null}
+      {refresh?.updatedAt ? (
+        <Copy>
+          Last updated{" "}
+          {new Date(refresh.updatedAt).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+        </Copy>
+      ) : null}
+      {refreshError && refresh?.failed !== false ? (
+        <Copy error>Could not refresh. Try again.</Copy>
+      ) : null}
+      {auth ? (
+        <View style={styles.authCard}>
+          {heading}
+          {children}
+        </View>
+      ) : (
+        children
+      )}
+    </>
+  );
   return (
     <SafeAreaView
       style={[styles.safe, nav && !form && styles.chromeSafe, entry && styles.entrySurface]}
@@ -335,7 +415,17 @@ export function Screen<Item extends { id: string }>({
         </View>
       ) : null}
       <View style={styles.progressSlot}>
-        <TopProgress label={pending ?? (!pulling && refresh?.fetching ? (refresh.updatedAt ? "Refreshing records" : "Loading records") : undefined)} progress={progress} />
+        <TopProgress
+          label={
+            pending ??
+            (!pulling && refresh?.fetching
+              ? refresh.updatedAt
+                ? "Refreshing records"
+                : "Loading records"
+              : undefined)
+          }
+          progress={progress}
+        />
       </View>
       {offline ? (
         <View style={styles.offline}>
@@ -349,24 +439,55 @@ export function Screen<Item extends { id: string }>({
         <View style={styles.confirmDiscard}>
           <Copy>Discard your unsaved changes?</Copy>
           <Button title="Keep editing" variant="secondary" onPress={() => setDiscard(null)} />
-          <Button title="Discard changes" variant="danger" onPress={() => { setDiscard(null); discard(); }} />
+          <Button
+            title="Discard changes"
+            variant="danger"
+            onPress={() => {
+              setDiscard(null);
+              discard();
+            }}
+          />
         </View>
       ) : null}
-      <KeyboardAvoidingView pointerEvents={discard ? "none" : "auto"} behavior="height" style={[styles.body, entry && styles.entrySurface]}>
+      <KeyboardAvoidingView
+        pointerEvents={discard ? "none" : "auto"}
+        behavior="height"
+        style={[styles.body, entry && styles.entrySurface]}
+      >
         {list ? (
-          <View key={title} style={styles.listViewport} accessibilityElementsHidden={contentHidden}
-            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}>
-            <FlashList data={list.data} keyExtractor={(item) => item.id}
-              keyboardShouldPersistTaps="handled" refreshControl={refreshControl}
+          <View
+            key={title}
+            style={styles.listViewport}
+            accessibilityElementsHidden={contentHidden}
+            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}
+          >
+            <FlashList
+              data={list.data}
+              keyExtractor={(item) => item.id}
+              keyboardShouldPersistTaps="handled"
+              refreshControl={refreshControl}
               ListHeaderComponent={<View style={styles.content}>{scrollContent}</View>}
-              ListFooterComponent={list.footer ? <View style={styles.content}>{list.footer}</View> : undefined}
-              renderItem={({ item }) => <View style={styles.listItem}>{list.renderItem(item)}</View>} />
+              ListFooterComponent={
+                list.footer ? <View style={styles.content}>{list.footer}</View> : undefined
+              }
+              renderItem={({ item }) => (
+                <View style={styles.listItem}>{list.renderItem(item)}</View>
+              )}
+            />
           </View>
         ) : (
-          <ScrollView key={title} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}
-            contentContainerStyle={[styles.content, auth && styles.authContent, entry && styles.entryContent]}
+          <ScrollView
+            key={title}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={refreshControl}
+            contentContainerStyle={[
+              styles.content,
+              auth && styles.authContent,
+              entry && styles.entryContent,
+            ]}
             accessibilityElementsHidden={contentHidden}
-            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}>
+            importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}
+          >
             {scrollContent}
           </ScrollView>
         )}
@@ -478,7 +599,13 @@ export function Button({
         locked && styles.disabled,
       ]}
     >
-      {busy ? <ActivityIndicator accessible={false} size="small" color={light ? colors.primaryDark : colors.surface} /> : icon ? (
+      {busy ? (
+        <ActivityIndicator
+          accessible={false}
+          size="small"
+          color={light ? colors.primaryDark : colors.surface}
+        />
+      ) : icon ? (
         <Icon name={icon} size={20} color={light ? colors.primaryDark : colors.surface} />
       ) : null}
       <Text style={[styles.buttonLabel, light && styles.secondaryLabel, text && styles.textLabel]}>
@@ -498,7 +625,12 @@ export function Field({
   secureTextEntry,
   ref,
   ...props
-}: TextInputProps & { label: string; error?: string; hint?: string; ref?: React.Ref<ComponentRef<typeof TextInput>> }) {
+}: TextInputProps & {
+  label: string;
+  error?: string;
+  hint?: string;
+  ref?: React.Ref<ComponentRef<typeof TextInput>>;
+}) {
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   return (
@@ -537,7 +669,15 @@ export function Field({
   );
 }
 
-export function Copy({ children, error = false, announce = false }: { children: ReactNode; error?: boolean; announce?: boolean }) {
+export function Copy({
+  children,
+  error = false,
+  announce = false,
+}: {
+  children: ReactNode;
+  error?: boolean;
+  announce?: boolean;
+}) {
   return (
     <Text
       accessibilityRole={error ? "alert" : undefined}
@@ -549,12 +689,26 @@ export function Copy({ children, error = false, announce = false }: { children: 
   );
 }
 
-export function Loading({ label = "Loading", skeleton = false }: { label?: string; skeleton?: boolean }) {
-  if (skeleton) return <View accessible accessibilityLabel={label} accessibilityRole="progressbar" style={styles.skeleton}>
-    <View style={styles.skeletonHeading} />
-    <View style={styles.skeletonRow} />
-    <View style={styles.skeletonRow} />
-  </View>;
+export function Loading({
+  label = "Loading",
+  skeleton = false,
+}: {
+  label?: string;
+  skeleton?: boolean;
+}) {
+  if (skeleton)
+    return (
+      <View
+        accessible
+        accessibilityLabel={label}
+        accessibilityRole="progressbar"
+        style={styles.skeleton}
+      >
+        <View style={styles.skeletonHeading} />
+        <View style={styles.skeletonRow} />
+        <View style={styles.skeletonRow} />
+      </View>
+    );
   return (
     <View style={styles.loading}>
       <ActivityIndicator accessibilityLabel={label} color={colors.primary} />
@@ -564,7 +718,13 @@ export function Loading({ label = "Loading", skeleton = false }: { label?: strin
 
 const styles = StyleSheet.create({
   listViewport: { flex: 1 },
-  listItem: { width: "100%", maxWidth: 704, alignSelf: "center", paddingHorizontal: 16, paddingBottom: 8 },
+  listItem: {
+    width: "100%",
+    maxWidth: 704,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
   progressSlot: { height: 3 },
   progressTrack: { height: 3, backgroundColor: colors.primaryTint, overflow: "hidden" },
   progressFill: { height: 3, backgroundColor: colors.primary },

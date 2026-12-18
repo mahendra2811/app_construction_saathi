@@ -42,6 +42,6 @@ export function categoriesFor(role: CalcRole): CalcCategory[] {
 export function visibleCalculators(role: CalcRole): Calculator[] {
   const order = categoriesFor(role);
   return ALL_CALCULATORS.filter(
-    (calc) => order.includes(calc.category) && (!calc.roles || calc.roles.includes(role))
+    (calc) => order.includes(calc.category) && (!calc.roles || calc.roles.includes(role)),
   ).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
 }

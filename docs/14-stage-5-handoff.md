@@ -59,14 +59,14 @@ After device acceptance and explicit upload authorization, upload the exact AAB 
 
 ## Data safety draft
 
-| Data in the app | Use and collection |
-| --- | --- |
-| Signup name, email, and account ID | Required for account authentication and workspace access. Supabase Auth processes credentials and emailed verification codes. |
-| Staff and vendor details | Used when an authorized user adds a member, guardian contact, vendor, or invitation. Contact fields vary by form. |
-| Site records, pay, expenses, cash movements, and vendor transactions | Recorded when a user submits the corresponding workflow. Visible according to the active company, site, and role. |
-| Evidence photos and vehicle documents | Optional uploads for the corresponding records, stored in private Supabase buckets. The device camera and document picker are used when requested. |
-| Excel exports | Generated from authorized data. The user can save a copy on the device or choose an app through the Android share sheet. |
-| Account deletion | In-app requests verify the current password and create an operator case. The website path requires publication and the configured public origin. |
+| Data in the app                                                      | Use and collection                                                                                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Signup name, email, and account ID                                   | Required for account authentication and workspace access. Supabase Auth processes credentials and emailed verification codes.                      |
+| Staff and vendor details                                             | Used when an authorized user adds a member, guardian contact, vendor, or invitation. Contact fields vary by form.                                  |
+| Site records, pay, expenses, cash movements, and vendor transactions | Recorded when a user submits the corresponding workflow. Visible according to the active company, site, and role.                                  |
+| Evidence photos and vehicle documents                                | Optional uploads for the corresponding records, stored in private Supabase buckets. The device camera and document picker are used when requested. |
+| Excel exports                                                        | Generated from authorized data. The user can save a copy on the device or choose an app through the Android share sheet.                           |
+| Account deletion                                                     | In-app requests verify the current password and create an operator case. The website path requires publication and the configured public origin.   |
 
 Verify provider handling, retention, and all SDK data flows against the production artifact before completing the declaration. [Google Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469)
 

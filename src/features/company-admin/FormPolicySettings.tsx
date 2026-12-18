@@ -65,7 +65,7 @@ export function FormPolicySettings({
       queryRpc<{ effective: ExpensePolicy; overrides: Partial<ExpensePolicy> }>(
         "form_policy_settings",
         { p_grant: workspace.grant_id, p_site: site || null },
-        signal
+        signal,
       ),
   });
   const values = draft ?? (result.data ? draftFrom(result.data.effective) : undefined);
@@ -81,8 +81,8 @@ export function FormPolicySettings({
       });
       await Promise.all(
         ["form-policy-settings", "expense-policy", "money", "fleet", "field-bootstrap"].map(
-          (area) => cache.invalidateQueries({ queryKey: [area, account] })
-        )
+          (area) => cache.invalidateQueries({ queryKey: [area, account] }),
+        ),
       );
       setDraft(undefined);
       setChecked(false);
@@ -104,13 +104,13 @@ export function FormPolicySettings({
     company &&
     values &&
     values.roleBackdateDays.supervisor?.trim() &&
-    !validDays(values.roleBackdateDays.supervisor)
+    !validDays(values.roleBackdateDays.supervisor),
   );
   const categoriesInvalid = Boolean(
     siteManager &&
     values &&
     (!values.categories.some((category) => category.enabled) ||
-      values.categories.some((category) => !category.name.trim()))
+      values.categories.some((category) => !category.name.trim())),
   );
 
   return (
@@ -213,7 +213,7 @@ export function FormPolicySettings({
                           values.roleBackdateDays[role].trim()
                             ? Number(values.roleBackdateDays[role])
                             : null,
-                        ])
+                        ]),
                       ),
                     });
                   }}
@@ -267,7 +267,7 @@ export function FormPolicySettings({
                   onChangeText={(value) =>
                     change({
                       categories: values.categories.map((item) =>
-                        item.id === category.id ? { ...item, name: value } : item
+                        item.id === category.id ? { ...item, name: value } : item,
                       ),
                     })
                   }
@@ -281,7 +281,7 @@ export function FormPolicySettings({
                   onPress={() =>
                     change({
                       categories: values.categories.map((item) =>
-                        item.id === category.id ? { ...item, enabled: !item.enabled } : item
+                        item.id === category.id ? { ...item, enabled: !item.enabled } : item,
                       ),
                     })
                   }
@@ -311,7 +311,7 @@ export function FormPolicySettings({
                   values.subcategories.some(
                     (item) =>
                       item.category === parent &&
-                      item.name.toLowerCase() === subcategory.trim().toLowerCase()
+                      item.name.toLowerCase() === subcategory.trim().toLowerCase(),
                   )
                 }
                 onPress={() => {

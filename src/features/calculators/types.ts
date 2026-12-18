@@ -19,7 +19,7 @@
  * `compute`, and anything priced off them is priced off the ceiled number. The display
  * layer only formats — it never rounds a quantity into existence.
  */
-export type CalcRole = 'OWNER'|'SITE_MANAGER'|'ACCOUNTANT'|'SUPERVISOR'|'DRIVER'|'WORKER';
+export type CalcRole = "OWNER" | "SITE_MANAGER" | "ACCOUNTANT" | "SUPERVISOR" | "DRIVER" | "WORKER";
 
 /* ---------------------------------------------------------------- values -- */
 
@@ -32,18 +32,18 @@ export type Values = Record<string, number | string | RowValue[]>;
 /** Read a numeric field. Missing / non-numeric reads as 0 so a half-filled form still computes. */
 export function num(v: Values, key: string): number {
   const raw = v[key];
-  return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
 }
 
 /** Read a select/toggle field. */
-export function str(v: Values, key: string, fallback = ''): string {
+export function str(v: Values, key: string, fallback = ""): string {
   const raw = v[key];
-  return typeof raw === 'string' ? raw : fallback;
+  return typeof raw === "string" ? raw : fallback;
 }
 
 /** Read a toggle field as a boolean ('yes' | 'no'). */
 export function flag(v: Values, key: string): boolean {
-  return str(v, key) === 'yes';
+  return str(v, key) === "yes";
 }
 
 /** Read a `rows` field. */
@@ -58,7 +58,7 @@ export function rowSum(list: RowValue[], ...cols: string[]): number {
     let product = 1;
     for (const c of cols) {
       const cell = row[c];
-      product *= typeof cell === 'number' && Number.isFinite(cell) ? cell : 0;
+      product *= typeof cell === "number" && Number.isFinite(cell) ? cell : 0;
     }
     return total + product;
   }, 0);
@@ -90,7 +90,7 @@ export const DEFAULT_SETTINGS: CalcSettings = {
 
 /* ------------------------------------------------------------------ units -- */
 
-export type UnitGroupKey = 'length' | 'area' | 'volume' | 'weight';
+export type UnitGroupKey = "length" | "area" | "volume" | "weight";
 
 export interface UnitDef {
   key: string;
@@ -107,7 +107,7 @@ export interface UnitGroup {
 
 /* ------------------------------------------------------------------ field -- */
 
-export type FieldType = 'number' | 'select' | 'toggle' | 'rows';
+export type FieldType = "number" | "select" | "toggle" | "rows";
 
 export interface CalcOption {
   value: string;
@@ -119,7 +119,7 @@ export interface RowColumn {
   key: string;
   labelEn: string;
   labelHi: string;
-  type: 'number' | 'text' | 'select';
+  type: "number" | "text" | "select";
   options?: CalcOption[];
   default?: number | string;
   /** Column width hint inside the row grid. */
@@ -152,7 +152,7 @@ export interface CalcField {
 /* ----------------------------------------------------------------- output -- */
 
 /** Result grouping. The UI names these bilingually; the registry only picks one. */
-export type OutputGroup = 'main' | 'material' | 'cost' | 'check';
+export type OutputGroup = "main" | "material" | "cost" | "check";
 
 export interface CalcOutput {
   key: string;
@@ -161,10 +161,10 @@ export interface CalcOutput {
   /** Display unit text ('m³', 'bags' / 'बोरी'). Omit for a bare number. */
   unitEn?: string;
   unitHi?: string;
-  format: 'number' | 'currency' | 'integer';
+  format: "number" | "currency" | "integer";
   precision?: number;
   /** Exactly one output per calculator should be `primary` — the number they came for. */
-  emphasis?: 'primary' | 'secondary';
+  emphasis?: "primary" | "secondary";
   group?: OutputGroup;
   /** Hide a row that is meaningless for this input (e.g. cost when no rate was typed). */
   showIf?: (v: Values, out: Record<string, number>) => boolean;
@@ -173,19 +173,19 @@ export interface CalcOutput {
 /* ------------------------------------------------------------- calculator -- */
 
 export const CALC_CATEGORIES = [
-  'concrete',
-  'steel',
-  'masonry',
-  'finishes',
-  'earthwork',
-  'roads',
-  'water',
-  'roof',
-  'cost',
-  'fleet',
-  'labour',
-  'convert',
-  'mep',
+  "concrete",
+  "steel",
+  "masonry",
+  "finishes",
+  "earthwork",
+  "roads",
+  "water",
+  "roof",
+  "cost",
+  "fleet",
+  "labour",
+  "convert",
+  "mep",
 ] as const;
 export type CalcCategory = (typeof CALC_CATEGORIES)[number];
 

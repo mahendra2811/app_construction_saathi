@@ -12,12 +12,33 @@ export function useAction() {
     setBusy(true);
     setError("");
     setMessage("");
-    void Promise.resolve().then(operation)
-      .then((result) => { if (result) setMessage(result); })
-      .catch((reason: unknown) => setError(reason instanceof Error && !/network request failed|failed to fetch|fetch failed/i.test(reason.message)
-        ? reason.message : "Could not complete this action. Check your connection and try again."))
-      .finally(() => { lock.current = false; setBusy(false); });
+    void Promise.resolve()
+      .then(operation)
+      .then((result) => {
+        if (result) setMessage(result);
+      })
+      .catch((reason: unknown) =>
+        setError(
+          reason instanceof Error &&
+            !/network request failed|failed to fetch|fetch failed/i.test(reason.message)
+            ? reason.message
+            : "Could not complete this action. Check your connection and try again.",
+        ),
+      )
+      .finally(() => {
+        lock.current = false;
+        setBusy(false);
+      });
   }
 
-  return { busy, error, message, run, resetFeedback: () => { setError(""); setMessage(""); } };
+  return {
+    busy,
+    error,
+    message,
+    run,
+    resetFeedback: () => {
+      setError("");
+      setMessage("");
+    },
+  };
 }

@@ -71,7 +71,7 @@ if (
   }
   if (!isPublishable)
     throw new Error(
-      "Use the Supabase publishable key or legacy anon key for EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+      "Use the Supabase publishable key or legacy anon key for EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
     );
 }
 
