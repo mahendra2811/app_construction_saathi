@@ -2,8 +2,6 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { colors, font } from "@/src/ui/techBuilderTheme";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { EmptyState, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
@@ -12,6 +10,7 @@ import { roleLabels, type Role, type Workspace } from "../foundation/choices";
 import { FormPolicySettings } from "./FormPolicySettings";
 import { SiteContactsSettings } from "./SiteContactsSettings";
 import { FormConfigurationSettings } from "./FormConfigurationSettings";
+import { StaffIdentityFields } from "./StaffIdentityFields";
 import { Choices, dateError, option } from "@/src/ui/workflowFields";
 import { moneyAmountError, rupees, toPaise } from "../money/paise";
 
@@ -57,6 +56,14 @@ type Grant = {
   userId: string;
 };
 type Invite = { id: string; email: string; role: Role; expired: boolean; siteId: string | null };
+export type StaffProfileSeed = {
+  id?: string;
+  name?: string;
+  email?: string | null;
+  phone?: string;
+  skill?: string | null;
+  siteId?: string;
+};
 type Snapshot = {
   company: { name: string; email: string | null; cutoff: string };
   sites: Site[];
@@ -79,7 +86,7 @@ export function CompanyAdmin({
   account: string;
   workspace: Workspace;
   onBack: () => void;
-  onInvite: (invite?: Invite) => void;
+  onInvite: (invite?: Invite, person?: StaffProfileSeed) => void;
 }) {
   const cache = useQueryClient();
   const action = useAction();
@@ -260,10 +267,12 @@ export function CompanyAdmin({
           ? "Keep the guardian name to 120 characters."
           : undefined,
       email:
-        ["person", "company"].includes(kind) &&
-        string("email").trim() &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(string("email").trim())
-          ? "Enter a valid email address."
+        kind === "person" && !string("email").trim()
+          ? "Enter an email address."
+          : ["person", "company"].includes(kind) &&
+              string("email").trim() &&
+              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(string("email").trim())
+            ? "Enter a valid email address."
           : undefined,
       remark:
         kind === "person" && string("remark").trim().length > 200
@@ -333,7 +342,6 @@ export function CompanyAdmin({
         onPress={() => {
           setChecked(true);
           if (
-            errors.email ||
             errors.guardianPhone ||
             errors.guardianName ||
             errors.remark ||
@@ -453,7 +461,19 @@ export function CompanyAdmin({
           ) : null}
           {kind === "person" ? (
             <>
-              {field("phone", "Phone", true)}
+              <StaffIdentityFields
+                name={string("name")}
+                email={string("email")}
+                phone={string("phone")}
+                skill={string("skill")}
+                disabled={action.busy}
+                errors={
+                  checked
+                    ? { name: errors.name, email: errors.email, phone: errors.phone }
+                    : undefined
+                }
+                onChange={(key, value) => set(key, value)}
+              />
               <Button
                 title={showMore ? "Hide optional details" : "Show optional details"}
                 variant="secondary"
@@ -461,48 +481,6 @@ export function CompanyAdmin({
               />
               {showMore ? (
                 <>
-                  {field("email", "Email (optional)")}
-                  <Copy>Skill (optional; choose one)</Copy>
-                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                    {["UNSKILLED", "SEMI_SKILLED", "SKILLED", "OPERATOR", "DRIVER"].map((skill) => {
-                      const selected = values.skill === skill;
-                      const label =
-                        skill === "SEMI_SKILLED"
-                          ? "Semi-skilled"
-                          : skill[0] + skill.slice(1).toLowerCase();
-                      return (
-                        <Pressable
-                          key={skill}
-                          accessibilityRole="radio"
-                          accessibilityLabel={label}
-                          accessibilityState={{ selected }}
-                          onPress={() => set("skill", selected ? "" : skill)}
-                          style={{
-                            width: "48%",
-                            minHeight: 56,
-                            paddingHorizontal: 12,
-                            borderRadius: 10,
-                            borderWidth: selected ? 2 : 1,
-                            borderColor: selected ? colors.primaryDark : colors.border,
-                            backgroundColor: selected ? colors.primaryTint : colors.surface,
-                            justifyContent: "center",
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: selected ? colors.primaryDark : colors.ink,
-                              fontSize: 15,
-                              lineHeight: 22,
-                              fontFamily: selected ? font.bold : font.medium,
-                            }}
-                          >
-                            {selected ? "✓  " : "○  "}
-                            {label}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
                   {field("guardianName", "Guardian name (optional)")}
                   {field("guardianPhone", "Guardian phone (optional)", true)}
                   {field("remark", "Notes (optional)")}
@@ -579,34 +557,53 @@ export function CompanyAdmin({
           values.role !== "owner" &&
           !values.id ? (
             <>
-              <Copy>Site</Copy>
-              {isOwner && (kind === "material" || values.role === "accountant") ? (
-                <Button
-                  title="Company-wide"
-                  variant={!values.siteId ? "primary" : "secondary"}
-                  onPress={() => set("siteId", null)}
-                />
-              ) : null}
-              {activeSites.map((site) => (
-                <Button
-                  key={site.id}
-                  title={site.name}
-                  variant={site.id === values.siteId ? "primary" : "secondary"}
-                  onPress={() => {
+              {kind === "material" ? (
+                <Choices
+                  title="Site"
+                  items={[
+                    ...(isOwner ? [option("", "Company-wide")] : []),
+                    ...activeSites.map((site) => option(site.id, site.name)),
+                  ]}
+                  value={String(values.siteId ?? "")}
+                  error={checked ? errors.site : undefined}
+                  dropdown={activeSites.length + (isOwner ? 1 : 0) > 1}
+                  onChange={(value) => {
                     action.resetFeedback();
-                    setForm({
-                      kind,
-                      values: {
-                        ...values,
-                        siteId: site.id,
-                        members: [],
-                        supervisorId: null,
-                        crewId: "",
-                      },
-                    });
+                    set("siteId", value || null);
                   }}
                 />
-              ))}
+              ) : (
+                <>
+                  <Copy>Site</Copy>
+                  {isOwner && values.role === "accountant" ? (
+                    <Button
+                      title="Company-wide"
+                      variant={!values.siteId ? "primary" : "secondary"}
+                      onPress={() => set("siteId", null)}
+                    />
+                  ) : null}
+                  {activeSites.map((site) => (
+                    <Button
+                      key={site.id}
+                      title={site.name}
+                      variant={site.id === values.siteId ? "primary" : "secondary"}
+                      onPress={() => {
+                        action.resetFeedback();
+                        setForm({
+                          kind,
+                          values: {
+                            ...values,
+                            siteId: site.id,
+                            members: [],
+                            supervisorId: null,
+                            crewId: "",
+                          },
+                        });
+                      }}
+                    />
+                  ))}
+                </>
+              )}
             </>
           ) : null}
           {kind === "person" && isOwner && typeof values.id === "string" && values.active ? (
@@ -691,17 +688,16 @@ export function CompanyAdmin({
             </>
           ) : null}
           {kind === "material" ? (
-            <>
-              <Copy>Unit</Copy>
-              {["BAG", "KG", "CFT", "NOS", "MT", "LITRE"].map((unit) => (
-                <Button
-                  key={unit}
-                  title={unit}
-                  variant={values.unit === unit ? "primary" : "secondary"}
-                  onPress={() => set("unit", unit)}
-                />
-              ))}
-            </>
+            <Choices
+              title="Unit"
+              items={["BAG", "KG", "CFT", "NOS", "MT", "LITRE"].map((unit) =>
+                option(unit, unit),
+              )}
+              value={String(values.unit ?? "")}
+              error={checked ? errors.unit : undefined}
+              dropdown
+              onChange={(value) => set("unit", value)}
+            />
           ) : null}
           {values.id && typeof values.active === "boolean" ? (
             <Button
@@ -712,11 +708,13 @@ export function CompanyAdmin({
           ) : null}
           {feedback}
           {checked &&
-            [errors.role, errors.site, errors.unit].filter(Boolean).map((error) => (
+            [errors.role, kind === "material" ? undefined : errors.site, kind === "material" ? undefined : errors.unit]
+              .filter(Boolean)
+              .map((error) => (
               <Copy key={error} error>
                 {error}
               </Copy>
-            ))}
+              ))}
         </Panel>
       </Screen>
     );
@@ -840,9 +838,13 @@ export function CompanyAdmin({
       {section === "members" ? (
         <>
           <Button
-            title="Add person"
+                title={isOwner ? "Add staff" : "Add person"}
             icon="plus"
-            onPress={() => start({ kind: "person", values: { siteId: defaultSite } })}
+                onPress={() =>
+                  isOwner
+                    ? onInvite()
+                    : start({ kind: "person", values: { siteId: defaultSite } })
+                }
           />
           <Panel>
             {!data.people.length ? <EmptyState category="people" title="No members yet" /> : null}
@@ -850,19 +852,28 @@ export function CompanyAdmin({
               <RecordRow
                 key={person.id}
                 title={person.name}
-                subtitle={person.phone}
+                subtitle={[person.phone, person.email].filter(Boolean).join(" · ")}
                 category="people"
                 status={person.active ? "Active" : "Inactive"}
                 onPress={() =>
-                  start({
-                    kind: "person",
-                    values: {
-                      ...person,
-                      siteId: person.site_id,
-                      guardianName: person.guardian_name,
-                      guardianPhone: person.guardian_phone,
-                    },
-                  })
+                  isOwner
+                    ? onInvite(undefined, {
+                        id: person.id,
+                        name: person.name,
+                        email: person.email,
+                        phone: person.phone,
+                        skill: person.skill,
+                        siteId: person.site_id,
+                      })
+                    : start({
+                        kind: "person",
+                        values: {
+                          ...person,
+                          siteId: person.site_id,
+                          guardianName: person.guardian_name,
+                          guardianPhone: person.guardian_phone,
+                        },
+                      })
                 }
               />
             ))}
