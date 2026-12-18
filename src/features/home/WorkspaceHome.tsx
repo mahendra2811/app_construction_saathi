@@ -5,6 +5,7 @@ import { EmptyState, Panel, RecordRow } from "@/src/ui/techBuilderViews";
 import { categories, colors, font, type Category } from "@/src/ui/techBuilderTheme";
 import type { IconName } from "@/src/ui/techBuilderGlyphs";
 import { roleLabels, type Role } from "../foundation/choices";
+import { InlineBanner } from "../ads/InlineBanner";
 
 export type HomeAction = "money"|"requests"|"verification"|"expense"|"expense-request"|"progress"|"progress-entry"
   |"materials"|"damage"|"fleet"|"fuel"|"fuel-records"|"buy-diesel"|"issue-diesel"|"fuel-fill"
@@ -127,6 +128,8 @@ export function WorkspaceHome({home,userName,companyUsername,onSignOut,onAction,
       {home.siteProgress.map(site=><RecordRow key={site.id} title={site.name} category="progress"
         subtitle={site.progressRecorded?"Progress recorded":"Progress due"} status={site.progressRecorded?"Recorded":"Pending"}/>)}
     </Panel>:null}</>:null}
+
+    <InlineBanner placement="home" />
 
     {accountant?<DashboardTiles twoColumns={twoColumns} items={[
       {label:"Pending expense approvals",value:metrics.pendingExpenses,category:"money"},

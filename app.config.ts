@@ -41,6 +41,7 @@ if (
   throw new Error("EXPO_PUBLIC_APP_LINK_ORIGIN must be an HTTPS origin.");
 }
 const productionPackage = "com.pooniya.constructionsaathi";
+const admobAndroidAppId = "ca-app-pub-6987276683420538~7854852868";
 
 const owner = process.env.EXPO_PROJECT_OWNER || "mahi0092";
 const projectId = process.env.EAS_PROJECT_ID || "15ddf8cf-c9d2-4f74-b817-0e599aa9e1c5";
@@ -120,6 +121,7 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     "expo-secure-store",
+    ["react-native-google-mobile-ads", { androidAppId: admobAndroidAppId }],
     ["expo-image-picker", { microphonePermission: false }],
     ["expo-sqlite", { enableFTS: false, useSQLCipher: true }],
     ["expo-build-properties", { android: { usesCleartextTraffic: false } }],

@@ -12,6 +12,7 @@ import { initialState, runCalculator, type CalcResult, type FormState } from "./
 import { UNIT_GROUPS, BIGHA_PRESETS, isComposite } from "./units";
 import { searchCalculators } from "./lib/search";
 import { emptyCalculatorStore, readCalculatorStore, writeCalculatorStore, type CalculatorStore } from "./store";
+import { InlineBanner } from "../ads/InlineBanner";
 
 type Tab = "all"|"recent"|"favourites"|"history"|"settings";
 const currency=(value:number,precision=0)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:precision,minimumFractionDigits:precision}).format(value);
@@ -173,6 +174,7 @@ export function Calculators({role,account,onBack}:{role:CalcRole;account:string;
       category={baseCategory(item.calculator.category)} onPress={()=>open(item.calculator)}/>}}>
     <Copy>Construction, quantity, cost, fleet and unit calculators · {ALL_CALCULATORS.length} tools</Copy>
     <Choices title="Calculator section" items={tabs} value={tab} onChange={(value)=>setTab(value as Tab)}/>
+    <InlineBanner placement="calculators" />
     {tab==="all"?<>
       <Field label="Search calculators" value={search} onChangeText={setSearch} placeholder="Try steel, bigha or concrete"/>
       <Choices title="Category" items={[option("all","All categories"),...ROLE_CATEGORIES[role].map((key)=>option(key,CATEGORY_LABELS[key].en))]}

@@ -13,6 +13,7 @@ import { Reports } from "../reports/Reports";
 import { Calculators } from "../calculators/Calculators";
 import { Insights } from "../insights/Insights";
 import { DeleteAccount, Support } from "../support/Support";
+import { useAds } from "../ads/AdsProvider";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
@@ -174,6 +175,7 @@ function isTransportFailure(error: Error) {
 }
 
 export function FoundationScreen() {
+  const ads = useAds();
   const cache = useQueryClient();
   const seenUrl = useRef<string | null>(null);
   const operation = useRef<{ name: string; username: string; id: string }>(null);
@@ -1217,6 +1219,14 @@ export function FoundationScreen() {
             icon="identification-card"
             onPress={() => changeMode("profile")}
           />
+          {ads.privacyOptionsRequired ? (
+            <SectionLink
+              title="Privacy and ad choices"
+              category="people"
+              icon="lock-simple"
+              onPress={() => { void ads.showPrivacyOptions(); }}
+            />
+          ) : null}
           <SectionLink
             title="Help and privacy"
             category="people"
