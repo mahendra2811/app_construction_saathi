@@ -70,6 +70,10 @@ After device acceptance and explicit upload authorization, upload the exact AAB 
 
 Verify provider handling, retention, and all SDK data flows against the production artifact before completing the declaration. [Google Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469)
 
+## Local release automation verification
+
+On December 18, 2026, `npm run release:play -- --current` built the prepared version 2.0.1 (code 6). Bundletool verified the production identity and version, and the signed AAB passed signature and upload certificate checks. The local file is `.android-build/play-releases/construction-saathi-2.0.1-6-play-signed.aab`, SHA-256 `709a962038c891f4fd356b7bb7f99998c6e9c71fb0aa93bffe482d53873bb3d2`. Lint and TypeScript passed. An isolated fixture verified the automatic patch and code increment, retry after verification failure and protection against overwriting an existing release. Device acceptance and Play submission of code 6 are pending.
+
 ## Release record
 
 Record the final artifact SHA-256, Git revision, backend migration version, Expo build ID, package, Android version code, upload and Play signing fingerprints, physical-device results, approved Play track, listing URLs and operator. Before rollout, confirm current [Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878), supported ABIs and current Play advisories. Test both an update from the public TWA and a new installation before production rollout.

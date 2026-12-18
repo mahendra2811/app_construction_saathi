@@ -4,6 +4,8 @@ Construction Saathi is an Expo React Native app. Hosted Supabase is the only bus
 
 Read the [implementation index](docs/README.md), [parity ledger](docs/09-parity-ledger.md) and [Supabase-only cutover notes](docs/17-supabase-only-cutover.md) for feature scope and backend status.
 
+**Updating Google Play?** Start with the [Play Store update guide](docs/play-store-updates.md) for the current signed AAB, version changes, signing setup and production upload.
+
 ## Requirements
 
 - Node.js 24 and npm.
@@ -181,7 +183,7 @@ npx eas env:exec production 'npm run release:check -- production-apk'
 npx eas env:exec production 'eas build --platform android --profile production-apk'
 ```
 
-Build the Play Store AAB:
+For a Play Store AAB, first complete the [production signing setup](docs/play-store-updates.md#prepare-signing-once). To build in EAS cloud:
 
 ```bash
 npx eas env:exec production 'npm run release:check -- production'
@@ -234,15 +236,13 @@ Use `adb install -r` only for an update signed with the same Android signing key
 
 ## Google Play release
 
-Google Play requires the **production AAB**. Before building, configure production EAS variables and credentials, complete release preflight, and confirm the upload certificate and highest version code on the existing Play listing for `com.pooniya.constructionsaathi`. The candidate is version 2.0.0 with locally managed Android version code 5. Set `android.versionCode` in `app.config.ts` above the highest code in Play before each new upload. Build the AAB using the `production` profile above.
-
-Submit the AAB as an internal **draft** (the checked-in `internal-draft` profile does not send it for review):
+From the project root on the release Mac, run:
 
 ```bash
-npx eas env:exec production 'APP_VARIANT=production eas submit --platform android --profile internal-draft --path .android-build/construction-saathi-production.aab'
+npm run release:play
 ```
 
-If the AAB was built in EAS cloud, download it first and replace the path with the downloaded file. The first Play upload may require completing Play Console and Google service-account setup. Review and rollout are separate actions performed in Play Console. [Expo Play submission guide](https://docs.expo.dev/submit/android/) · [Play Console release overview](https://support.google.com/googleplay/android-developer/answer/9859348)
+This increments the patch version and production version code, builds and verifies a signed AAB for `com.pooniya.constructionsaathi`, then prints the version, file path and SHA-256. Upload the root file printed by the command, named `play-release-DD-MM-YYYY.aab` using India Standard Time. Each successful build refreshes the daily root copy and archives a versioned copy under `.android-build/play-releases/`. If you already prepared the version and code manually, use `npm run release:play -- --current`. See the [Play Store update guide](docs/play-store-updates.md) for signing requirements and upload steps.
 
 ## Common project checks
 
