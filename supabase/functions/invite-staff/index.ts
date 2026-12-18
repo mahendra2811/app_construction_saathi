@@ -23,6 +23,7 @@ Deno.serve(async (request) => {
     company_name: string;
     site_name: string | null;
     role: string;
+    person_id: string;
   };
   try {
     const body = await request.json();
@@ -30,11 +31,20 @@ Deno.serve(async (request) => {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data, error } = await db.rpc("create_invite", {
+    const { data, error } = await db.rpc("save_staff_and_invite", {
       p_grant: body.grant,
-      p_email: body.email,
+      p_operation: body.operation,
+      p_person: {
+        ...(body.person ?? {}),
+        id: body.personId ?? undefined,
+        name: body.name,
+        email: body.email,
+        phone: body.phone,
+        skill: body.skill || null,
+        siteId: body.workSite,
+      },
       p_role: body.role,
-      p_site: body.site ?? null,
+      p_access_site: body.site ?? null,
     });
     if (error) {
       return Response.json(
@@ -51,7 +61,12 @@ Deno.serve(async (request) => {
   }
 
   const unavailable = (message: string) =>
-    Response.json({ sent: false, invitationCreated: true, message });
+    Response.json({
+      sent: false,
+      invitationCreated: true,
+      person_id: invitationData.person_id,
+      message,
+    });
   if (!redirect || (!address && !(resendKey && sender))) {
     return unavailable(
       "Invitation saved. Email delivery is not configured; the invited person can accept it in the app after verifying this email, or you can share an invitation link.",
@@ -118,7 +133,11 @@ Deno.serve(async (request) => {
       return unavailable(
         "Invitation saved, but email delivery failed. The invited person can accept it in the app after verifying this email, or you can share an invitation link.",
       );
-    return Response.json({ sent: true, invitationCreated: true });
+    return Response.json({
+      sent: true,
+      invitationCreated: true,
+      person_id: invitationData.person_id,
+    });
   } catch {
     return unavailable(
       "Invitation saved, but email delivery failed. The invited person can accept it in the app after verifying this email, or you can share an invitation link.",
@@ -133,6 +152,7 @@ function dataResult(value: unknown): {
   company_name: string;
   site_name: string | null;
   role: string;
+  person_id: string;
 } {
   if (
     !value ||
@@ -148,7 +168,9 @@ function dataResult(value: unknown): {
     !("site_name" in value) ||
     (value.site_name !== null && typeof value.site_name !== "string") ||
     !("role" in value) ||
-    typeof value.role !== "string"
+    typeof value.role !== "string" ||
+    !("person_id" in value) ||
+    typeof value.person_id !== "string"
   ) {
     throw new Error("Invitation response was invalid.");
   }
@@ -159,5 +181,6 @@ function dataResult(value: unknown): {
     company_name: value.company_name,
     site_name: value.site_name,
     role: value.role,
+    person_id: value.person_id,
   };
 }

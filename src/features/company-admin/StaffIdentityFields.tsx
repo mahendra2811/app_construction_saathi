@@ -113,7 +113,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     backgroundColor: colors.surface,
   },
-  optionSelected: { borderWidth: 2, borderColor: colors.primaryDark, backgroundColor: colors.primaryTint },
+  optionSelected: {
+    borderWidth: 2,
+    borderColor: colors.primaryDark,
+    backgroundColor: colors.primaryTint,
+  },
   optionPressed: { opacity: 0.8 },
   optionDisabled: { opacity: 0.55 },
   optionText: { color: colors.ink, fontFamily: font.medium, fontSize: 15, lineHeight: 22 },

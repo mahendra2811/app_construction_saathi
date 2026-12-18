@@ -42,19 +42,23 @@ returns table (
   grant_id uuid,
   company_id uuid,
   company_name text,
+  company_username text,
   role public.workspace_role,
   site_id uuid,
   site_name text
 )
 language sql stable security definer set search_path = '' as $$
-  select g.id, g.company_id, c.name, g.role, g.site_id, s.name
+  select g.id, g.company_id, c.name, c.username, g.role, g.site_id, s.name
   from app_private.role_grants g
   join app_private.memberships m using (company_id, user_id)
   join app_private.companies c on c.id = g.company_id
   left join app_private.sites s on s.id = g.site_id and s.company_id = g.company_id
   where g.user_id = auth.uid() and g.active and m.active and (g.site_id is null or s.active)
     and app_private.verified_email() is not null
+  order by c.name, c.username, g.role, s.name, g.id
 $$;
+revoke all on function public.workspaces() from public, anon;
+grant execute on function public.workspaces() to authenticated;
 
 create function public.save_staff_and_invite(
   p_grant uuid,
@@ -76,8 +80,7 @@ begin
   end if;
   person_email := lower(btrim(p_person ->> 'email'));
   if person_email is null or person_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
-    or length(person_email) > 254
-    or person_email is distinct from lower(btrim(coalesce(p_person ->> 'email', ''))) then
+    or length(person_email) > 254 then
     raise exception 'Enter a valid staff email address.' using errcode = '22023';
   end if;
   if nullif(btrim(p_person ->> 'phone'), '') is null
@@ -107,7 +110,7 @@ begin
   update app_private.invites
     set person_id = save_staff_and_invite.person_id
     where id = (invite_data ->> 'id')::uuid and company_id = scope.company_id;
-  return invite_data || jsonb_build_object('person_id', person_id);
+  return invite_data || jsonb_build_object('person_id', person_id, 'company_id', scope.company_id);
 end $$;
 
 create or replace function public.accept_invite(p_token text) returns uuid
@@ -267,14 +270,28 @@ begin
   values (p_company, p_actor, 'person.temporary_password_issued', p_person);
 end $$;
 
+create function public.service_complete_temporary_password_guard(p_user uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.role() <> 'service_role' then
+    raise exception 'Service access required.' using errcode = '42501';
+  end if;
+  update app_private.temporary_password_guards
+    set must_change = false, changed_at = clock_timestamp(), changed_by = p_user
+    where user_id = p_user;
+  if not found then raise exception 'Temporary password state is unavailable.' using errcode = '42501'; end if;
+end $$;
+
 revoke all on function public.save_staff_and_invite(uuid,uuid,jsonb,public.workspace_role,uuid),
   public.service_find_auth_user(text),
   public.service_set_temporary_password_guard(uuid,uuid,uuid,uuid,boolean),
-  public.service_log_temporary_password(uuid,uuid,uuid)
+  public.service_log_temporary_password(uuid,uuid,uuid),
+  public.service_complete_temporary_password_guard(uuid)
   from public, anon;
 grant execute on function public.save_staff_and_invite(uuid,uuid,jsonb,public.workspace_role,uuid)
   to authenticated;
 grant execute on function public.service_find_auth_user(text),
   public.service_set_temporary_password_guard(uuid,uuid,uuid,uuid,boolean),
-  public.service_log_temporary_password(uuid,uuid,uuid)
+  public.service_log_temporary_password(uuid,uuid,uuid),
+  public.service_complete_temporary_password_guard(uuid)
   to service_role;

@@ -21,7 +21,7 @@ export function Choices({
 }) {
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState("");
-  if (items.length > 7 || dropdown) {
+  if (items.length > 1 || dropdown) {
     const searchable = items.length > 7;
     const selected = items.find((item) => item.id === value);
     const matches = items.filter((item) =>
@@ -84,6 +84,99 @@ export function Choices({
   return (
     <>
       <FilterChips label={title} choices={items} value={value} onChange={onChange} />
+      {error ? <Copy error>{error}</Copy> : null}
+    </>
+  );
+}
+
+export function MultiChoices({
+  title,
+  items,
+  values,
+  onChange,
+  error,
+}: {
+  title: string;
+  items: Choice[];
+  values: string[];
+  onChange: (ids: string[]) => void;
+  error?: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [search, setSearch] = useState("");
+  const selectedNames = items.filter((item) => values.includes(item.id)).map((item) => item.name);
+  const summary =
+    selectedNames.length === 0
+      ? "Choose one or more"
+      : selectedNames.length === 1
+        ? selectedNames[0]
+        : `${selectedNames.length} selected`;
+  const searchable = items.length > 7;
+  const matches = items.filter((item) =>
+    item.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
+  return (
+    <>
+      {items.length ? (
+        <>
+          <SectionLink
+            title={title}
+            subtitle={summary}
+            category="sites"
+            icon="list-dashes"
+            onPress={() => {
+              setExpanded(!expanded);
+              setSearch("");
+            }}
+          />
+          {expanded ? (
+            <Panel>
+              {searchable ? (
+                <Field label={`Search ${title.toLowerCase()}`} value={search} onChangeText={setSearch} />
+              ) : null}
+              {matches.length ? (
+                matches.slice(0, 30).map((item) => {
+                  const selected = values.includes(item.id);
+                  return (
+                    <Button
+                      key={item.id}
+                      title={item.name}
+                      icon={selected ? "check-circle" : undefined}
+                      variant={selected ? "primary" : "secondary"}
+                      onPress={() =>
+                        onChange(
+                          selected
+                            ? values.filter((id) => id !== item.id)
+                            : [...values, item.id],
+                        )
+                      }
+                    />
+                  );
+                })
+              ) : (
+                <EmptyState category="sites" title="No matching options" />
+              )}
+              {searchable && matches.length > 30 ? (
+                <Copy>Refine your search to see more options.</Copy>
+              ) : null}
+              <Button
+                title="Done"
+                variant="secondary"
+                onPress={() => {
+                  setExpanded(false);
+                  setSearch("");
+                }}
+              />
+            </Panel>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Copy>{title}</Copy>
+          <Copy>No available options.</Copy>
+        </>
+      )}
       {error ? <Copy error>{error}</Copy> : null}
     </>
   );

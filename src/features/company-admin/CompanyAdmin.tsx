@@ -11,7 +11,7 @@ import { FormPolicySettings } from "./FormPolicySettings";
 import { SiteContactsSettings } from "./SiteContactsSettings";
 import { FormConfigurationSettings } from "./FormConfigurationSettings";
 import { StaffIdentityFields } from "./StaffIdentityFields";
-import { Choices, dateError, option } from "@/src/ui/workflowFields";
+import { Choices, MultiChoices, dateError, option } from "@/src/ui/workflowFields";
 import { moneyAmountError, rupees, toPaise } from "../money/paise";
 
 type Site = {
@@ -273,7 +273,7 @@ export function CompanyAdmin({
               string("email").trim() &&
               !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(string("email").trim())
             ? "Enter a valid email address."
-          : undefined,
+            : undefined,
       remark:
         kind === "person" && string("remark").trim().length > 200
           ? "Keep notes to 200 characters."
@@ -335,6 +335,9 @@ export function CompanyAdmin({
       />
     );
     const members = Array.isArray(values.members) ? (values.members as string[]) : [];
+    const crewPeople = data.people.filter(
+      (person) => person.active && person.site_id === values.siteId,
+    );
     const saveAction = (
       <Button
         title="Save"
@@ -532,167 +535,138 @@ export function CompanyAdmin({
             </>
           ) : null}
           {kind === "grant" ? (
-            <>
-              {(Object.keys(roleLabels) as Role[]).map((role) => (
-                <Button
-                  key={role}
-                  title={roleLabels[role]}
-                  variant={values.role === role ? "primary" : "secondary"}
-                  onPress={() => {
-                    action.resetFeedback();
-                    setForm({
-                      kind,
-                      values: {
-                        ...values,
-                        role,
-                        siteId: role === "owner" || role === "accountant" ? null : defaultSite,
-                      },
-                    });
-                  }}
-                />
-              ))}
-            </>
+            <Choices
+              title="Workspace role"
+              items={(Object.keys(roleLabels) as Role[]).map((role) =>
+                option(role, roleLabels[role]),
+              )}
+              value={String(values.role ?? "")}
+              error={checked ? errors.role : undefined}
+              onChange={(value) => {
+                const role = value as Role;
+                action.resetFeedback();
+                setForm({
+                  kind,
+                  values: {
+                    ...values,
+                    role,
+                    siteId: role === "owner" || role === "accountant" ? null : defaultSite,
+                  },
+                });
+              }}
+            />
           ) : null}
           {(kind === "person" || kind === "crew" || kind === "material" || kind === "grant") &&
           values.role !== "owner" &&
           !values.id ? (
             <>
-              {kind === "material" ? (
-                <Choices
-                  title="Site"
-                  items={[
-                    ...(isOwner ? [option("", "Company-wide")] : []),
-                    ...activeSites.map((site) => option(site.id, site.name)),
-                  ]}
-                  value={String(values.siteId ?? "")}
-                  error={checked ? errors.site : undefined}
-                  dropdown={activeSites.length + (isOwner ? 1 : 0) > 1}
-                  onChange={(value) => {
-                    action.resetFeedback();
-                    set("siteId", value || null);
-                  }}
-                />
-              ) : (
-                <>
-                  <Copy>Site</Copy>
-                  {isOwner && values.role === "accountant" ? (
-                    <Button
-                      title="Company-wide"
-                      variant={!values.siteId ? "primary" : "secondary"}
-                      onPress={() => set("siteId", null)}
-                    />
-                  ) : null}
-                  {activeSites.map((site) => (
-                    <Button
-                      key={site.id}
-                      title={site.name}
-                      variant={site.id === values.siteId ? "primary" : "secondary"}
-                      onPress={() => {
-                        action.resetFeedback();
-                        setForm({
-                          kind,
-                          values: {
-                            ...values,
-                            siteId: site.id,
-                            members: [],
-                            supervisorId: null,
-                            crewId: "",
-                          },
-                        });
-                      }}
-                    />
-                  ))}
-                </>
-              )}
+              <Choices
+                title="Site"
+                items={[
+                  ...(isOwner && (kind === "material" || values.role === "accountant")
+                    ? [option("", "Company-wide")]
+                    : []),
+                  ...activeSites.map((site) => option(site.id, site.name)),
+                ]}
+                value={String(values.siteId ?? "")}
+                error={checked ? errors.site : undefined}
+                onChange={(value) => {
+                  action.resetFeedback();
+                  setForm({
+                    kind,
+                    values: {
+                      ...values,
+                      siteId: value || null,
+                      members: [],
+                      supervisorId: null,
+                      crewId: "",
+                    },
+                  });
+                }}
+              />
             </>
           ) : null}
           {kind === "person" && isOwner && typeof values.id === "string" && values.active ? (
             <>
-              <Copy>Linked login</Copy>
-              <Button
-                title={values.user_id ? "Unlink login" : "No linked login"}
-                variant="secondary"
-                disabled={!values.user_id || action.busy}
-                onPress={() =>
+              <Choices
+                title="Linked login"
+                items={[
+                  option("", "No linked login"),
+                  ...[
+                    ...new Map(
+                      data.grants
+                        .filter(
+                          (grant) =>
+                            grant.active && (!grant.siteId || grant.siteId === values.siteId),
+                        )
+                        .map((grant) => [grant.userId, grant]),
+                    ).values(),
+                  ].map((grant) => option(grant.userId, grant.email)),
+                ]}
+                value={String(values.user_id ?? "")}
+                onChange={(userId) =>
                   action.run(async () => {
                     await queryRpc("set_person_login", {
                       p_grant: workspace.grant_id,
                       p_person: values.id,
+                      p_user: userId || null,
                     });
                     await cache.invalidateQueries({ queryKey: key });
-                    set("user_id", null);
-                    return "Login unlinked.";
+                    set("user_id", userId || null);
+                    return userId ? "Login linked." : "Login unlinked.";
                   })
                 }
               />
-              {[
-                ...new Map(
-                  data.grants
-                    .filter(
-                      (grant) => grant.active && (!grant.siteId || grant.siteId === values.siteId),
-                    )
-                    .map((grant) => [grant.userId, grant]),
-                ).values(),
-              ].map((grant) => (
-                <Button
-                  key={grant.userId}
-                  title={grant.email}
-                  variant={grant.userId === values.user_id ? "primary" : "secondary"}
-                  disabled={action.busy}
-                  onPress={() =>
-                    action.run(async () => {
-                      await queryRpc("set_person_login", {
-                        p_grant: workspace.grant_id,
-                        p_person: values.id,
-                        p_user: grant.userId,
-                      });
-                      await cache.invalidateQueries({ queryKey: key });
-                      set("user_id", grant.userId);
-                      return "Login linked.";
-                    })
-                  }
-                />
-              ))}
             </>
           ) : null}
           {kind === "crew" ? (
             <>
-              <Copy>Supervisor and crew members</Copy>
-              {data.people
-                .filter((person) => person.active && person.site_id === values.siteId)
-                .map((person) => (
-                  <Button
-                    key={person.id}
-                    title={`${person.name} · ${values.supervisorId === person.id ? "Supervisor" : members.includes(person.id) ? "Member" : "Add member"}`}
-                    variant={
-                      members.includes(person.id) || values.supervisorId === person.id
-                        ? "primary"
-                        : "secondary"
-                    }
-                    onPress={() => {
-                      if (values.supervisorId === person.id)
-                        setForm({
-                          kind,
-                          values: {
-                            ...values,
-                            supervisorId: null,
-                            members: members.filter((id) => id !== person.id),
-                          },
-                        });
-                      else if (members.includes(person.id))
-                        setForm({ kind, values: { ...values, supervisorId: person.id } });
-                      else set("members", [...members, person.id]);
-                    }}
-                  />
-                ))}
+              <Choices
+                title="Crew supervisor"
+                items={[
+                  option("", "No supervisor"),
+                  ...crewPeople.map((person) => option(person.id, person.name)),
+                ]}
+                value={String(values.supervisorId ?? "")}
+                onChange={(supervisorId) =>
+                  setForm({
+                    kind,
+                    values: {
+                      ...values,
+                      supervisorId: supervisorId || null,
+                      members:
+                        supervisorId && !members.includes(supervisorId)
+                          ? [...members, supervisorId]
+                          : members,
+                    },
+                  })
+                }
+              />
+              <MultiChoices
+                title="Crew members"
+                items={crewPeople.map((person) => option(person.id, person.name))}
+                values={members}
+                onChange={(selectedMembers) =>
+                  setForm({
+                    kind,
+                    values: {
+                      ...values,
+                      members: selectedMembers,
+                      supervisorId:
+                        typeof values.supervisorId === "string" &&
+                        selectedMembers.includes(values.supervisorId)
+                          ? values.supervisorId
+                          : null,
+                    },
+                  })
+                }
+              />
             </>
           ) : null}
           {kind === "material" ? (
             <Choices
               title="Unit"
-              items={["BAG", "KG", "CFT", "NOS", "MT", "LITRE"].map((unit) =>
-                option(unit, unit),
-              )}
+              items={["BAG", "KG", "CFT", "NOS", "MT", "LITRE"].map((unit) => option(unit, unit))}
               value={String(values.unit ?? "")}
               error={checked ? errors.unit : undefined}
               dropdown
@@ -707,14 +681,6 @@ export function CompanyAdmin({
             />
           ) : null}
           {feedback}
-          {checked &&
-            [errors.role, kind === "material" ? undefined : errors.site, kind === "material" ? undefined : errors.unit]
-              .filter(Boolean)
-              .map((error) => (
-              <Copy key={error} error>
-                {error}
-              </Copy>
-              ))}
         </Panel>
       </Screen>
     );
@@ -838,13 +804,11 @@ export function CompanyAdmin({
       {section === "members" ? (
         <>
           <Button
-                title={isOwner ? "Add staff" : "Add person"}
+            title={isOwner ? "Add staff" : "Add person"}
             icon="plus"
-                onPress={() =>
-                  isOwner
-                    ? onInvite()
-                    : start({ kind: "person", values: { siteId: defaultSite } })
-                }
+            onPress={() =>
+              isOwner ? onInvite() : start({ kind: "person", values: { siteId: defaultSite } })
+            }
           />
           <Panel>
             {!data.people.length ? <EmptyState category="people" title="No members yet" /> : null}
@@ -926,7 +890,24 @@ export function CompanyAdmin({
                 <Button
                   title="Resend invitation"
                   variant="secondary"
-                  onPress={() => onInvite(invite)}
+                  onPress={() => {
+                    const person = data.people.find(
+                      (candidate) => candidate.email?.toLowerCase() === invite.email.toLowerCase(),
+                    );
+                    onInvite(
+                      invite,
+                      person
+                        ? {
+                            id: person.id,
+                            name: person.name,
+                            email: person.email,
+                            phone: person.phone,
+                            skill: person.skill,
+                            siteId: person.site_id,
+                          }
+                        : undefined,
+                    );
+                  }}
                 />
                 <Button
                   title="Revoke invitation"

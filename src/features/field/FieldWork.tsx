@@ -308,50 +308,44 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       >
         <Panel category={category}>
           {kind === "complaint" ? (
-            <>
-              <Copy>Send to</Copy>
-              <Button
-                title="Owner only"
-                variant={draft.target === "OWNER" ? "primary" : "secondary"}
-                onPress={() => update({ target: "OWNER" })}
-              />
-              {workspace.role !== "site_manager" &&
-              (workspace.site_id || Boolean(bootstrap.data?.sites.length)) ? (
-                <Button
-                  title="Site Manager"
-                  variant={draft.target === "SITE_MANAGER" ? "primary" : "secondary"}
-                  onPress={() => update({ target: "SITE_MANAGER" })}
-                />
-              ) : null}
-            </>
+            <Choices
+              title="Send to"
+              items={[
+                { id: "OWNER", name: "Owner only" },
+                ...(workspace.role !== "site_manager" &&
+                (workspace.site_id || Boolean(bootstrap.data?.sites.length))
+                  ? [{ id: "SITE_MANAGER", name: "Site Manager" }]
+                  : []),
+              ]}
+              value={draft.target}
+              onChange={(target) => update({ target })}
+            />
           ) : null}
           {workspace.site_name ? (
             <Copy>{workspace.site_name}</Copy>
-          ) : (
-            bootstrap.data?.sites.map((site) => (
-              <Button
-                key={site.id}
-                title={site.name}
-                variant={draft.site === site.id ? "primary" : "secondary"}
-                onPress={() => update({ site: site.id })}
-              />
-            ))
-          )}
+          ) : bootstrap.data?.sites.length ? (
+            <Choices
+              title="Site"
+              items={bootstrap.data.sites.map((site) => ({ id: site.id, name: site.name }))}
+              value={draft.site ?? ""}
+              onChange={(site) => update({ site })}
+            />
+          ) : null}
           {vehicleDamage ? (
             <>
               <Copy>Assigned vehicle</Copy>
               {vehicles.isPending ? <Loading /> : null}
               {vehicles.error ? <Copy error>{vehicles.error.message}</Copy> : null}
-              {vehicles.data?.vehicles
-                .filter((item) => item.driver_grant === grant)
-                .map((item) => (
-                  <Button
-                    key={item.id}
-                    title={item.registration}
-                    variant={draft.vehicle === item.id ? "primary" : "secondary"}
-                    onPress={() => update({ vehicle: item.id })}
-                  />
-                ))}
+              {vehicles.data?.vehicles.some((item) => item.driver_grant === grant) ? (
+                <Choices
+                  title="Assigned vehicle"
+                  items={vehicles.data.vehicles
+                    .filter((item) => item.driver_grant === grant)
+                    .map((item) => ({ id: item.id, name: item.registration }))}
+                  value={draft.vehicle ?? ""}
+                  onChange={(vehicle) => update({ vehicle })}
+                />
+              ) : null}
               {vehicles.data &&
               !vehicles.data.vehicles.some((item) => item.driver_grant === grant) ? (
                 <Copy>Ask your manager to assign a vehicle.</Copy>
@@ -359,17 +353,15 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
             </>
           ) : null}
           {kind === "damage" ? (
-            <>
-              <Copy>Severity</Copy>
-              {["LOW", "MEDIUM", "HIGH"].map((item) => (
-                <Button
-                  key={item}
-                  title={item.toLowerCase()}
-                  variant={draft.severity === item ? "primary" : "secondary"}
-                  onPress={() => update({ severity: item })}
-                />
-              ))}
-            </>
+            <Choices
+              title="Severity"
+              items={["LOW", "MEDIUM", "HIGH"].map((item) => ({
+                id: item,
+                name: item.toLowerCase(),
+              }))}
+              value={draft.severity}
+              onChange={(severity) => update({ severity })}
+            />
           ) : null}
           {checked && scopeIssue ? <Copy error>{scopeIssue}</Copy> : null}
           {kind !== "complaint" ? (
@@ -783,41 +775,49 @@ function Materials(props: Props) {
       {action.message ? <Copy announce>{action.message}</Copy> : null}
       {kind ? (
         <Panel category="materials">
-          {kind === "RECEIVE"
-            ? page?.incoming.map((item) => (
-                <Button
-                  key={item.id}
-                  title={`${item.name} · ${item.quantity} ${item.unit}`}
-                  variant={dispatch === item.id ? "primary" : "secondary"}
-                  onPress={() => {
-                    setDispatch(item.id);
-                    setMaterial(item);
-                    setQuantity(String(item.quantity));
-                  }}
-                />
-              ))
-            : choices.map((item) => (
-                <Button
-                  key={item.id}
-                  title={`${item.name} · ${item.unit}`}
-                  variant={selectedMaterial?.id === item.id ? "primary" : "secondary"}
-                  onPress={() => setMaterial(item)}
-                />
-              ))}
+          {kind === "RECEIVE" ? (
+            page?.incoming.length ? (
+              <Choices
+                title="Incoming dispatch"
+                items={page.incoming.map((item) => ({
+                  id: item.id,
+                  name: `${item.name} · ${item.quantity} ${item.unit}`,
+                }))}
+                value={dispatch ?? ""}
+                onChange={(id) => {
+                  const incoming = page.incoming.find((item) => item.id === id);
+                  if (!incoming) return;
+                  setDispatch(incoming.id);
+                  setMaterial(incoming);
+                  setQuantity(String(incoming.quantity));
+                }}
+              />
+            ) : (
+              <Copy>No incoming dispatches are available.</Copy>
+            )
+          ) : (
+            <Choices
+              title="Material"
+              items={choices.map((item) => ({
+                id: item.id,
+                name: `${item.name} · ${item.unit}`,
+              }))}
+              value={selectedMaterial?.id ?? ""}
+              onChange={(id) => {
+                const selected = choices.find((item) => item.id === id);
+                if (selected) setMaterial(selected);
+              }}
+            />
+          )}
           {kind === "DISPATCH" ? (
-            <>
-              <Copy>Destination site</Copy>
-              {allSites.data?.transferSites
+            <Choices
+              title="Destination site"
+              items={(allSites.data?.transferSites ?? [])
                 .filter((item) => item.id !== site)
-                .map((item) => (
-                  <Button
-                    key={item.id}
-                    title={item.name}
-                    variant={counterpart === item.id ? "primary" : "secondary"}
-                    onPress={() => setCounterpart(item.id)}
-                  />
-                ))}
-            </>
+                .map((item) => ({ id: item.id, name: item.name }))}
+              value={counterpart ?? ""}
+              onChange={setCounterpart}
+            />
           ) : null}
           {checked && sourceIssue ? <Copy error>{sourceIssue}</Copy> : null}
           <Field

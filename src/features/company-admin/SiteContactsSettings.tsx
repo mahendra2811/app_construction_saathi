@@ -5,6 +5,7 @@ import * as Crypto from "expo-crypto";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { Panel } from "@/src/ui/techBuilderViews";
+import { Choices, option } from "@/src/ui/workflowFields";
 import { useAction } from "@/src/ui/useAction";
 import type { Workspace } from "../foundation/choices";
 
@@ -73,15 +74,12 @@ export function SiteContactsSettings({
         ) : null}
         {rows.map((row, index) => (
           <Panel key={row.id} title={`Contact ${index + 1}`} category="sites">
-            <Copy>Kind</Copy>
-            {kinds.map((kind) => (
-              <Button
-                key={kind}
-                title={kindLabel(kind)}
-                variant={row.kind === kind ? "primary" : "secondary"}
-                onPress={() => change(index, { kind })}
-              />
-            ))}
+            <Choices
+              title="Kind"
+              items={kinds.map((kind) => option(kind, kindLabel(kind)))}
+              value={row.kind}
+              onChange={(kind) => change(index, { kind: kind as Contact["kind"] })}
+            />
             <Field
               label="Label"
               maxLength={100}

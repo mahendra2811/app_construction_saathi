@@ -16,10 +16,10 @@ export type PendingCompanyInvite = {
   expires_at: string;
 };
 
-export function usePendingCompanyInvites(account?: string) {
+export function usePendingCompanyInvites(account?: string, enabled = true) {
   return useQuery({
     queryKey: ["pending-company-invites", account],
-    enabled: Boolean(account),
+    enabled: Boolean(account) && enabled,
     staleTime: 0,
     queryFn: () => queryRpc<PendingCompanyInvite[]>("pending_company_invites", {}),
   });

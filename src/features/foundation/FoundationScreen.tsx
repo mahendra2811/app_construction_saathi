@@ -2,6 +2,7 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
+import * as Clipboard from "expo-clipboard";
 import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
@@ -16,6 +17,7 @@ import { Insights } from "../insights/Insights";
 import { DeleteAccount, Support } from "../support/Support";
 import { useAds } from "../ads/AdsProvider";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
+import { StaffIdentityFields } from "../company-admin/StaffIdentityFields";
 import { PendingInvitationList, usePendingCompanyInvites } from "./PendingInvitations";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
@@ -216,6 +218,7 @@ export function FoundationScreen() {
   const [active, setActive] = useState<string>();
   const [company, chooseCompany] = useState<string>();
   const [role, chooseRole] = useState<Role>();
+  const [workspaceGrant, setWorkspaceGrant] = useState<string>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -228,8 +231,19 @@ export function FoundationScreen() {
   }>({ flow: "signup", from: "signup" });
   const [publicHelp, setPublicHelp] = useState(false);
   const [staffEmail, setStaffEmail] = useState("");
+  const [staffName, setStaffName] = useState("");
+  const [staffPhone, setStaffPhone] = useState("");
+  const [staffSkill, setStaffSkill] = useState("");
   const [staffRole, setStaffRole] = useState<Role>("worker");
   const [staffSite, setStaffSite] = useState<string>();
+  const [staffWorkSite, setStaffWorkSite] = useState<string>();
+  const [staffPersonId, setStaffPersonId] = useState<string>();
+  const [staffOperation, setStaffOperation] = useState(Crypto.randomUUID());
+  const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [newTemporaryPassword, setNewTemporaryPassword] = useState("");
+  const [confirmTemporaryPassword, setConfirmTemporaryPassword] = useState("");
+  const [ownerConfirmsTemporaryAccess, setOwnerConfirmsTemporaryAccess] = useState(false);
   const [confirmRevokeInvite, setConfirmRevokeInvite] = useState<string>();
   const [invite, setInvite] = useState<string>();
   const [activityLink, setActivityLink] = useState<ActivityLink>();
@@ -296,17 +310,18 @@ export function FoundationScreen() {
   }, []);
 
   const user = session?.user.id;
-  const pendingInvites = usePendingCompanyInvites(user);
+  const mustChangeTemporaryPassword = session?.user.app_metadata.force_password_change === true;
+  const pendingInvites = usePendingCompanyInvites(user, !mustChangeTemporaryPassword);
   const storedWorkspace = useQuery({
     queryKey: ["stored-workspace", user],
-    enabled: Boolean(user),
+    enabled: Boolean(user) && !mustChangeTemporaryPassword,
     queryFn: () => SecureStore.getItemAsync(`workspace.${user}`),
     staleTime: Infinity,
   });
 
   const workspaces = useQuery({
     queryKey: ["workspaces", user],
-    enabled: Boolean(user) && mode !== "reset",
+    enabled: Boolean(user) && !mustChangeTemporaryPassword && mode !== "reset",
     queryFn: async ({ signal }) => {
       const result = await db().rpc("workspaces").abortSignal(signal);
       if (result.error)
@@ -397,6 +412,7 @@ export function FoundationScreen() {
     setError("");
     setMessage("");
     setPassword("");
+    setTemporaryPassword("");
     setCode("");
     setMode(nextMode);
   }
@@ -408,6 +424,13 @@ export function FoundationScreen() {
       setStaffEmail("");
       setStaffRole("worker");
       setStaffSite(undefined);
+      setStaffWorkSite(undefined);
+      setStaffName("");
+      setStaffPhone("");
+      setStaffSkill("");
+      setStaffPersonId(undefined);
+      setStaffOperation(Crypto.randomUUID());
+      setOwnerConfirmsTemporaryAccess(false);
     }
     changeMode(homeRoutes[action], action);
   }
@@ -462,6 +485,7 @@ export function FoundationScreen() {
       setActive(undefined);
       chooseCompany(undefined);
       chooseRole(undefined);
+      setWorkspaceGrant(undefined);
       setForceChoice(true);
       setMode("choose");
       return;
@@ -692,6 +716,67 @@ export function FoundationScreen() {
         />
       </Screen>
     );
+
+  if (mustChangeTemporaryPassword && session) {
+    const passwordProblem =
+      newTemporaryPassword.length < 12
+        ? "Use at least 12 characters for your new password."
+        : newTemporaryPassword !== confirmTemporaryPassword
+          ? "The passwords do not match."
+          : "";
+    return (
+      <Screen title="Set your password" appearance="entry" navigationDisabled={busy}>
+        <Copy>
+          Your company administrator gave you a temporary password. Set a private password before
+          opening company information. This changes the password for this email login.
+        </Copy>
+        <Field
+          label="New password"
+          secureTextEntry
+          value={newTemporaryPassword}
+          onChangeText={setNewTemporaryPassword}
+          error={formChecked ? passwordProblem : undefined}
+        />
+        <Field
+          label="Confirm new password"
+          secureTextEntry
+          value={confirmTemporaryPassword}
+          onChangeText={setConfirmTemporaryPassword}
+        />
+        {feedback}
+        <Button
+          title="Save password and continue"
+          disabled={busy}
+          onPress={() => {
+            setFormChecked(true);
+            if (passwordProblem) return;
+            run(async () => {
+              const result = await db().functions.invoke("complete-temporary-password-change", {
+                body: { password: newTemporaryPassword },
+              });
+              if (result.error) throw new Error("Could not update your password. Try again.");
+              const emailAddress = session.user.email;
+              const passwordValue = newTemporaryPassword;
+              await db().auth.signOut({ scope: "local" });
+              await new Promise((resolve) => setTimeout(resolve, 1200));
+              if (!emailAddress) throw new Error("This account does not have a login email.");
+              const login = await db().auth.signInWithPassword({
+                email: emailAddress,
+                password: passwordValue,
+              });
+              if (login.error)
+                throw new Error("Password changed. Sign in again with your new password.");
+              setNewTemporaryPassword("");
+              setConfirmTemporaryPassword("");
+              setFormChecked(false);
+              await cache.invalidateQueries({ queryKey: ["workspaces"] });
+            });
+          }}
+        />
+        <Button title="Sign out" variant="secondary" onPress={() => run(logOut)} />
+      </Screen>
+    );
+  }
 
   if (deletionReceipt)
     return (
@@ -1226,40 +1311,56 @@ export function FoundationScreen() {
         <Copy>
           Choose the company and role to open now. Only one workspace is active at a time.
         </Copy>
-        {companies.length > 1 ? <Copy>Company</Copy> : null}
-        {companies.length > 1
-          ? companies.map(([id, details]) => (
-              <Button
-                key={id}
-                title={`${details.name}  @${details.username}`}
-                variant={companyId === id ? "secondary" : "text"}
-                onPress={() => {
-                  chooseCompany(id);
-                  chooseRole(undefined);
-                }}
-              />
-            ))
-          : null}
-        {roles.length > 1 ? <Copy>Role</Copy> : null}
-        {roles.length > 1
-          ? roles.map((label) => (
-              <Button
-                key={label}
-                title={roleLabels[label]}
-                variant={roleId === label ? "secondary" : "text"}
-                onPress={() => chooseRole(label)}
-              />
-            ))
-          : null}
-        {grants.map((item) => (
-          <Button
-            key={item.grant_id}
-            title={[roleLabels[item.role], item.site_name].filter(Boolean).join(" · ")}
-            variant={grants.length > 1 ? "secondary" : "primary"}
-            disabled={busy}
-            onPress={() => run(() => openWorkspace(item.grant_id))}
+        {companies.length > 1 ? (
+          <Choices
+            title="Company"
+            items={companies.map(([id, details]) => ({
+              id,
+              name: details.name + "  @" + details.username,
+            }))}
+            value={companyId ?? ""}
+            onChange={(id) => {
+              chooseCompany(id);
+              chooseRole(undefined);
+              setWorkspaceGrant(undefined);
+            }}
           />
-        ))}
+        ) : null}
+        {roles.length > 1 ? (
+          <Choices
+            title="Role"
+            items={roles.map((label) => ({ id: label, name: roleLabels[label] }))}
+            value={roleId ?? ""}
+            onChange={(label) => {
+              chooseRole(label as Role);
+              setWorkspaceGrant(undefined);
+            }}
+          />
+        ) : null}
+        {grants.length === 1 ? (
+          <Button
+            title={[roleLabels[grants[0]!.role], grants[0]!.site_name].filter(Boolean).join(" · ")}
+            disabled={busy}
+            onPress={() => run(() => openWorkspace(grants[0]!.grant_id))}
+          />
+        ) : grants.length > 1 ? (
+          <>
+            <Choices
+              title="Site or role"
+              items={grants.map((item) => ({
+                id: item.grant_id,
+                name: [roleLabels[item.role], item.site_name].filter(Boolean).join(" · "),
+              }))}
+              value={workspaceGrant ?? ""}
+              onChange={setWorkspaceGrant}
+            />
+            <Button
+              title="Open workspace"
+              disabled={busy || !workspaceGrant}
+              onPress={() => workspaceGrant && run(() => openWorkspace(workspaceGrant))}
+            />
+          </>
+        ) : null}
         {feedback}
         <Button
           title={chosen ? "Cancel" : "Sign out"}
@@ -1279,6 +1380,9 @@ export function FoundationScreen() {
           title="Check access again"
           onPress={() => {
             setActive(undefined);
+            chooseCompany(undefined);
+            chooseRole(undefined);
+            setWorkspaceGrant(undefined);
             setForceChoice(true);
             setMode("choose");
             void workspaces.refetch();
@@ -1306,11 +1410,19 @@ export function FoundationScreen() {
         account={user}
         workspace={chosen}
         onBack={() => changeMode("welcome")}
-        onInvite={(item) => {
+        onInvite={(item, person) => {
           setInviteFromAdmin(true);
-          setStaffEmail(item?.email ?? "");
+          setStaffEmail(person?.email ?? item?.email ?? "");
+          setStaffName(person?.name ?? "");
+          setStaffPhone(person?.phone ?? "");
+          setStaffSkill(person?.skill ?? "");
+          setStaffPersonId(person?.id);
+          setStaffWorkSite(person?.siteId);
           setStaffRole(item?.role ?? "worker");
           setStaffSite(item?.siteId ?? undefined);
+          setStaffOperation(Crypto.randomUUID());
+          setTemporaryPassword("");
+          setOwnerConfirmsTemporaryAccess(false);
           changeMode("invite");
         }}
       />,
@@ -1456,6 +1568,7 @@ export function FoundationScreen() {
               onPress={() => {
                 chooseCompany(undefined);
                 chooseRole(undefined);
+                setWorkspaceGrant(undefined);
                 changeMode("choose");
               }}
             />
@@ -1552,9 +1665,14 @@ export function FoundationScreen() {
     );
 
   if (mode === "invite") {
-    const staffEmailIssue = validEmail(staffEmail)
+    const staffEmailIssue = validEmail(staffEmail) ? undefined : "Enter a valid email address.";
+    const staffNameIssue = staffName.trim().length ? undefined : "Enter the staff member’s name.";
+    const staffPhoneIssue = /^\+?[0-9]{8,16}$/.test(staffPhone.replace(/[\s()-]/g, ""))
       ? undefined
-      : "Enter a valid staff email address.";
+      : "Enter a valid phone number.";
+    const workSiteIssue = sites.data?.some((item) => item.id === staffWorkSite)
+      ? undefined
+      : "Choose the staff member’s work site.";
     const staffSiteIssue =
       staffRole !== "accountant" && !sites.data?.some((item) => item.id === staffSite)
         ? "Choose an active site for this role."
@@ -1571,8 +1689,115 @@ export function FoundationScreen() {
         : "Choose a site";
     function submitInvitation(operation: () => Promise<void>) {
       setFormChecked(true);
-      if (!staffEmailIssue && !staffSiteIssue) run(operation);
+      if (
+        !staffEmailIssue &&
+        !staffSiteIssue &&
+        !staffNameIssue &&
+        !staffPhoneIssue &&
+        !workSiteIssue
+      )
+        run(operation);
     }
+    const staffPayload = {
+      grant: chosen.grant_id,
+      operation: staffOperation,
+      company: chosen.company_id,
+      personId: staffPersonId,
+      name: staffName.trim(),
+      email: staffEmail.trim().toLowerCase(),
+      phone: staffPhone.replace(/[\s()-]/g, ""),
+      skill: staffSkill,
+      workSite: staffWorkSite,
+      role: staffRole,
+      site: staffSite ?? null,
+      ownerConfirmedEmailAuthorization: ownerConfirmsTemporaryAccess,
+    };
+    const makeInvitationMessage = (data: {
+      token: string;
+      company_name?: string;
+      site_name?: string | null;
+    }) => {
+      const link = applicationLink("join", { token: data.token });
+      return [
+        `You have been invited to join ${data.company_name ?? chosen.company_name} on Construction Saathi.`,
+        `Your role: ${roleLabels[staffRole]}.`,
+        `Site: ${data.site_name ?? selectedSiteName}.`,
+        `Sign in with ${staffEmail.trim().toLowerCase()} and accept the invitation to access the company.`,
+        `Install the app: ${playStoreLink}`,
+        `Invitation link: ${link}`,
+        "This invitation expires in 7 days.",
+      ].join("\n\n");
+    };
+    const copyInvitation = async () => {
+      const result = await db().rpc("save_staff_and_invite", {
+        p_grant: chosen.grant_id,
+        p_operation: staffOperation,
+        p_person: {
+          id: staffPersonId,
+          name: staffName.trim(),
+          email: staffEmail.trim().toLowerCase(),
+          phone: staffPhone.replace(/[\s()-]/g, ""),
+          skill: staffSkill || null,
+          siteId: staffWorkSite,
+        },
+        p_role: staffRole,
+        p_access_site: staffSite ?? null,
+      });
+      if (result.error) throw new Error(result.error.message);
+      const data = result.data as {
+        token: string;
+        company_name: string;
+        site_name: string | null;
+        person_id: string;
+      };
+      setStaffPersonId(data.person_id);
+      setStaffOperation(Crypto.randomUUID());
+      await Clipboard.setStringAsync(makeInvitationMessage(data), {
+        android: { isSensitive: true },
+      });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+        cache.invalidateQueries({ queryKey: ["outgoing-company-invites", user, chosen.grant_id] }),
+      ]);
+      setMessage("Staff details saved. Invitation message copied.");
+    };
+    const provisionTemporary = async () => {
+      if (!ownerConfirmsTemporaryAccess) {
+        setFormChecked(true);
+        throw new Error("Confirm that you are authorized to provide access to this email address.");
+      }
+      const result = await db().functions.invoke("provision-staff", { body: staffPayload });
+      if (result.error) {
+        const response: unknown = result.error.context;
+        if (response instanceof Response) {
+          const details = (await response.json()) as { message?: string };
+          throw new Error(details.message ?? "Could not create temporary access.");
+        }
+        throw new Error("Could not create temporary access.");
+      }
+      const data = result.data as {
+        password: string;
+        person_id: string;
+        token: string;
+        company_name: string;
+        site_name: string | null;
+      };
+      setTemporaryPassword(data.password);
+      setPasswordVisible(true);
+      setStaffPersonId(data.person_id);
+      setStaffOperation(Crypto.randomUUID());
+      await Clipboard.setStringAsync(
+        `${makeInvitationMessage(data)}\n\nTemporary password: ${data.password}\n\nThey must change this password before accessing company data.`,
+        { android: { isSensitive: true } },
+      );
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+        cache.invalidateQueries({ queryKey: ["outgoing-company-invites", user, chosen.grant_id] }),
+      ]);
+      setMessage(
+        "Temporary password created and onboarding message copied. Share it privately; it will not be shown again after leaving this page.",
+      );
+    };
     return (
       <Screen
         title="Invite staff"
@@ -1583,17 +1808,35 @@ export function FoundationScreen() {
           if (!busy) changeMode(inviteFromAdmin ? "admin" : "welcome");
         }}
       >
-        <Field
-          label="Staff email"
-          autoCapitalize="none"
-          keyboardType="email-address"
-          value={staffEmail}
-          error={formChecked ? staffEmailIssue : undefined}
-          onChangeText={(value) => {
+        <StaffIdentityFields
+          name={staffName}
+          email={staffEmail}
+          phone={staffPhone}
+          skill={staffSkill}
+          errors={
+            formChecked
+              ? { name: staffNameIssue, email: staffEmailIssue, phone: staffPhoneIssue }
+              : undefined
+          }
+          onChange={(field, value) => {
             setError("");
-            setStaffEmail(value);
+            if (field === "name") setStaffName(value);
+            if (field === "email") setStaffEmail(value);
+            if (field === "phone") setStaffPhone(value);
+            if (field === "skill") setStaffSkill(value);
           }}
         />
+        {sites.isPending ? <Loading label="Loading company sites" /> : null}
+        {!sites.isPending && !sites.error ? (
+          <Choices
+            title="Staff work site"
+            items={(sites.data ?? []).map((item) => ({ id: item.id, name: item.name }))}
+            value={staffWorkSite ?? ""}
+            dropdown
+            error={formChecked ? workSiteIssue : undefined}
+            onChange={setStaffWorkSite}
+          />
+        ) : null}
         <Choices
           title="Company role"
           items={roleChoices}
@@ -1750,10 +1993,7 @@ export function FoundationScreen() {
             submitInvitation(async () => {
               const result = await db().functions.invoke("invite-staff", {
                 body: {
-                  grant: chosen.grant_id,
-                  email: staffEmail.trim(),
-                  role: staffRole,
-                  site: staffSite ?? null,
+                  ...staffPayload,
                 },
               });
               if (result.error) {
@@ -1779,6 +2019,8 @@ export function FoundationScreen() {
                   queryKey: ["outgoing-company-invites", user, chosen.grant_id],
                 }),
               ]);
+              setStaffPersonId((result.data as { person_id?: string } | null)?.person_id);
+              setStaffOperation(Crypto.randomUUID());
             })
           }
         />
@@ -1788,40 +2030,63 @@ export function FoundationScreen() {
           disabled={busy}
           onPress={() =>
             submitInvitation(async () => {
-              const result = await db().rpc("create_invite", {
-                p_grant: chosen.grant_id,
-                p_email: staffEmail.trim(),
-                p_role: staffRole,
-                p_site: staffSite ?? null,
-              });
-              if (result.error) throw new Error(result.error.message);
-              await Promise.all([
-                cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-                cache.invalidateQueries({
-                  queryKey: ["outgoing-company-invites", user, chosen.grant_id],
-                }),
-              ]);
-              const link = applicationLink("join", {
-                token: (result.data as { token: string }).token,
-              });
-              const siteName = staffSite
-                ? (sites.data?.find((item) => item.id === staffSite)?.name ?? "Selected site")
-                : "Company-wide";
-              await Share.share({
-                message: [
-                  `You’re invited to join ${chosen.company_name} on Construction Saathi.`,
-                  `Role: ${roleLabels[staffRole]}`,
-                  `Site: ${siteName}`,
-                  `Invited email: ${staffEmail.trim().toLowerCase()}`,
-                  "Sign in with this verified email and accept the invitation to get company access.",
-                  `Download Construction Saathi: ${playStoreLink}`,
-                  `Accept invitation: ${link}`,
-                  "This invitation expires in 7 days.",
-                ].join("\n\n"),
-              });
+              await copyInvitation();
             })
           }
         />
+        <Button
+          title="Create temporary password"
+          variant="secondary"
+          disabled={busy || !ownerConfirmsTemporaryAccess}
+          onPress={() => submitInvitation(provisionTemporary)}
+        />
+        <Panel title="Temporary access confirmation" category="people">
+          <Copy>
+            This creates or resets the password for this email login and marks the email as
+            confirmed. Creating it replaces any earlier invitation link. The staff member must
+            change the temporary password before company data opens.
+          </Copy>
+          <Button
+            title={
+              ownerConfirmsTemporaryAccess
+                ? "Confirmed · authorized to provide access"
+                : "I’m authorized to provide access to this email"
+            }
+            variant={ownerConfirmsTemporaryAccess ? "primary" : "secondary"}
+            onPress={() => setOwnerConfirmsTemporaryAccess(!ownerConfirmsTemporaryAccess)}
+          />
+        </Panel>
+        {temporaryPassword ? (
+          <Panel title="Temporary password · shown once" category="people">
+            <Field
+              label="Temporary password"
+              value={temporaryPassword}
+              editable={false}
+              secureTextEntry={!passwordVisible}
+            />
+            <Button
+              title={passwordVisible ? "Hide password" : "Show password"}
+              variant="text"
+              onPress={() => setPasswordVisible(!passwordVisible)}
+            />
+            <Button
+              title="Copy temporary password"
+              variant="secondary"
+              onPress={() =>
+                run(async () => {
+                  await Clipboard.setStringAsync(temporaryPassword, {
+                    android: { isSensitive: true },
+                  });
+                  setMessage("Temporary password copied.");
+                })
+              }
+            />
+            <Copy>
+              Tell the staff member to sign in with this email and password. They must set a private
+              password before accessing the company. This changes the password for this email login.
+            </Copy>
+          </Panel>
+        ) : null}
       </Screen>
     );
   }
