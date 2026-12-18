@@ -12,15 +12,12 @@ Deno.serve(async (request) => {
   const redirect = Deno.env.get("INVITE_APP_REDIRECT");
   const endpoint = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  if ((!address && !(resendKey && sender)) || !redirect || !endpoint || !key) {
-    return Response.json({ message: "Invitation email delivery is unavailable." }, { status: 503 });
+  if (!endpoint || !key) {
+    return Response.json({ message: "Invitation service is unavailable." }, { status: 503 });
   }
 
+  let invitationData: { id: string; token: string; email: string };
   try {
-    const link = new URL(redirect);
-    if (!address && (link.protocol !== "https:" || link.username || link.password)) {
-      return Response.json({ message: "The invitation URL is not configured." }, { status: 503 });
-    }
     const body = await request.json();
     const db = createClient(endpoint, key, {
       global: { headers: { Authorization: authorization } },
@@ -38,8 +35,35 @@ Deno.serve(async (request) => {
         { status: error.code === "42501" ? 403 : 400 },
       );
     }
+    invitationData = dataResult(data);
+  } catch {
+    return Response.json({ message: "Could not create the invitation. Try again." }, { status: 400 });
+  }
 
-    link.searchParams.set("token", data.token);
+  const unavailable = (message: string) =>
+    Response.json({ sent: false, invitationCreated: true, message });
+  if (!redirect || (!address && !(resendKey && sender))) {
+    return unavailable(
+      "Invitation saved. Email delivery is not configured; the invited person can accept it in the app after verifying this email, or you can share an invitation link.",
+    );
+  }
+
+  let link: URL;
+  try {
+    link = new URL(redirect);
+    if (!address && (link.protocol !== "https:" || link.username || link.password)) {
+      return unavailable(
+        "Invitation saved, but the invitation email link is not configured. The invited person can accept it in the app after verifying this email.",
+      );
+    }
+    link.searchParams.set("token", invitationData.token);
+  } catch {
+    return unavailable(
+      "Invitation saved, but the invitation email link is invalid. The invited person can accept it in the app after verifying this email.",
+    );
+  }
+
+  try {
     const subject = "Join Construction Saathi";
     const text = `Open this link and sign in with the email that received it:\n${link.href}`;
     const deadline = AbortSignal.timeout(8000);
@@ -49,7 +73,7 @@ Deno.serve(async (request) => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             From: { Email: "local-invitations@example.test", Name: "Construction Saathi" },
-            To: [{ Email: data.email }],
+          To: [{ Email: invitationData.email }],
             Subject: subject,
             Text: text,
           }),
@@ -60,19 +84,35 @@ Deno.serve(async (request) => {
           headers: {
             Authorization: `Bearer ${resendKey}`,
             "Content-Type": "application/json",
-            "Idempotency-Key": `staff-invite-${data.id}`,
+            "Idempotency-Key": `staff-invite-${invitationData.id}`,
           },
-          body: JSON.stringify({ from: sender, to: [data.email], subject, text }),
+          body: JSON.stringify({ from: sender, to: [invitationData.email], subject, text }),
           signal: deadline,
         });
-    if (!delivery.ok) {
-      return Response.json(
-        { message: "The email could not be delivered. Try again or use the share option." },
-        { status: 502 },
+    if (!delivery.ok)
+      return unavailable(
+        "Invitation saved, but email delivery failed. The invited person can accept it in the app after verifying this email, or you can share an invitation link.",
       );
-    }
-    return Response.json({ sent: true });
+    return Response.json({ sent: true, invitationCreated: true });
   } catch {
-    return Response.json({ message: "Could not send the invitation. Try again." }, { status: 502 });
+    return unavailable(
+      "Invitation saved, but email delivery failed. The invited person can accept it in the app after verifying this email, or you can share an invitation link.",
+    );
   }
 });
+
+function dataResult(value: unknown): { id: string; token: string; email: string } {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("id" in value) ||
+    typeof value.id !== "string" ||
+    !("token" in value) ||
+    typeof value.token !== "string" ||
+    !("email" in value) ||
+    typeof value.email !== "string"
+  ) {
+    throw new Error("Invitation response was invalid.");
+  }
+  return { id: value.id, token: value.token, email: value.email };
+}

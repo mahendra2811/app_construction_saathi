@@ -15,6 +15,7 @@ import { Insights } from "../insights/Insights";
 import { DeleteAccount, Support } from "../support/Support";
 import { useAds } from "../ads/AdsProvider";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
+import { PendingInvitationList, usePendingCompanyInvites } from "./PendingInvitations";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
 import { Money } from "../money/Money";
@@ -221,6 +222,7 @@ export function FoundationScreen() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingInviteActionId, setPendingInviteActionId] = useState<string>();
   const [formChecked, setFormChecked] = useState(false);
   const [forceChoice, setForceChoice] = useState(false);
 
@@ -279,6 +281,7 @@ export function FoundationScreen() {
   }, []);
 
   const user = session?.user.id;
+  const pendingInvites = usePendingCompanyInvites(user);
   const storedWorkspace = useQuery({
     queryKey: ["stored-workspace", user],
     enabled: Boolean(user),
@@ -367,6 +370,7 @@ export function FoundationScreen() {
   });
 
   function changeMode(nextMode: Mode, shortcut?: HomeAction) {
+    if (nextMode === "notifications" && user) void pendingInvites.refetch();
     setHomeShortcut(shortcut);
     setFormChecked(false);
     setError("");
@@ -425,6 +429,23 @@ export function FoundationScreen() {
     setInvite(undefined);
     setMode("welcome");
     await workspaces.refetch();
+  }
+
+  async function acceptCompanyInvite(inviteId: string) {
+    const result = await db().rpc("accept_company_invite", { p_invite: inviteId });
+    if (result.error) throw new Error(result.error.message);
+    await pendingInvites.refetch();
+    const refreshed = await workspaces.refetch();
+    if (refreshed.error) throw new Error(refreshed.error.message);
+    if ((refreshed.data?.length ?? 0) > 1) {
+      setActive(undefined);
+      chooseCompany(undefined);
+      chooseRole(undefined);
+      setForceChoice(true);
+      setMode("choose");
+      return;
+    }
+    await openWorkspace(result.data as string);
   }
 
   async function logOut() {
@@ -677,7 +698,7 @@ export function FoundationScreen() {
           active: mode,
           destinations,
           shortcuts,
-          unread: home.data?.unread,
+          unread: (home.data?.unread ?? 0) + (pendingInvites.data?.length ?? 0),
           onHome: () => changeMode("welcome"),
           onNotifications: () => changeMode("notifications"),
           onSignOut: () => run(logOut),
@@ -998,6 +1019,8 @@ export function FoundationScreen() {
         account={user}
         workspace={target}
         initialNotice={activityLink.notice}
+        invitations={pendingInvites.data ?? []}
+        onAcceptInvitation={acceptCompanyInvite}
         onBack={() => {
           setActivityLink(undefined);
           changeMode("notifications");
@@ -1028,14 +1051,54 @@ export function FoundationScreen() {
             onPress={() => run(logOut)}
           />
         </Panel>
-        <Copy>This account doesn’t have access to a company yet.</Copy>
-        <Copy>
-          Create a company for your firm to get started. If your firm already has a workspace, ask
-          its owner to invite this email.
-        </Copy>
+        {pendingInvites.error ? (
+          <Panel>
+            <Copy error>Could not check for company invitations.</Copy>
+            <Button
+              title="Retry"
+              variant="secondary"
+              busy={pendingInvites.isFetching}
+              onPress={() => void pendingInvites.refetch()}
+            />
+          </Panel>
+        ) : null}
+        {pendingInvites.isPending ? <Loading label="Checking company invitations" /> : null}
+        {pendingInvites.data?.length ? (
+          <>
+            <Copy>Your verified email has invitations to join these companies.</Copy>
+            <PendingInvitationList
+              invites={pendingInvites.data}
+              acceptingId={busy ? pendingInviteActionId : undefined}
+              onAccept={(inviteId) => {
+                setPendingInviteActionId(inviteId);
+                run(async () => {
+                  try {
+                    await acceptCompanyInvite(inviteId);
+                  } finally {
+                    setPendingInviteActionId(undefined);
+                  }
+                });
+              }}
+            />
+          </>
+        ) : null}
+        {pendingInvites.data?.length ? (
+          <Copy>
+            Accept an invitation to join with the company, role and site assigned to your verified
+            email.
+          </Copy>
+        ) : (
+          <>
+            <Copy>This account doesn’t have access to a company yet.</Copy>
+            <Copy>
+              Create a company for your firm to get started. If your firm already has a workspace,
+              ask its owner to invite this email.
+            </Copy>
+          </>
+        )}
         {feedback}
         <Button
-          title="Create your company"
+          title={pendingInvites.data?.length ? "Create a different company" : "Create your company"}
           disabled={busy}
           onPress={() => {
             setName("");
@@ -1311,6 +1374,8 @@ export function FoundationScreen() {
         key={chosen.grant_id}
         account={user}
         workspace={chosen}
+        invitations={pendingInvites.data ?? []}
+        onAcceptInvitation={acceptCompanyInvite}
         onBack={() => changeMode("welcome")}
       />,
     );
@@ -1560,7 +1625,13 @@ export function FoundationScreen() {
                   "Invitation email is unavailable. Try again or use the share option.",
                 );
               }
-              setMessage("Invitation email sent.");
+              const delivery = result.data as { sent?: boolean; message?: string } | null;
+              setMessage(
+                delivery?.sent
+                  ? "Invitation email sent."
+                  : (delivery?.message ??
+                      "Invitation saved. The invited person can accept it in the app."),
+              );
               await cache.invalidateQueries({ queryKey: ["company-admin", user] });
             })
           }

@@ -1,5 +1,5 @@
 import { queryRefresh } from "@/src/ui/queryRefresh";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { applicationLink } from "@/src/infra/appLinks";
 import { useState } from "react";
 import { Share } from "react-native";
@@ -11,8 +11,23 @@ import { EmptyState, Panel, RecordRow, FilterChips } from "@/src/ui/techBuilderV
 import { useAction } from "@/src/ui/useAction";
 import type { Workspace } from "../foundation/choices";
 import { rupees } from "../money/paise";
+import {
+  PendingInvitationList,
+  type PendingCompanyInvite,
+} from "../foundation/PendingInvitations";
 
-type Notice = { id: string; message: string; read_at: string | null; needs_action?: boolean };
+type Notice = {
+  id: string;
+  message: string;
+  created_at: string;
+  read_at: string | null;
+  needs_action: boolean;
+};
+type NoticePage = {
+  items: Notice[];
+  has_more: boolean;
+  unread_count: number;
+};
 type InboxFilter = "all" | "unread" | "action";
 type Detail = {
   message: string;
@@ -27,20 +42,51 @@ type Detail = {
   recordId?: string;
   photos: string[];
 };
-type Props = { account: string; workspace: Workspace; onBack: () => void; initialNotice?: string };
+type Props = {
+  account: string;
+  workspace: Workspace;
+  onBack: () => void;
+  initialNotice?: string;
+  invitations: PendingCompanyInvite[];
+  onAcceptInvitation: (inviteId: string) => Promise<void>;
+};
 
-export function Activity({ account, workspace, onBack, initialNotice }: Props) {
+export function Activity({
+  account,
+  workspace,
+  onBack,
+  initialNotice,
+  invitations,
+  onAcceptInvitation,
+}: Props) {
   const { grant_id: grant, company_name: company } = workspace;
   const [selected, setSelected] = useState(initialNotice);
   const [filter, setFilter] = useState<InboxFilter>("all");
   const [photo, setPhoto] = useState<string>();
+  const [acceptingInviteId, setAcceptingInviteId] = useState<string>();
   const action = useAction();
   const cache = useQueryClient();
-  const key = ["notices", account, grant];
-  const notices = useQuery({
-    queryKey: key,
+  const noticeKey = ["notices", account, grant];
+  const notices = useInfiniteQuery({
+    queryKey: [...noticeKey, filter],
+    initialPageParam: null as { created_at: string; id: string } | null,
     enabled: !selected,
-    queryFn: ({ signal }) => queryRpc<Notice[]>("field_notifications", { p_grant: grant }, signal),
+    queryFn: ({ signal, pageParam }) =>
+      queryRpc<NoticePage>(
+        "field_notifications_page",
+        {
+          p_grant: grant,
+          p_before_created: pageParam?.created_at ?? null,
+          p_before_id: pageParam?.id ?? null,
+          p_filter: filter,
+          p_limit: 30,
+        },
+        signal,
+      ),
+    getNextPageParam: (page) => {
+      const last = page.items.at(-1);
+      return page.has_more && last ? { created_at: last.created_at, id: last.id } : undefined;
+    },
   });
   const detail = useQuery({
     queryKey: ["notice-detail", account, grant, selected],
@@ -51,7 +97,7 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
         { p_grant: grant, p_notice: selected },
         signal,
       );
-      void cache.invalidateQueries({ queryKey: key });
+      void cache.invalidateQueries({ queryKey: noticeKey });
       void cache.invalidateQueries({ queryKey: ["home", account, grant] });
       return data;
     },
@@ -137,32 +183,105 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
       </Screen>
     );
   }
-  const visible =
-    notices.data?.filter(
-      (item) => filter === "all" || (filter === "unread" ? !item.read_at : item.needs_action),
-    ) ?? [];
-  const supportsActions =
-    notices.data?.some((item) => typeof item.needs_action === "boolean") ?? false;
+  const visible = notices.data?.pages.flatMap((page) => page.items) ?? [];
+  const summary = notices.data?.pages[0];
+  const supportsActions = ["owner", "site_manager", "accountant", "driver"].includes(
+    workspace.role,
+  );
+  const dateLabel = (value: string) =>
+    new Date(value).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   return (
-    <Screen title="Notifications" eyebrow={company} onBack={onBack} refresh={queryRefresh(notices)}>
+    <Screen
+      title="Notifications"
+      eyebrow={company}
+      onBack={onBack}
+      refresh={queryRefresh(notices)}
+      list={{
+        data: visible,
+        renderItem: (item) => (
+          <Panel>
+            <RecordRow
+              title={item.message}
+              subtitle={dateLabel(item.created_at)}
+              status={item.needs_action ? "Needs action" : item.read_at ? "Read" : "Unread"}
+              category="sites"
+              icon={item.read_at ? "envelope" : "bell"}
+              onPress={() => setSelected(item.id)}
+            />
+          </Panel>
+        ),
+        footer:
+          notices.hasNextPage || notices.isFetchNextPageError ? (
+            <>
+              {notices.isFetchNextPageError ? (
+                <Copy error>Could not load more notifications. Try again.</Copy>
+              ) : null}
+              <Button
+                title={notices.isFetchingNextPage ? "Loading more…" : "Load more notifications"}
+                variant="secondary"
+                busy={notices.isFetchingNextPage}
+                disabled={notices.isFetching && !notices.isFetchingNextPage}
+                onPress={() => void notices.fetchNextPage()}
+              />
+            </>
+          ) : visible.length ? (
+            <Copy>End of notifications</Copy>
+          ) : undefined,
+      }}
+    >
+      {invitations.length ? (
+        <>
+          <Copy>Company invitations</Copy>
+          <PendingInvitationList
+            invites={invitations}
+            acceptingId={action.busy ? acceptingInviteId : undefined}
+            onAccept={(inviteId) => {
+              setAcceptingInviteId(inviteId);
+              action.run(async () => {
+                try {
+                  await onAcceptInvitation(inviteId);
+                  return "Invitation accepted. Your workspace choices have been updated.";
+                } finally {
+                  setAcceptingInviteId(undefined);
+                }
+              });
+            }}
+          />
+        </>
+      ) : null}
       <Panel>
         {notices.isPaused && !notices.data ? (
           <Copy>Reconnect to load notifications.</Copy>
         ) : notices.isPending ? (
           <Loading label="Loading notifications" skeleton />
         ) : null}
-        {notices.error ? <Copy error>{notices.error.message}</Copy> : null}
+        {notices.error ? (
+          <>
+            <Copy error>{notices.error.message}</Copy>
+            <Button
+              title="Retry"
+              variant="secondary"
+              busy={notices.isFetching}
+              onPress={() => void notices.refetch()}
+            />
+          </>
+        ) : null}
         <FilterChips
           label="Show notifications"
           choices={[
             { id: "all", name: "All" },
-            { id: "unread", name: "Unread" },
+            { id: "unread", name: `Unread · ${summary?.unread_count ?? "…"}` },
             ...(supportsActions ? [{ id: "action" as const, name: "Needs action" }] : []),
           ]}
           value={filter}
           onChange={(value) => setFilter(value as InboxFilter)}
         />
-        {supportsActions && notices.data?.some((item) => !item.read_at) ? (
+        {summary?.unread_count ? (
           <Button
             title={action.busy ? "Marking as read…" : "Mark all as read"}
             variant="secondary"
@@ -171,7 +290,7 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
               action.run(async () => {
                 await queryRpc("mark_workspace_notifications_read", { p_grant: grant });
                 await Promise.all([
-                  cache.invalidateQueries({ queryKey: key }),
+                  cache.invalidateQueries({ queryKey: noticeKey }),
                   cache.invalidateQueries({ queryKey: ["home", account, grant] }),
                 ]);
                 return "All notifications marked as read.";
@@ -193,16 +312,6 @@ export function Activity({ account, workspace, onBack, initialNotice }: Props) {
             }
           />
         ) : null}
-        {visible.map((item) => (
-          <RecordRow
-            key={item.id}
-            title={item.message}
-            status={item.needs_action ? "Needs action" : item.read_at ? undefined : "Unread"}
-            category="sites"
-            icon="bell"
-            onPress={() => setSelected(item.id)}
-          />
-        ))}
       </Panel>
     </Screen>
   );
