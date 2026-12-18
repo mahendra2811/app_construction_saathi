@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
 import { colors, font } from "@/src/ui/techBuilderTheme";
-import { adsAllowedOnDevice, bannerUnitId, type AdPlacement } from "./config";
+import { bannerUnitId, googleMobileAdsSdk, type AdPlacement } from "./config";
 import { useAds } from "./AdsProvider";
 
 export function InlineBanner({ placement }: { placement: AdPlacement }) {
   const { ready } = useAds();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (!adsAllowedOnDevice() || !ready || failed) return null;
+  const sdk = googleMobileAdsSdk();
+  if (!sdk || !ready || failed) return null;
+  const BannerAd = sdk.BannerAd;
   return (
     <View
       accessibilityLabel={`${placement} advertisement`}
@@ -19,7 +20,7 @@ export function InlineBanner({ placement }: { placement: AdPlacement }) {
       <BannerAd
         key={`${placement}:${bannerUnitId()}`}
         unitId={bannerUnitId()}
-        size={BannerAdSize.INLINE_ADAPTIVE_BANNER}
+        size={sdk.BannerAdSize.INLINE_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly: true }}
         onAdLoaded={() => setLoaded(true)}
         onAdFailedToLoad={() => {

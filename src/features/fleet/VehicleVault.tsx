@@ -25,7 +25,7 @@ type Draft = { mode: "document"; record: VaultDocument } | { mode: "reminder"; r
 type Vault = { documents: VaultDocument[]; reminders: Reminder[] };
 type Due = Base & { dueOn: string; daysUntilDue: number; registration: string };
 
-const mimes = ["application/pdf", "image/jpeg", "image/png"];
+const mimes = ["application/pdf"];
 const reminderKinds = [
   option("EXPIRY", "Document expiry"),
   option("EMI", "EMI"),
@@ -204,9 +204,7 @@ export function VehicleVault({
                 onChangeText={(notes) => setDocument({ notes })}
               />
               <Button
-                title={
-                  file?.name ?? (draft.record.path ? "Replace attachment" : "Attach PDF or image")
-                }
+                title={file?.name ?? (draft.record.path ? "Replace PDF" : "Attach PDF")}
                 variant="secondary"
                 disabled={action.busy}
                 onPress={() =>
@@ -218,7 +216,7 @@ export function VehicleVault({
                     if (selection.canceled) return;
                     const picked = selection.assets[0]!;
                     if (!picked.mimeType || !mimes.includes(picked.mimeType))
-                      throw new Error("Choose a PDF, JPEG or PNG.");
+                      throw new Error("Choose a PDF document. Photo attachments are disabled.");
                     if ((picked.size ?? new File(picked.uri).size) > 5242880)
                       throw new Error("Choose a file up to 5 MB.");
                     if (file) {

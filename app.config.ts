@@ -122,7 +122,6 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-secure-store",
     ["react-native-google-mobile-ads", { androidAppId: admobAndroidAppId }],
-    ["expo-image-picker", { microphonePermission: false }],
     ["expo-sqlite", { enableFTS: false, useSQLCipher: true }],
     ["expo-build-properties", { android: { usesCleartextTraffic: false } }],
   ],

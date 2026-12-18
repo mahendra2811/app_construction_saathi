@@ -83,7 +83,6 @@ const destinationList: Destination[] = [
   { id: "money", title: "Khata", icon: "notebook" },
   { id: "calculators", title: "Calculators", icon: "gear" },
   { id: "insights", title: "Insights", icon: "chart-bar", roles: ["owner", "site_manager"] },
-  { id: "admin", title: "Company admin", icon: "users", roles: ["owner", "site_manager"] },
   {
     id: "damage",
     title: "Damage reports",
@@ -97,12 +96,10 @@ const destinationList: Destination[] = [
     icon: "chart-bar",
     roles: ["owner", "site_manager", "accountant"],
   },
-  { id: "notifications", title: "Notifications", icon: "bell" },
-  { id: "profile", title: "Profile", icon: "identification-card" },
   { id: "settings", title: "Settings", icon: "gear" },
 ];
 const shortcutsByRole: Record<Role, Mode[]> = {
-  owner: ["welcome", "money", "fleet", "reports"],
+  owner: ["welcome", "money", "fleet", "insights"],
   site_manager: ["welcome", "progress", "money", "fleet"],
   supervisor: ["welcome", "progress", "fuel", "money"],
   accountant: ["welcome", "money", "fleet", "reports"],
@@ -158,8 +155,23 @@ const homeRoutes: Record<HomeAction, Mode> = {
 const tourKey = "construction-saathi.first-run";
 
 const authStyles = StyleSheet.create({
-  forgot: { alignSelf: "flex-end", marginRight: -8, marginBottom: -8 },
-  codeLinks: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  forgot: { alignSelf: "flex-end", marginRight: -8, marginTop: 2, marginBottom: -4 },
+  alternate: {
+    gap: 4,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.page,
+  },
+  codeLinks: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 4,
+  },
   accountSwitch: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -168,6 +180,7 @@ const authStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  choiceGroup: { gap: 8 },
 });
 
 function isTransportFailure(error: Error) {
@@ -519,12 +532,25 @@ export function FoundationScreen() {
     return (
       <Screen
         appearance="entry"
-        title={codeFlow === "signup" ? "Verify your email" : "Enter your code"}
+        title={
+          codeFlow === "signup"
+            ? "Verify your email"
+            : codeFlow === "recovery"
+              ? "Reset your password"
+              : "Log in with a code"
+        }
         onBack={() => changeMode(codeSource)}
         navigationDisabled={busy}
         onHelp={openPublicHelp}
       >
-        <Copy>Check {email.trim()} for your one-time code.</Copy>
+        <Copy>
+          {codeFlow === "signup"
+            ? "Enter the code to verify your new account."
+            : codeFlow === "recovery"
+              ? "Enter the reset code to choose a new password."
+              : "Enter the code to log in to your account."}
+        </Copy>
+        <Copy>Code sent to {email.trim()}. Enter the 6-digit code from your email.</Copy>
         <Field
           label="Email code"
           autoComplete="one-time-code"
@@ -569,7 +595,13 @@ export function FoundationScreen() {
             onPress={() => changeMode(codeSource)}
           />
           <Button
-            title="Resend code"
+            title={
+              codeFlow === "recovery"
+                ? "Resend reset code"
+                : codeFlow === "signup"
+                  ? "Resend verification code"
+                  : "Resend login code"
+            }
             variant="text"
             disabled={busy}
             onPress={() => run(() => sendCode(codeFlow, codeSource))}
@@ -593,6 +625,9 @@ export function FoundationScreen() {
         onHelp={openPublicHelp}
         navigationDisabled={busy}
       >
+        <Copy>
+          Your recovery code is accepted. Set a replacement password to finish, then log in again.
+        </Copy>
         {passwordField}
         {feedback}
         <Button
@@ -645,6 +680,7 @@ export function FoundationScreen() {
           unread: home.data?.unread,
           onHome: () => changeMode("welcome"),
           onNotifications: () => changeMode("notifications"),
+          onSignOut: () => run(logOut),
         }}
       >
         {page}
@@ -700,18 +736,29 @@ export function FoundationScreen() {
         onHelp={openPublicHelp}
       >
         {invite && !useCode ? (
-          <Copy>Use the email address that received the company invitation.</Copy>
+          <Copy>
+            Use the invited email address to continue. The invitation is checked against your
+            verified account email.
+          </Copy>
         ) : forgot ? (
-          <Copy>We’ll email you a code to reset your password.</Copy>
+          <Copy>Enter your account email, verify the code, then choose a new password.</Copy>
         ) : codeLogin ? (
-          <Copy>We’ll email you a one-time code to log in.</Copy>
+          <Copy>
+            Passwordless login for an existing account. We’ll send a one-time code to this email;
+            this won’t create an account.
+          </Copy>
         ) : signup ? (
-          <Copy>Verify your email to create or join a company workspace.</Copy>
+          <Copy>
+            Create your sign-in, verify your email, then join an invited company or create your
+            company workspace.
+          </Copy>
         ) : null}
         {signup ? (
           <Field
             label="Name"
             autoComplete="name"
+            autoCapitalize="words"
+            returnKeyType="next"
             editable={!busy}
             value={name}
             error={formChecked && !name.trim() ? "Enter your name." : undefined}
@@ -739,7 +786,15 @@ export function FoundationScreen() {
         )}
         {feedback}
         <Button
-          title={signup ? "Create account" : useCode ? "Send code" : "Log in"}
+          title={
+            signup
+              ? "Create account"
+              : forgot
+                ? "Send reset code"
+                : codeLogin
+                  ? "Send login code"
+                  : "Log in"
+          }
           disabled={busy}
           onPress={() => {
             setFormChecked(true);
@@ -773,13 +828,34 @@ export function FoundationScreen() {
           }}
         />
         {login ? (
-          <Button
-            title="Log in with an email code"
-            variant="text"
-            icon="envelope"
-            disabled={busy}
-            onPress={() => changeMode("code-login")}
-          />
+          <View style={authStyles.alternate}>
+            <Copy>Prefer not to use a password?</Copy>
+            <Button
+              title="Use an email code"
+              variant="secondary"
+              icon="envelope"
+              disabled={busy}
+              onPress={() => changeMode("code-login")}
+            />
+          </View>
+        ) : null}
+        {useCode ? (
+          <View style={authStyles.accountSwitch}>
+            <Button
+              title="Back to password login"
+              variant="text"
+              disabled={busy}
+              onPress={() => changeMode("login")}
+            />
+            {forgot ? (
+              <Button
+                title="Create account"
+                variant="text"
+                disabled={busy}
+                onPress={() => changeMode("signup")}
+              />
+            ) : null}
+          </View>
         ) : null}
         {!useCode ? (
           <View style={authStyles.accountSwitch}>
@@ -805,10 +881,12 @@ export function FoundationScreen() {
         {invitation.isPending ? <Loading /> : null}
         {invitation.error ? <Copy error>{invitation.error.message}</Copy> : null}
         {invitation.data ? (
-          <Copy>
-            {invitation.data.companyName} · {roleLabels[invitation.data.role]}
-            {invitation.data.siteName ? ` · ${invitation.data.siteName}` : ""}
-          </Copy>
+          <Panel title="Invitation details" category="people">
+            <Copy>Company · {invitation.data.companyName}</Copy>
+            <Copy>Role · {roleLabels[invitation.data.role]}</Copy>
+            {invitation.data.siteName ? <Copy>Site · {invitation.data.siteName}</Copy> : null}
+            {session.user.email ? <Copy>Signed in as · {session.user.email}</Copy> : null}
+          </Panel>
         ) : null}
         {feedback}
         <Button
@@ -831,9 +909,12 @@ export function FoundationScreen() {
     return (
       <Screen title="Checking access">
         {workspaces.isPaused ? (
-          <Copy>Reconnect to check workspace access.</Copy>
+          <Copy>
+            Reconnect to check your company access. Your workspace will open after access is
+            confirmed.
+          </Copy>
         ) : (
-          <Loading label="Checking workspace access" skeleton />
+          <Loading label="Checking company access" skeleton />
         )}
       </Screen>
     );
@@ -1058,13 +1139,16 @@ export function FoundationScreen() {
     const grants = inCompany.filter((item) => item.role === roleId);
     return (
       <Screen appearance="auth" title="Choose workspace">
+        <Copy>
+          Choose the company and role to open now. Only one workspace is active at a time.
+        </Copy>
         {companies.length > 1 ? <Copy>Company</Copy> : null}
         {companies.length > 1
           ? companies.map(([id, details]) => (
               <Button
                 key={id}
                 title={`${details.name}  @${details.username}`}
-                variant={companyId === id ? "primary" : "secondary"}
+                variant={companyId === id ? "secondary" : "text"}
                 onPress={() => {
                   chooseCompany(id);
                   chooseRole(undefined);
@@ -1078,7 +1162,7 @@ export function FoundationScreen() {
               <Button
                 key={label}
                 title={roleLabels[label]}
-                variant={roleId === label ? "primary" : "secondary"}
+                variant={roleId === label ? "secondary" : "text"}
                 onPress={() => chooseRole(label)}
               />
             ))
@@ -1086,7 +1170,8 @@ export function FoundationScreen() {
         {grants.map((item) => (
           <Button
             key={item.grant_id}
-            title={item.site_name ?? `Open ${roleLabels[item.role]} Home`}
+            title={[roleLabels[item.role], item.site_name].filter(Boolean).join(" · ")}
+            variant={grants.length > 1 ? "secondary" : "primary"}
             disabled={busy}
             onPress={() => run(() => openWorkspace(item.grant_id))}
           />
@@ -1119,11 +1204,13 @@ export function FoundationScreen() {
     );
   if (!home.data)
     return (
-      <Screen title="Loading workspace">
+      <Screen title="Opening workspace">
         {home.isPaused ? (
-          <Copy>Reconnect to load this workspace.</Copy>
+          <Copy>
+            Reconnect to open the selected workspace. Access is checked before Home appears.
+          </Copy>
         ) : (
-          <Loading label="Loading workspace" skeleton />
+          <Loading label="Opening selected workspace" skeleton />
         )}
       </Screen>
     );
@@ -1303,6 +1390,14 @@ export function FoundationScreen() {
             icon="identification-card"
             onPress={() => changeMode("profile")}
           />
+          {["owner", "site_manager"].includes(chosen.role) ? (
+            <SectionLink
+              title="Company admin"
+              category="sites"
+              icon="users"
+              onPress={() => changeMode("admin")}
+            />
+          ) : null}
           {ads.privacyOptionsRequired ? (
             <SectionLink
               title="Privacy and ad choices"
@@ -1513,8 +1608,6 @@ export function FoundationScreen() {
     <WorkspaceHome
       home={home.data}
       userName={userName}
-      companyUsername={chosen.company_username}
-      onSignOut={() => run(logOut)}
       onAction={navigateHomeAction}
       refresh={queryRefresh(home)}
       feedback={

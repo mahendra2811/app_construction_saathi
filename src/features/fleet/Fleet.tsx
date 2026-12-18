@@ -5,7 +5,14 @@ import * as Crypto from "expo-crypto";
 import { useState } from "react";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
-import { EmptyState, Metric, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
+import {
+  EmptyState,
+  FilterChips,
+  Metric,
+  Panel,
+  RecordRow,
+  SectionLink,
+} from "@/src/ui/techBuilderViews";
 import { useAction } from "@/src/ui/useAction";
 import { ViewProof, type ProofKind } from "@/src/ui/ViewProof";
 import {
@@ -150,6 +157,10 @@ type Props = {
   };
 };
 const decimal = (value?: string) => Boolean(value && /^\d{1,13}(\.\d{1,2})?$/.test(value.trim()));
+const fleetDate = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split("-");
+  return year && month && day ? `${day}/${month}/${year}` : value;
+};
 
 function expectedFuelPaise(litres?: string, price?: string) {
   if (!decimal(litres) || !litres || !price || moneyAmountError(price)) return;
@@ -250,6 +261,8 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
   const ownVehicles = data?.vehicles.filter((item) => item.driver_grant === grant) ?? [];
   const nameOf = (id: string) =>
     data?.vehicles.find((item) => item.id === id)?.registration ?? "Vehicle";
+  const driverNameOf = (id?: string) =>
+    (id && data?.drivers.find((item) => item.id === id)?.name) || "No driver assigned";
   const vehicleFields = (id?: string) => data?.types.find((type) => type.id === id)?.fields ?? [];
   const invalidMetadata = (fields: VehicleField[]) =>
     fields.some((field) => vehicleValueError(field, vehicleValues[field.key])) ||
@@ -362,11 +375,25 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
       >
         <Panel category="fleet">
           <RecordRow
-            title={vehicleOpen.name ?? vehicleOpen.registration}
-            subtitle={"Meter " + vehicleOpen.tracking}
+            title={vehicleOpen.registration}
+            subtitle={[vehicleOpen.name, `${vehicleOpen.tracking} meter`]
+              .filter(Boolean)
+              .join(" · ")}
             status={vehicleOpen.status}
             category="fleet"
           />
+          <Copy>Driver: {driverNameOf(vehicleOpen.driver_grant)}</Copy>
+          {managesVehicles ? (
+            <Button
+              title={vehicleOpen.driver_grant ? "Change driver" : "Assign driver"}
+              variant="secondary"
+              onPress={() => {
+                const selectedVehicle = vehicleOpen;
+                setVehicleOpen(undefined);
+                start("assign", { vehicle: selectedVehicle.id });
+              }}
+            />
+          ) : null}
         </Panel>
         {managesVehicles ? (
           <>
@@ -457,10 +484,17 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
             <EmptyState category="fleet" title="No previous assignments" />
           ) : null}
           {vehicleDetail.data?.assignments.map((item) => (
-            <Copy key={item.id}>
-              {item.driver} · {item.assignedAt.slice(0, 10)}
-              {item.endedAt ? ` to ${item.endedAt.slice(0, 10)}` : " · Active"}
-            </Copy>
+            <RecordRow
+              key={item.id}
+              title={item.driver}
+              subtitle={
+                item.endedAt
+                  ? `${fleetDate(item.assignedAt)} – ${fleetDate(item.endedAt)}`
+                  : `Since ${fleetDate(item.assignedAt)}`
+              }
+              status={item.endedAt ? "Previous" : "Current"}
+              category="fleet"
+            />
           ))}
         </Panel>
         {feedback}
@@ -478,21 +512,24 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
         <HistoryPeriod range={tripRange} onChange={setTripRange} today={data.businessDate} />
         {trips.isPending ? <Loading /> : null}
         {trips.error ? <Copy error>{trips.error.message}</Copy> : null}
-        <Panel title="Trips">
-          {trips.data?.length === 0 ? (
-            <EmptyState category="fleet" title="No historical trips for this workspace" />
-          ) : null}
-          {trips.data?.map((item) => (
-            <RecordRow
-              key={item.id}
-              title={item.from_text + " to " + item.to_text}
-              subtitle={[item.business_date, nameOf(item.vehicle_id), item.purpose]
-                .filter(Boolean)
-                .join(" · ")}
-              category="fleet"
-            />
-          ))}
-        </Panel>
+        {trips.data?.length === 0 ? (
+          <EmptyState category="fleet" title="No trips in this period" />
+        ) : null}
+        {trips.error ? (
+          <Button
+            title="Retry trip history"
+            variant="secondary"
+            onPress={() => void trips.refetch()}
+          />
+        ) : null}
+        {trips.data?.map((item) => (
+          <Panel key={item.id} title={`${item.from_text} → ${item.to_text}`} category="fleet">
+            <Copy>
+              {fleetDate(item.business_date)} · Vehicle: {nameOf(item.vehicle_id)}
+            </Copy>
+            {item.purpose ? <Copy>Purpose: {item.purpose}</Copy> : null}
+          </Panel>
+        ))}
       </Screen>
     );
 
@@ -571,6 +608,9 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
     const candidates = (
       role === "driver" && action !== "switch_request" ? ownVehicles : data.vehicles
     ).filter((item) => item.status === "ACTIVE");
+    const eligibleDrivers = vehicle
+      ? data.drivers.filter((item) => item.site_id === vehicle.site_id)
+      : [];
     const review = action === "review_issue" || action === "review_fill";
     const voiding = action === "void_issue" || action === "void_purchase";
     const fieldsForVehicle = vehicleFields(values.type);
@@ -866,13 +906,15 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
                 ),
               )
             : null}
-          {action === "assign"
-            ? pick(
-                "driver",
-                "Driver",
-                data.drivers.filter((item) => item.site_id === vehicle?.site_id),
-              )
-            : null}
+          {action === "assign" && vehicle ? (
+            <Copy>
+              {vehicle.registration} · Current driver: {driverNameOf(vehicle.driver_grant)}
+            </Copy>
+          ) : null}
+          {action === "assign" && vehicle && eligibleDrivers.length === 0 ? (
+            <Copy>No eligible drivers are assigned to this site. Add or assign staff first.</Copy>
+          ) : null}
+          {action === "assign" ? pick("driver", "Driver", eligibleDrivers) : null}
           {action === "switch_decision"
             ? pick(
                 "decision",
@@ -1061,73 +1103,90 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
       {feedback}
       {query.error ? <Copy error>{query.error.message}</Copy> : null}
       {!workspace.site_id && data.sites.length > 1 ? (
-        <Choices
-          title="Filter site"
-          items={[option("all", "All sites"), ...data.sites]}
+        <FilterChips
+          label="Site"
+          choices={[option("all", "All sites"), ...data.sites]}
           value={site ?? "all"}
           onChange={(value) => setSite(value === "all" ? undefined : value)}
         />
       ) : null}
       {page === "fleet" ? (
         <>
-          <Panel>
-            {managesVehicles ? (
-              <SectionLink
-                title="Fleet reminders"
-                category="fleet"
-                icon="bell"
-                onPress={() => setRemindersOpen(true)}
-              />
-            ) : null}
-            {role === "owner" ? (
-              <SectionLink
-                title={titles.type}
-                category="fleet"
-                icon="gear"
-                onPress={() => start("type", { tracking: "KM" })}
-              />
-            ) : null}
-            {managesVehicles ? (
-              <SectionLink
-                title={titles.vehicle}
-                category="fleet"
-                icon="plus"
-                onPress={() => start("vehicle")}
-              />
-            ) : null}
-            {operator && data.vehicles.length ? (
-              <Button title={titles.assign} variant="secondary" onPress={() => start("assign")} />
-            ) : null}
-            {role === "driver" ? (
-              <Button
-                title={titles.switch_request}
-                variant="secondary"
-                onPress={() => start("switch_request")}
-              />
-            ) : null}
-            {["driver", "site_manager"].includes(role) ? (
-              <>
-                <Button
-                  title={titles.morning}
-                  onPress={() =>
-                    start(
-                      "morning",
-                      ownVehicles.length === 1 ? { vehicle: ownVehicles[0]!.id } : {},
-                    )
-                  }
+          {managesVehicles || (operator && data.vehicles.length > 0) ? (
+            <Panel title="Vehicle management" category="fleet">
+              {managesVehicles ? (
+                <SectionLink
+                  title="Fleet reminders"
+                  category="fleet"
+                  icon="bell"
+                  onPress={() => setRemindersOpen(true)}
                 />
-                <Button
-                  title={titles.evening}
-                  variant="secondary"
-                  onPress={() =>
-                    start(
-                      "evening",
-                      ownVehicles.length === 1 ? { vehicle: ownVehicles[0]!.id } : {},
-                    )
-                  }
+              ) : null}
+              {role === "owner" ? (
+                <SectionLink
+                  title={titles.type}
+                  category="fleet"
+                  icon="gear"
+                  onPress={() => start("type", { tracking: "KM" })}
                 />
-              </>
-            ) : null}
+              ) : null}
+              {managesVehicles ? (
+                <SectionLink
+                  title={titles.vehicle}
+                  category="fleet"
+                  icon="plus"
+                  onPress={() => start("vehicle")}
+                />
+              ) : null}
+              {operator && data.vehicles.length ? (
+                <SectionLink
+                  title={titles.assign}
+                  category="fleet"
+                  icon="identification-card"
+                  onPress={() => start("assign")}
+                />
+              ) : null}
+            </Panel>
+          ) : null}
+          {role === "driver" || role === "site_manager" ? (
+            <Panel title="Daily operations" category="fleet">
+              {role === "driver" ? (
+                <SectionLink
+                  title={titles.switch_request}
+                  category="fleet"
+                  icon="truck"
+                  onPress={() => start("switch_request")}
+                />
+              ) : null}
+              {["driver", "site_manager"].includes(role) ? (
+                <>
+                  <SectionLink
+                    title={titles.morning}
+                    category="fleet"
+                    icon="clock"
+                    onPress={() =>
+                      start(
+                        "morning",
+                        ownVehicles.length === 1 ? { vehicle: ownVehicles[0]!.id } : {},
+                      )
+                    }
+                  />
+                  <SectionLink
+                    title={titles.evening}
+                    category="fleet"
+                    icon="check-circle"
+                    onPress={() =>
+                      start(
+                        "evening",
+                        ownVehicles.length === 1 ? { vehicle: ownVehicles[0]!.id } : {},
+                      )
+                    }
+                  />
+                </>
+              ) : null}
+            </Panel>
+          ) : null}
+          <Panel title="History" category="fleet">
             <SectionLink
               title="Trip history"
               category="fleet"
@@ -1145,7 +1204,7 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
                 <RecordRow
                   key={item.id}
                   title={item.registration}
-                  subtitle={[item.name, item.tracking].filter(Boolean).join(" · ")}
+                  subtitle={[item.name, `${item.tracking} meter`].filter(Boolean).join(" · ")}
                   status={item.status}
                   category="fleet"
                   onPress={() => {
@@ -1161,39 +1220,56 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
                 />
               ))}
           </Panel>
-          {operator || role === "driver"
-            ? data.switches
+          {operator || role === "driver" ? (
+            <Panel title="Pending vehicle switches" category="fleet">
+              {!data.switches.some((item) => item.status === "PENDING") ? (
+                <Copy>No pending vehicle switch requests.</Copy>
+              ) : null}
+              {data.switches
                 .filter((item) => item.status === "PENDING")
                 .map((item) => (
-                  <Button
+                  <RecordRow
                     key={item.id}
-                    title={`Switch request · ${nameOf(item.vehicle_id)}`}
-                    variant="secondary"
+                    title={nameOf(item.vehicle_id)}
+                    subtitle={
+                      role === "driver"
+                        ? "Your request is awaiting a decision"
+                        : `Driver: ${driverNameOf(item.driver_grant)}`
+                    }
+                    category="fleet"
+                    status="Pending"
                     onPress={() =>
                       start("switch_decision", {
                         request: item.id,
                         vehicle: item.vehicle_id,
-                        decision: role === "driver" ? "CANCELLED" : "APPROVED",
+                        ...(role === "driver" ? { decision: "CANCELLED" } : {}),
                       })
                     }
                   />
-                ))
-            : null}
+                ))}
+            </Panel>
+          ) : null}
           <HistoryPeriod range={range} onChange={setRange} today={data.businessDate} />
           <Panel title="Recent readings">
             {!data.days.length ? <EmptyState category="fleet" title="No readings yet" /> : null}
-            {data.days.map((item) => (
-              <RecordRow
-                key={item.id}
-                title={nameOf(item.vehicle_id)}
-                subtitle={item.business_date}
-                category="fleet"
-                amount={
-                  String(item.start_reading) +
-                  (item.end_reading == null ? "" : " → " + item.end_reading)
-                }
-              />
-            ))}
+            {data.days.map((item) => {
+              const readingVehicle = data.vehicles.find(
+                (vehicle) => vehicle.id === item.vehicle_id,
+              );
+              const unit = readingVehicle?.tracking === "HOURS" ? "hour meter" : "kilometre meter";
+              return (
+                <RecordRow
+                  key={item.id}
+                  title={nameOf(item.vehicle_id)}
+                  subtitle={`${fleetDate(item.business_date)} · ${unit}`}
+                  category="fleet"
+                  amount={
+                    String(item.start_reading) +
+                    (item.end_reading == null ? "" : " → " + item.end_reading)
+                  }
+                />
+              );
+            })}
           </Panel>
         </>
       ) : (

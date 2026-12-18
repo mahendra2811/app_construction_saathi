@@ -1,12 +1,9 @@
 import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import type { File } from "expo-file-system";
-import { chooseEvidencePhoto, removeCachedPhoto, uploadEvidencePhoto } from "@/src/infra/evidence";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { TextInput } from "react-native";
 import { EvidencePhoto } from "@/src/ui/EvidencePhoto";
-import { PhotoAttachment } from "@/src/ui/PhotoAttachment";
 import { clearDrafts, readDraft, saveDraft } from "@/src/infra/drafts";
 import { queryRpc, workspaceStorage } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
@@ -31,7 +28,6 @@ type Bootstrap = {
   materials: Material[];
   businessDate?: string;
   backdateDays?: number | null;
-  photosEnabled?: boolean;
 };
 type Entry = {
   id: string;
@@ -54,7 +50,6 @@ type Draft = {
   site: string | null;
   severity: string;
   target: string;
-  photos?: Record<string, string>;
   vehicle?: string;
 };
 type Movement = {
@@ -127,21 +122,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
   const [note, setNote] = useState("");
   const [confirmation, setConfirmation] = useState<"RESOLVED" | "WITHDRAWN">();
   const [viewPhoto, setViewPhoto] = useState<string>();
-  const [attachments, setAttachments] = useState<Record<string, File>>({});
-  const attachmentFiles = useRef(attachments);
-  useEffect(() => {
-    attachmentFiles.current = attachments;
-  }, [attachments]);
-  useEffect(
-    () => () => {
-      for (const file of Object.values(attachmentFiles.current)) removeCachedPhoto(file);
-    },
-    [],
-  );
   const [savedRecord, setSavedRecord] = useState(false);
-  const savedPhotoPaths = useRef<Record<string, string> | null>(null);
-  const uploadedSlots = useRef(new Set<string>());
-  const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const description = useRef<ComponentRef<typeof TextInput>>(null);
   const bootstrap = useBootstrap(props, workspace.site_id);
@@ -232,10 +213,6 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
       {action.busy ? <Loading /> : null}
     </>
   );
-  function clearAttachments() {
-    for (const file of Object.values(attachments)) removeCachedPhoto(file);
-    setAttachments({});
-  }
   if (draft) {
     const update = (next: Partial<Draft>) => {
       if (savedRecord || action.busy) return;
@@ -257,15 +234,7 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
           : undefined;
     const saveAction = (
       <Button
-        title={
-          uploading
-            ? "Uploading photos…"
-            : action.busy
-              ? "Submitting…"
-              : savedRecord
-                ? "Retry"
-                : "Submit"
-        }
+        title={action.busy ? "Submitting…" : savedRecord ? "Retry" : "Submit"}
         busy={action.busy}
         onPress={() => {
           setChecked(true);
@@ -280,52 +249,26 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
               p_date: draft.date,
               p_text: draft.text.trim(),
               p_severity: kind === "damage" ? draft.severity : null,
-              p_slots: Object.keys(attachments),
+              p_slots: [],
             };
-            const photos =
-              savedPhotoPaths.current ??
-              (
-                await queryRpc<{ photos: Record<string, string> }>(
-                  vehicleDamage ? "report_vehicle_damage" : "save_field_record",
-                  vehicleDamage
-                    ? { ...scoped, p_vehicle: draft.vehicle }
-                    : {
-                        ...scoped,
-                        p_kind: kind,
-                        p_site: draft.site,
-                        p_target: kind === "complaint" ? draft.target : null,
-                      },
-                )
-              ).photos;
-            savedPhotoPaths.current = photos;
+            await queryRpc<{ photos: Record<string, string> }>(
+              vehicleDamage ? "report_vehicle_damage" : "save_field_record",
+              vehicleDamage
+                ? { ...scoped, p_vehicle: draft.vehicle }
+                : {
+                    ...scoped,
+                    p_kind: kind,
+                    p_site: draft.site,
+                    p_target: kind === "complaint" ? draft.target : null,
+                  },
+            );
             setSavedRecord(true);
-            if (Object.keys(attachments).length) {
-              setUploading(true);
-              try {
-                for (const [slot, attachment] of Object.entries(attachments)) {
-                  if (uploadedSlots.current.has(slot)) continue;
-                  const path = photos[slot];
-                  if (!path) throw new Error("The photo slot is no longer available.");
-                  await uploadEvidencePhoto(grant, path, attachment);
-                  uploadedSlots.current.add(slot);
-                }
-              } catch {
-                throw new Error(
-                  "The record was saved. Retry photo upload before leaving this form.",
-                );
-              } finally {
-                setUploading(false);
-              }
-            }
             try {
               await clearDrafts(account, grant, kind);
             } catch {
               return "The record was submitted, but the saved draft could not be cleared. Tap Retry to finish.";
             }
             setDirty(false);
-            clearAttachments();
-            savedPhotoPaths.current = null;
-            uploadedSlots.current.clear();
             setSavedRecord(false);
             setDraft(undefined);
             setChecked(false);
@@ -350,14 +293,10 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
         parent={titles[kind]}
         appearance="form"
         navigationDisabled={action.busy}
-        pending={uploading ? "Uploading record photos" : undefined}
         unsaved={dirty}
         onBack={() => {
           if (!action.busy) {
             setDirty(false);
-            clearAttachments();
-            savedPhotoPaths.current = null;
-            uploadedSlots.current.clear();
             if (savedRecord) void cache.invalidateQueries({ queryKey: ["field-history", account] });
             setSavedRecord(false);
             setChecked(false);
@@ -452,55 +391,11 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
             onChangeText={(text) => update({ text })}
             error={checked ? textIssue : undefined}
           />
-          {bootstrap.data?.photosEnabled || Object.keys(attachments).length ? (
-            <>
-              <Copy>Photos are uploaded when you submit.</Copy>
-              {(kind === "progress"
-                ? [
-                    ["site", "Site photo"],
-                    ["bill", "Bill photo"],
-                  ]
-                : [["evidence", "Evidence photo"]]
-              ).map(([slot, label]) => {
-                if (!slot || !label) return null;
-                return (
-                  <PhotoAttachment
-                    key={slot}
-                    label={label}
-                    photo={attachments[slot]}
-                    disabled={action.busy}
-                    readOnly={savedRecord}
-                    onPick={(source) =>
-                      action.run(async () => {
-                        const photo = await chooseEvidencePhoto(source);
-                        if (!photo) return;
-                        removeCachedPhoto(attachments[slot]);
-                        setDirty(true);
-                        setAttachments((current) => ({ ...current, [slot]: photo }));
-                        return "Photo selected.";
-                      })
-                    }
-                    onRemove={() => {
-                      removeCachedPhoto(attachments[slot]);
-                      setAttachments((current) => {
-                        const next = { ...current };
-                        delete next[slot];
-                        return next;
-                      });
-                    }}
-                  />
-                );
-              })}
-            </>
-          ) : null}
-          {Object.keys(attachments).length && !savedRecord ? (
-            <Copy>Remove the photos to save a draft, or submit to upload them.</Copy>
-          ) : null}
           {feedback}
           <Button
             title="Save draft"
             variant="secondary"
-            disabled={action.busy || savedRecord || Object.keys(attachments).length > 0}
+            disabled={action.busy || savedRecord}
             onPress={() =>
               action.run(async () => {
                 await saveDraft(account, grant, kind, draft);

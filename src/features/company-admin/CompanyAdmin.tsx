@@ -2,6 +2,8 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { colors, font } from "@/src/ui/techBuilderTheme";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import { EmptyState, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
@@ -460,15 +462,47 @@ export function CompanyAdmin({
               {showMore ? (
                 <>
                   {field("email", "Email (optional)")}
-                  <Copy>Skill (optional)</Copy>
-                  {["UNSKILLED", "SEMI_SKILLED", "SKILLED", "OPERATOR", "DRIVER"].map((skill) => (
-                    <Button
-                      key={skill}
-                      title={skill.toLowerCase().replace("_", " ")}
-                      variant={values.skill === skill ? "primary" : "secondary"}
-                      onPress={() => set("skill", values.skill === skill ? "" : skill)}
-                    />
-                  ))}
+                  <Copy>Skill (optional; choose one)</Copy>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                    {["UNSKILLED", "SEMI_SKILLED", "SKILLED", "OPERATOR", "DRIVER"].map((skill) => {
+                      const selected = values.skill === skill;
+                      const label =
+                        skill === "SEMI_SKILLED"
+                          ? "Semi-skilled"
+                          : skill[0] + skill.slice(1).toLowerCase();
+                      return (
+                        <Pressable
+                          key={skill}
+                          accessibilityRole="radio"
+                          accessibilityLabel={label}
+                          accessibilityState={{ selected }}
+                          onPress={() => set("skill", selected ? "" : skill)}
+                          style={{
+                            width: "48%",
+                            minHeight: 56,
+                            paddingHorizontal: 12,
+                            borderRadius: 10,
+                            borderWidth: selected ? 2 : 1,
+                            borderColor: selected ? colors.primaryDark : colors.border,
+                            backgroundColor: selected ? colors.primaryTint : colors.surface,
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: selected ? colors.primaryDark : colors.ink,
+                              fontSize: 15,
+                              lineHeight: 22,
+                              fontFamily: selected ? font.bold : font.medium,
+                            }}
+                          >
+                            {selected ? "✓  " : "○  "}
+                            {label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                   {field("guardianName", "Guardian name (optional)")}
                   {field("guardianPhone", "Guardian phone (optional)", true)}
                   {field("remark", "Notes (optional)")}

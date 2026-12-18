@@ -3,9 +3,17 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { queryRpc } from "@/src/infra/supabase";
-import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
-import { EmptyState, Metric, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
+import { Button, Copy, Field, Icon, Loading, Screen } from "@/src/ui/primitives";
+import {
+  EmptyState,
+  FilterChips,
+  Metric,
+  Panel,
+  RecordRow,
+  SectionLink,
+} from "@/src/ui/techBuilderViews";
 import { useAction } from "@/src/ui/useAction";
 import { ViewProof } from "@/src/ui/ViewProof";
 import {
@@ -185,7 +193,7 @@ export function Money({ account, workspace, onBack, onInsights, shortcut }: Prop
   const [checked, setChecked] = useState(false);
   const [checkedBill, setCheckedBill] = useState(false);
   const [tab, setTab] = useState<Tab | undefined>(shortcut?.view);
-  const [showBalance, setShowBalance] = useState(true);
+  const [showBalance, setShowBalance] = useState(false);
   const [approvalFilter, setApprovalFilter] = useState("PENDING");
   const [entry, setEntry] = useState<Entry>();
   const [expense, setExpense] = useState<Request>();
@@ -326,19 +334,15 @@ export function Money({ account, workspace, onBack, onInsights, shortcut }: Prop
 
   const ownerSitePicker =
     role === "owner" && data.sites.length > 0 ? (
-      <Panel title="Site" category="sites">
-        <Choices
-          title="Site"
-          items={[option("all", "All sites"), ...data.sites]}
-          value={site ?? "all"}
-          onChange={setSite}
-        />
-        <Copy>
-          {site === "all" || !site
-            ? "Showing every site. Choose a site when you record a transaction."
-            : "The Khata below is for the selected site."}
-        </Copy>
-      </Panel>
+      <FilterChips
+        label="Site"
+        choices={[
+          { id: "all", name: "All sites" },
+          ...data.sites.map(({ id, name }) => ({ id, name })),
+        ]}
+        value={site ?? "all"}
+        onChange={setSite}
+      />
     ) : null;
 
   function closeBill() {
@@ -991,26 +995,93 @@ export function Money({ account, workspace, onBack, onInsights, shortcut }: Prop
         {feedback}
         {query.error ? <Copy error>{query.error.message}</Copy> : null}
         {ownerSitePicker}
-        <Metric
-          label={role === "supervisor" ? "Reported spend" : "Cash with me"}
-          value={
-            showBalance
-              ? rupees(role === "supervisor" ? data.balance.spent : data.balance.balance)
-              : "••••••"
-          }
-          category="khata"
-          detail={
-            showBalance
-              ? `Received ${rupees(data.balance.received)} · Spent ${rupees(data.balance.spent)} · Given ${rupees(data.balance.given)}`
-              : undefined
-          }
-        />
-        <Button
-          title={showBalance ? "Hide amount" : "Show amount"}
-          variant="text"
-          icon={showBalance ? "eye-slash" : "eye"}
-          onPress={() => setShowBalance(!showBalance)}
-        />
+        <Panel category="khata">
+          <View
+            style={{
+              minHeight: 48,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text
+              accessibilityRole="header"
+              style={{ color: "#101828", fontSize: 17, lineHeight: 24, fontWeight: "700" }}
+            >
+              {role === "supervisor" ? "Reported spend" : "Cash with me"}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={showBalance ? "Hide all Khata amounts" : "Show all Khata amounts"}
+              accessibilityState={{ selected: showBalance }}
+              onPress={() => setShowBalance((visible) => !visible)}
+              style={{ width: 56, height: 56, alignItems: "center", justifyContent: "center" }}
+            >
+              <Icon name={showBalance ? "eye-slash" : "eye"} size={22} color="#163a63" />
+            </Pressable>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 10, paddingRight: 8 }}
+          >
+            {(
+              [
+                [
+                  role === "supervisor" ? "Reported spend" : "Balance",
+                  role === "supervisor" ? data.balance.spent : data.balance.balance,
+                ],
+                ["Received", data.balance.received],
+                ["Spent", data.balance.spent],
+                ["Given", data.balance.given],
+              ] as const
+            ).map(([label, amount]) => (
+              <Pressable
+                key={label}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showBalance
+                    ? `${label}, ${rupees(amount)}`
+                    : `${label}, amount hidden. Tap to show all Khata amounts.`
+                }
+                accessibilityHint={showBalance ? undefined : "Reveals all amounts in this summary"}
+                onPress={() => {
+                  if (!showBalance) setShowBalance(true);
+                }}
+                style={{
+                  width: 154,
+                  minHeight: 112,
+                  padding: 12,
+                  borderWidth: 1,
+                  borderColor: "#dbe2ee",
+                  borderRadius: 10,
+                  backgroundColor: "#f8faff",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Text style={{ color: "#3d4759", fontSize: 14, lineHeight: 20, fontWeight: "600" }}>
+                  {label}
+                </Text>
+                <Text
+                  accessibilityLabel={showBalance ? undefined : "Amount hidden"}
+                  style={{
+                    width: "100%",
+                    color: "#101828",
+                    fontSize: 18,
+                    lineHeight: 26,
+                    fontWeight: "700",
+                    fontVariant: ["tabular-nums"],
+                  }}
+                  adjustsFontSizeToFit={showBalance}
+                  minimumFontScale={0.85}
+                  numberOfLines={2}
+                >
+                  {showBalance ? rupees(amount) : "••••••"}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Panel>
         {role === "supervisor" ? (
           <Copy>
             You are not given work cash to hold. This figure is what you spent on approved requests.

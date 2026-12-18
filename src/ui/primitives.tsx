@@ -28,7 +28,7 @@ import {
   View,
 } from "react-native";
 import { isOffline } from "@/src/infra/connectivity";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { categories, colors, font, type Category } from "./techBuilderTheme";
 import { glyphs, type IconName } from "./techBuilderGlyphs";
 import { useReducedMotion } from "./useReducedMotion";
@@ -41,6 +41,7 @@ type Navigation = {
   unread?: number;
   onHome: () => void;
   onNotifications: () => void;
+  onSignOut: () => void;
 };
 export const WorkspaceNavigation = createContext<Navigation | null>(null);
 
@@ -158,6 +159,9 @@ export function Screen<Item extends { id: string }>({
   pending,
   progress,
   unsaved = false,
+  hideRefreshButton = false,
+  hideHeading = false,
+  onSignOut,
 }: {
   eyebrow?: string;
   title: string;
@@ -174,10 +178,15 @@ export function Screen<Item extends { id: string }>({
   pending?: string;
   progress?: number;
   unsaved?: boolean;
+  hideRefreshButton?: boolean;
+  hideHeading?: boolean;
+  onSignOut?: () => void;
 }) {
+  const insets = useSafeAreaInsets();
   const network = useNetworkState();
   const nav = useContext(WorkspaceNavigation);
   const [drawer, setDrawer] = useState(false);
+  const drawerScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [pulling, setPulling] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
   const [discard, setDiscard] = useState<(() => void) | null>(null);
@@ -203,9 +212,11 @@ export function Screen<Item extends { id: string }>({
         setPulling(false);
       });
   }
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const auth = appearance === "auth";
   const entry = appearance === "entry";
   const form = appearance === "form";
+  const signOut = onSignOut ?? nav?.onSignOut;
   const back = onBack ?? (form || homeRole ? undefined : nav?.onHome);
   useEffect(() => {
     if (!drawer && !onBack && !discard) return;
@@ -220,6 +231,13 @@ export function Screen<Item extends { id: string }>({
     });
     return () => listener.remove();
   }, [discard, drawer, onBack, navigationDisabled, unsaved]);
+  useEffect(() => {
+    if (!drawer) return;
+    const frame = requestAnimationFrame(() =>
+      drawerScroll.current?.scrollTo({ y: 0, animated: false }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [drawer]);
   const heading = (
     <View style={[styles.titleBand, auth && styles.authTitle]}>
       {back && !auth && !entry ? (
@@ -263,6 +281,28 @@ export function Screen<Item extends { id: string }>({
           {homeRole.label}
         </Text>
       ) : null}
+      {refresh && !hideRefreshButton ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            refresh.fetching ? "Refreshing page" : refresh.failed ? "Retry refresh" : "Refresh page"
+          }
+          accessibilityState={{ disabled: offline || refresh.fetching, busy: refresh.fetching }}
+          disabled={offline || refresh.fetching}
+          onPress={() => refreshScreen()}
+          style={styles.refreshButton}
+        >
+          {refresh.fetching ? (
+            <ActivityIndicator size="small" color={colors.primaryDark} />
+          ) : (
+            <Icon
+              name={refresh.failed ? "arrow-clockwise" : "arrow-clockwise"}
+              size={21}
+              color={colors.primaryDark}
+            />
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 
@@ -298,32 +338,7 @@ export function Screen<Item extends { id: string }>({
           />
         </View>
       ) : null}
-      {!auth ? heading : null}
-      {refresh ? (
-        <Button
-          title={
-            refresh.fetching
-              ? "Refreshing…"
-              : refresh.failed && !refresh.updatedAt
-                ? "Retry"
-                : "Refresh"
-          }
-          variant="text"
-          busy={refresh.fetching && !pulling}
-          disabled={offline || pulling || refresh.fetching}
-          onPress={() => refreshScreen()}
-        />
-      ) : null}
-      {refresh?.updatedAt ? (
-        <Copy>
-          Last updated{" "}
-          {new Date(refresh.updatedAt).toLocaleString("en-IN", {
-            timeZone: "Asia/Kolkata",
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
-        </Copy>
-      ) : null}
+      {!auth && !hideHeading ? heading : null}
       {refreshError && refresh?.failed !== false ? (
         <Copy error>Could not refresh. Try again.</Copy>
       ) : null}
@@ -342,6 +357,12 @@ export function Screen<Item extends { id: string }>({
       style={[styles.safe, nav && !form && styles.chromeSafe, entry && styles.entrySurface]}
     >
       <StatusBar barStyle="dark-content" />
+      {nav ? (
+        <View
+          pointerEvents="none"
+          style={[styles.headerInsetBackdrop, { top: -insets.top, height: insets.top + 56 }]}
+        />
+      ) : null}
       {nav && !form ? (
         <View style={styles.chrome}>
           <Pressable
@@ -435,23 +456,10 @@ export function Screen<Item extends { id: string }>({
           </Text>
         </View>
       ) : null}
-      {discard ? (
-        <View style={styles.confirmDiscard}>
-          <Copy>Discard your unsaved changes?</Copy>
-          <Button title="Keep editing" variant="secondary" onPress={() => setDiscard(null)} />
-          <Button
-            title="Discard changes"
-            variant="danger"
-            onPress={() => {
-              setDiscard(null);
-              discard();
-            }}
-          />
-        </View>
-      ) : null}
       <KeyboardAvoidingView
         pointerEvents={discard ? "none" : "auto"}
-        behavior="height"
+        behavior="padding"
+        keyboardVerticalOffset={entry ? 72 : 0}
         style={[styles.body, entry && styles.entrySurface]}
       >
         {list ? (
@@ -468,7 +476,11 @@ export function Screen<Item extends { id: string }>({
               refreshControl={refreshControl}
               ListHeaderComponent={<View style={styles.content}>{scrollContent}</View>}
               ListFooterComponent={
-                list.footer ? <View style={styles.content}>{list.footer}</View> : undefined
+                list.footer || (nav && !form) ? (
+                  <View style={[styles.content, nav && !form && styles.navContent]}>
+                    {list.footer}
+                  </View>
+                ) : undefined
               }
               renderItem={({ item }) => (
                 <View style={styles.listItem}>{list.renderItem(item)}</View>
@@ -484,6 +496,8 @@ export function Screen<Item extends { id: string }>({
               styles.content,
               auth && styles.authContent,
               entry && styles.entryContent,
+              (auth || entry) && styles.preHomeContent,
+              nav && !form && styles.navContent,
             ]}
             accessibilityElementsHidden={contentHidden}
             importantForAccessibility={contentHidden ? "no-hide-descendants" : "auto"}
@@ -495,19 +509,27 @@ export function Screen<Item extends { id: string }>({
         {nav && !form ? (
           <View
             accessibilityRole="tablist"
-            style={styles.tabBar}
+            style={[styles.tabBar, { bottom: Math.max(insets.bottom, 8) + 8 }]}
             accessibilityElementsHidden={drawer}
             importantForAccessibility={drawer ? "no-hide-descendants" : "auto"}
           >
-            {nav.shortcuts.map((destination) => {
+            {nav.shortcuts.map((destination, index) => {
               const selected = destination.id === nav.active;
+              const selectedShape =
+                nav.shortcuts.length === 1
+                  ? styles.tabSelectedOnly
+                  : index === 0
+                    ? styles.tabSelectedStart
+                    : index === nav.shortcuts.length - 1
+                      ? styles.tabSelectedEnd
+                      : styles.tabSelectedMiddle;
               return (
                 <Pressable
                   key={destination.id}
                   accessibilityRole="tab"
                   accessibilityLabel={destination.title}
                   accessibilityState={{ selected }}
-                  style={[styles.tab, selected && styles.tabSelected]}
+                  style={[styles.tab, selected && styles.tabSelected, selected && selectedShape]}
                   onPress={() => navigate(destination.onPress)}
                 >
                   <Icon
@@ -534,36 +556,83 @@ export function Screen<Item extends { id: string }>({
               style={styles.scrim}
               onPress={() => setDrawer(false)}
             />
-            <ScrollView
-              accessibilityViewIsModal
-              style={styles.drawer}
-              contentContainerStyle={styles.drawerContent}
-            >
-              {nav.destinations.map((destination) => {
-                const selected = destination.id === nav.active;
-                return (
-                  <Pressable
-                    key={destination.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => {
-                      setDrawer(false);
-                      navigate(destination.onPress);
-                    }}
-                    style={[styles.drawerRow, selected && styles.tabSelected]}
-                  >
-                    <Icon
-                      name={destination.icon}
-                      color={selected ? colors.primaryDark : colors.secondary}
-                    />
-                    <Text style={styles.drawerText}>{destination.title}</Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <View style={styles.drawerPanel}>
+              <ScrollView
+                ref={drawerScroll}
+                accessibilityViewIsModal
+                style={styles.drawer}
+                contentContainerStyle={styles.drawerContent}
+              >
+                {nav.destinations.map((destination) => {
+                  const selected = destination.id === nav.active;
+                  return (
+                    <Pressable
+                      key={destination.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      onPress={() => {
+                        setDrawer(false);
+                        navigate(destination.onPress);
+                      }}
+                      style={[styles.drawerRow, selected && styles.tabSelected]}
+                    >
+                      <Icon
+                        name={destination.icon}
+                        color={selected ? colors.primaryDark : colors.secondary}
+                      />
+                      <Text style={styles.drawerText}>{destination.title}</Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              {signOut ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Sign out"
+                  onPress={() => {
+                    setDrawer(false);
+                    navigate(signOut);
+                  }}
+                  style={styles.signOutRow}
+                >
+                  <Icon name="sign-out" color={colors.danger} />
+                  <Text style={styles.signOutText}>Sign out</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
         ) : null}
       </KeyboardAvoidingView>
+      {discard ? (
+        <View style={styles.dialogLayer} accessibilityViewIsModal>
+          <Pressable
+            style={styles.dialogScrim}
+            accessibilityRole="button"
+            accessibilityLabel="Keep editing and close confirmation"
+            onPress={() => setDiscard(null)}
+          />
+          <View style={styles.dialog} accessibilityRole="alert">
+            <Text accessibilityRole="header" style={styles.dialogTitle}>
+              Discard your unsaved changes?
+            </Text>
+            <Text style={styles.dialogMessage}>Your edits will be lost if you discard them.</Text>
+            <Button title="Keep editing" disabled={confirmBusy} onPress={() => setDiscard(null)} />
+            <Button
+              title="Discard changes"
+              variant="danger"
+              disabled={confirmBusy}
+              onPress={() => {
+                if (confirmBusy) return;
+                setConfirmBusy(true);
+                const action = discard;
+                setDiscard(null);
+                action();
+                requestAnimationFrame(() => setConfirmBusy(false));
+              }}
+            />
+          </View>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -728,12 +797,18 @@ const styles = StyleSheet.create({
   progressSlot: { height: 3 },
   progressTrack: { height: 3, backgroundColor: colors.primaryTint, overflow: "hidden" },
   progressFill: { height: 3, backgroundColor: colors.primary },
-  confirmDiscard: { padding: 12, gap: 8, backgroundColor: colors.surface },
   skeleton: { paddingVertical: 12, gap: 10 },
   skeletonHeading: { height: 16, width: "48%", borderRadius: 5, backgroundColor: colors.border },
   skeletonRow: { height: 52, borderRadius: 8, backgroundColor: colors.page },
   safe: { flex: 1, backgroundColor: colors.page },
-  chromeSafe: { backgroundColor: colors.chrome },
+  headerInsetBackdrop: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    zIndex: 0,
+    backgroundColor: colors.chrome,
+  },
+  chromeSafe: { backgroundColor: "transparent" },
   body: { flex: 1, backgroundColor: colors.page },
   chrome: {
     height: 56,
@@ -752,6 +827,15 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   wordmarkButton: { flex: 1, minHeight: 56, justifyContent: "center" },
+  refreshButton: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+    backgroundColor: colors.primaryTint,
+    marginLeft: 6,
+  },
   wordmark: { fontFamily: font.bold, color: colors.ink, fontSize: 18, letterSpacing: -0.45 },
   badge: {
     position: "absolute",
@@ -777,6 +861,7 @@ const styles = StyleSheet.create({
     maxWidth: 704,
     alignSelf: "center",
   },
+  navContent: { paddingBottom: 112 },
   titleBand: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, marginBottom: 2 },
   headingContent: { flex: 1, gap: 3 },
   rolePill: {
@@ -805,7 +890,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginLeft: -8,
   },
-  authContent: { maxWidth: 440, flexGrow: 1, justifyContent: "center", paddingVertical: 28 },
+  authContent: { maxWidth: 440, flexGrow: 1, justifyContent: "center", paddingVertical: 20 },
+  preHomeContent: { flexGrow: 1 },
   authTitle: { marginBottom: 6 },
   authHeading: { fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
   authBrand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
@@ -914,26 +1000,36 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   tabBar: {
-    minHeight: 56,
+    position: "absolute",
+    left: 12,
+    right: 12,
+    minHeight: 58,
     flexDirection: "row",
     borderWidth: 1,
     borderColor: colors.chromeBorder,
     borderRadius: 16,
-    backgroundColor: colors.chrome,
-    marginHorizontal: 10,
+    backgroundColor: colors.surface,
     marginTop: 4,
-    marginBottom: 8,
+    elevation: 5,
+    shadowColor: "#101828",
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
     overflow: "hidden",
   },
   tab: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 58,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 2,
     gap: 2,
   },
   tabSelected: { backgroundColor: colors.primaryTint },
+  tabSelectedStart: { borderTopLeftRadius: 15, borderBottomLeftRadius: 15 },
+  tabSelectedEnd: { borderTopRightRadius: 15, borderBottomRightRadius: 15 },
+  tabSelectedMiddle: { borderRadius: 0 },
+  tabSelectedOnly: { borderRadius: 15 },
   tabText: { fontFamily: font.medium, color: colors.muted, fontSize: 12, lineHeight: 16 },
   tabTextSelected: { color: colors.primaryDark, fontFamily: font.semibold },
   drawerLayer: {
@@ -954,12 +1050,17 @@ const styles = StyleSheet.create({
     backgroundColor: "#10182866",
   },
   drawer: {
-    flexGrow: 0,
-    width: "82%",
-    maxWidth: 342,
+    flex: 1,
+    backgroundColor: colors.chrome,
+  },
+  drawerPanel: {
+    width: "76%",
+    maxWidth: 300,
+    flexShrink: 0,
     backgroundColor: colors.chrome,
     borderRightWidth: 1,
     borderColor: colors.chromeBorder,
+    paddingBottom: 8,
   },
   drawerContent: { padding: 10, gap: 4 },
   drawerRow: {
@@ -971,6 +1072,45 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   drawerText: { fontFamily: font.semibold, fontSize: 15, color: colors.ink, flexShrink: 1 },
+  signOutRow: {
+    minHeight: 56,
+    marginHorizontal: 10,
+    marginTop: 6,
+    borderTopWidth: 1,
+    borderColor: colors.chromeBorder,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 12,
+  },
+  signOutText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.danger },
+  dialogLayer: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  dialogScrim: { ...StyleSheet.absoluteFill, backgroundColor: "#10182888" },
+  dialog: {
+    width: "100%",
+    maxWidth: 420,
+    padding: 20,
+    gap: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    elevation: 12,
+  },
+  dialogTitle: { fontFamily: font.bold, fontSize: 20, lineHeight: 28, color: colors.ink },
+  dialogMessage: {
+    fontFamily: font.regular,
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.secondary,
+    marginBottom: 4,
+  },
 });
 const variants = StyleSheet.create({
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },

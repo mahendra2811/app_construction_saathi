@@ -95,31 +95,52 @@ function tile(
 ): Tile {
   return { id, label, category, icon, count };
 }
-function dayLabel(date?: string) {
-  if (!date) return undefined;
-  const [year, month, day] = date.split("-");
-  return `${day}/${month}/${year}`;
+function freshnessLabel(timestamp?: number) {
+  if (!timestamp) return undefined;
+  const now = new Date();
+  const updated = new Date(timestamp);
+  const localDay = (value: Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(value);
+  const day = localDay(updated);
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const relative =
+    day === localDay(now) ? "today" : day === localDay(yesterday) ? "yesterday" : undefined;
+  const time = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(updated);
+  if (relative) return `Updated ${relative} at ${time}`;
+  const date = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(updated);
+  return `Updated ${date} at ${time}`;
 }
 
 export function WorkspaceHome({
   home,
   userName,
-  companyUsername,
-  onSignOut,
   onAction,
   feedback,
   refresh,
 }: {
   home: HomeData;
   userName: string;
-  companyUsername: string;
-  onSignOut: () => void;
   onAction: (id: HomeAction) => void;
   feedback?: ReactNode;
   refresh?: ComponentProps<typeof Screen>["refresh"];
 }) {
   const { fontScale, width } = useWindowDimensions();
-  const twoColumns = width >= 360 && fontScale <= 1.25;
+  const twoColumns = width >= 320 && fontScale <= 1.25;
+  const actionTwoColumns = width >= 320;
   const role = home.role;
   const owner = role === "owner";
   const manager = role === "site_manager";
@@ -202,12 +223,7 @@ export function WorkspaceHome({
     tile("settings", "Settings", "sites", "gear"),
   ];
   return (
-    <Screen
-      title={home.companyName}
-      eyebrow={home.siteName ?? undefined}
-      homeRole={{ label: roleLabels[role], category: roleColors[role] }}
-      refresh={refresh}
-    >
+    <Screen title="Home" refresh={refresh} hideRefreshButton hideHeading>
       {feedback}
       <ImageBackground
         source={require("../../../assets/brand/home-gradient.png")}
@@ -216,23 +232,29 @@ export function WorkspaceHome({
         imageStyle={styles.heroImage}
       >
         <View style={styles.heroIdentity}>
-          <Text style={styles.greeting}>Hello, {name}</Text>
-          <Text style={styles.companyHandle}>@{companyUsername}</Text>
-        </View>
-        <View style={styles.heroActions}>
-          {dayLabel(home.businessDate) ? (
-            <Text style={styles.heroDate}>{dayLabel(home.businessDate)}</Text>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Sign out"
-            onPress={onSignOut}
-            style={({ pressed }) => [styles.signOut, pressed && styles.heroPressed]}
-          >
-            <Icon name="sign-out" color={colors.surface} size={19} />
-          </Pressable>
+          <View style={styles.heroGreetingRow}>
+            <Text numberOfLines={1} ellipsizeMode="tail" style={styles.greeting}>
+              Hello, {name}
+            </Text>
+            <Text
+              accessibilityLabel={`Active role: ${roleLabels[role]}`}
+              style={[
+                styles.roleName,
+                {
+                  backgroundColor: categories[roleColors[role]].background,
+                  color: categories[roleColors[role]].ink,
+                },
+              ]}
+            >
+              {roleLabels[role]}
+            </Text>
+          </View>
+          <Text style={styles.companyName}>{home.companyName}</Text>
         </View>
       </ImageBackground>
+      {freshnessLabel(refresh?.updatedAt) ? (
+        <Text style={styles.freshness}>{freshnessLabel(refresh?.updatedAt)}</Text>
+      ) : null}
 
       {owner && home.siteCount === 0 ? (
         <Panel title="Set up your company" category="sites">
@@ -310,8 +332,6 @@ export function WorkspaceHome({
           ) : null}
         </>
       ) : null}
-
-      <InlineBanner placement="home" />
 
       {accountant ? (
         <DashboardTiles
@@ -397,33 +417,30 @@ export function WorkspaceHome({
         category="money"
         items={queues}
         onAction={onAction}
-        twoColumns={twoColumns}
+        twoColumns={actionTwoColumns}
       />
       <ActionGroup
         title="Fill something in"
         category="progress"
         items={forms}
         onAction={onAction}
-        twoColumns={twoColumns}
+        twoColumns={actionTwoColumns}
       />
       <ActionGroup
         title="Create new"
         category="people"
         items={create}
         onAction={onAction}
-        twoColumns={twoColumns}
+        twoColumns={actionTwoColumns}
       />
       <ActionGroup
         title="History & insights"
         category="reports"
         items={history}
         onAction={onAction}
-        twoColumns={twoColumns}
+        twoColumns={actionTwoColumns}
       />
-      <Pressable accessibilityRole="button" onPress={() => onAction("help")} style={styles.helpRow}>
-        <Icon name="lock-simple" color={colors.primaryDark} size={18} />
-        <Text style={styles.help}>Help and privacy</Text>
-      </Pressable>
+      <InlineBanner placement="home" />
     </Screen>
   );
 }
@@ -454,13 +471,31 @@ function DashboardTiles({
     <View style={styles.grid}>
       {items
         .filter((item) => item.value != null)
-        .map((item) => (
-          <View key={item.label} style={[styles.stat, twoColumns && styles.half]}>
-            <Icon name={categories[item.category].icon} color={categories[item.category].ink} />
-            <Text style={styles.statValue}>{item.value}</Text>
-            <Text style={styles.statLabel}>{item.label}</Text>
-          </View>
-        ))}
+        .map((item) => {
+          const accent = categories[item.category];
+          return (
+            <View
+              key={item.label}
+              style={[
+                styles.stat,
+                twoColumns && styles.half,
+                { borderColor: accent.border, borderLeftColor: accent.ink },
+              ]}
+            >
+              <View style={styles.statTopLine}>
+                <View style={[styles.statIcon, { backgroundColor: accent.background }]}>
+                  <Icon name={accent.icon} color={accent.ink} size={18} />
+                </View>
+                <Text numberOfLines={1} style={styles.statValue}>
+                  {item.value}
+                </Text>
+              </View>
+              <Text numberOfLines={2} style={styles.statLabel}>
+                {item.label}
+              </Text>
+            </View>
+          );
+        })}
     </View>
   );
 }
@@ -501,7 +536,7 @@ function ActionGroup({
               onPress={() => onAction(item.id)}
               style={({ pressed }) => [
                 styles.action,
-                twoColumns && styles.half,
+                twoColumns && styles.actionHalf,
                 pressed && styles.pressed,
               ]}
             >
@@ -513,7 +548,9 @@ function ActionGroup({
               >
                 <Icon name={item.icon ?? accent.icon} color={accent.ink} size={18} />
               </View>
-              <Text style={styles.actionLabel}>{item.label}</Text>
+              <Text numberOfLines={2} style={styles.actionLabel}>
+                {item.label}
+              </Text>
               {!!item.count && (
                 <Text style={styles.count}>{item.count > 99 ? "99+" : item.count}</Text>
               )}
@@ -539,59 +576,86 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   heroImage: { borderRadius: 8 },
-  heroIdentity: { flex: 1, gap: 1 },
-  greeting: { fontFamily: font.semibold, fontSize: 16, lineHeight: 23, color: colors.surface },
-  companyHandle: {
+  heroIdentity: { flex: 1, minWidth: 0, gap: 1 },
+  heroGreetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  greeting: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: font.semibold,
+    fontSize: 16,
+    lineHeight: 23,
+    color: colors.surface,
+  },
+  companyName: {
+    fontFamily: font.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.surface,
+  },
+  roleName: {
+    flexShrink: 0,
+    borderRadius: 14,
+    overflow: "hidden",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    fontFamily: font.semibold,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  freshness: {
     fontFamily: font.medium,
     fontSize: 12,
     lineHeight: 18,
-    color: colors.surface,
-    opacity: 0.82,
+    color: colors.secondary,
+    paddingLeft: 4,
   },
-  heroActions: { flexDirection: "row", alignItems: "center", gap: 6 },
-  heroDate: {
-    fontFamily: font.medium,
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.surface,
-    fontVariant: ["tabular-nums"],
-  },
-  signOut: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.45)",
-  },
-  heroPressed: { opacity: 0.72 },
   setupCopy: { fontFamily: font.regular, fontSize: 14, lineHeight: 21, color: colors.secondary },
   grid: { flexDirection: "row", flexWrap: "wrap", columnGap: "2%", rowGap: 8 },
   half: { width: "49%" },
+  actionHalf: { width: "48%" },
   stat: {
     width: "100%",
-    padding: 12,
-    gap: 4,
+    padding: 10,
+    gap: 6,
     borderRadius: 8,
     borderWidth: 1,
+    borderLeftWidth: 3,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    minHeight: 90,
+    minHeight: 76,
+  },
+  statTopLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  statIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
   },
   statValue: {
     fontFamily: font.bold,
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: 23,
+    lineHeight: 28,
     color: colors.ink,
     fontVariant: ["tabular-nums"],
+    flexShrink: 1,
   },
-  statLabel: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: colors.secondary },
+  statLabel: {
+    fontFamily: font.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.secondary,
+  },
   group: { borderWidth: 1, borderLeftWidth: 3, borderRadius: 12, padding: 10, gap: 9 },
   groupHeading: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21 },
   action: {
     width: "100%",
-    minHeight: 56,
+    minHeight: 58,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
@@ -604,8 +668,8 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.primaryTint },
   iconTile: {
-    width: 31,
-    height: 31,
+    width: 28,
+    height: 28,
     borderRadius: 7,
     borderWidth: 1,
     alignItems: "center",
@@ -613,10 +677,11 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontFamily: font.semibold,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.ink,
     flex: 1,
+    flexShrink: 1,
   },
   count: {
     fontFamily: font.semibold,
@@ -639,6 +704,4 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   reading: { fontFamily: font.medium, color: colors.secondary, fontSize: 13, lineHeight: 19 },
-  help: { fontFamily: font.semibold, color: colors.primaryDark },
-  helpRow: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 8 },
 });
