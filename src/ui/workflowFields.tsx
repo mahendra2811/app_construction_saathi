@@ -1,8 +1,46 @@
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { Platform, Pressable, Text, View } from "react-native";
 import { Button, Copy, Field } from "./primitives";
 import { EmptyState, FilterChips, Panel, SectionLink } from "./techBuilderViews";
 
 export type Choice = { id: string; name: string };
+
+export function SiteField({
+  items,
+  value,
+  onChange,
+  error,
+}: {
+  items: Choice[];
+  value?: string | null;
+  onChange: (id: string) => void;
+  error?: string;
+}) {
+  useEffect(() => {
+    if (items.length === 1 && value !== items[0]?.id) onChange(items[0]!.id);
+  }, [items, onChange, value]);
+  if (items.length === 1) {
+    return (
+      <>
+        <Copy>Site · {items[0]!.name}</Copy>
+        {error ? <Copy error>{error}</Copy> : null}
+      </>
+    );
+  }
+  if (items.length > 1) {
+    return (
+      <Choices
+        title="Site"
+        items={items}
+        value={value ?? undefined}
+        onChange={onChange}
+        error={error}
+      />
+    );
+  }
+  return <Copy error>{error ?? "No accessible sites are available."}</Copy>;
+}
 
 export function Choices({
   title,
@@ -133,7 +171,11 @@ export function MultiChoices({
           {expanded ? (
             <Panel>
               {searchable ? (
-                <Field label={`Search ${title.toLowerCase()}`} value={search} onChangeText={setSearch} />
+                <Field
+                  label={`Search ${title.toLowerCase()}`}
+                  value={search}
+                  onChangeText={setSearch}
+                />
               ) : null}
               {matches.length ? (
                 matches.slice(0, 30).map((item) => {
@@ -146,9 +188,7 @@ export function MultiChoices({
                       variant={selected ? "primary" : "secondary"}
                       onPress={() =>
                         onChange(
-                          selected
-                            ? values.filter((id) => id !== item.id)
-                            : [...values, item.id],
+                          selected ? values.filter((id) => id !== item.id) : [...values, item.id],
                         )
                       }
                     />
@@ -272,7 +312,6 @@ export function BusinessDate({
   label = "Business date",
   today = dateToday(),
   window,
-  inputRef,
 }: {
   value: string;
   onChange: (date: string) => void;
@@ -283,7 +322,9 @@ export function BusinessDate({
   inputRef?: ComponentProps<typeof Field>["ref"];
 }) {
   const [editing, setEditing] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const yesterday = daysAgo(1, today);
+  const minDate = window == null ? undefined : daysAgo(window, today);
   return (
     <>
       <FilterChips
@@ -304,19 +345,54 @@ export function BusinessDate({
         }}
       />
       {editing ? (
-        <Field
-          ref={inputRef}
-          label={`${label} (YYYY-MM-DD)`}
-          value={value}
-          onChangeText={onChange}
-          error={error}
-          maxLength={10}
-        />
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${label}: ${value || "Choose date"}`}
+            onPress={() => setPickerOpen(true)}
+            style={{
+              minHeight: 56,
+              justifyContent: "center",
+              paddingHorizontal: 16,
+              borderWidth: 1,
+              borderColor: error ? "#B91C1C" : "#D1D5DB",
+              borderRadius: 12,
+            }}
+          >
+            <Text style={{ fontSize: 16, color: "#111827" }}>
+              {value ? fleetDateLabel(value) : "Choose date"}
+            </Text>
+          </Pressable>
+          {pickerOpen ? (
+            <DateTimePicker
+              value={value ? new Date(`${value}T12:00:00`) : new Date(`${today}T12:00:00`)}
+              mode="date"
+              display={Platform.OS === "android" ? "calendar" : "default"}
+              minimumDate={minDate ? new Date(`${minDate}T00:00:00`) : undefined}
+              maximumDate={new Date(`${today}T23:59:59`)}
+              onChange={(event, selected) => {
+                setPickerOpen(false);
+                if (event.type === "set" && selected) {
+                  const year = selected.getFullYear();
+                  const month = String(selected.getMonth() + 1).padStart(2, "0");
+                  const day = String(selected.getDate()).padStart(2, "0");
+                  onChange(`${year}-${month}-${day}`);
+                }
+              }}
+            />
+          ) : null}
+          {error ? <Copy error>{error}</Copy> : null}
+        </View>
       ) : error ? (
         <Copy error>{error}</Copy>
       ) : null}
     </>
   );
+}
+
+function fleetDateLabel(value: string) {
+  const [year, month, day] = value.split("-");
+  return year && month && day ? `${day}/${month}/${year}` : value;
 }
 
 export function DatePeriod({

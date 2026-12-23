@@ -14,6 +14,7 @@ import {
 } from "@/src/ui/techBuilderViews";
 import {
   Choices,
+  SiteField,
   DatePeriod,
   dateToday,
   daysAgo,
@@ -246,8 +247,7 @@ export function Insights({
   const sitePicker =
     role === "owner" ? (
       <Panel title="Site" category="sites">
-        <Choices
-          title="Site"
+        <SiteField
           items={sitesQuery.data?.sites.map((item) => option(item.id, item.name)) ?? []}
           value={siteId}
           onChange={setSite}

@@ -48,8 +48,15 @@ Deno.serve(async (request) => {
     });
     if (error) {
       return Response.json(
-        { message: error.message },
-        { status: error.code === "42501" ? 403 : 400 },
+        {
+          message:
+            error.code === "PGRST202" || error.message.toLowerCase().includes("schema cache")
+              ? "Staff invitations are not fully enabled on this database yet. Apply the latest Supabase migrations and reload the API schema."
+              : error.message,
+        },
+        {
+          status: error.code === "42501" ? 403 : error.code === "PGRST202" ? 503 : 400,
+        },
       );
     }
     invitationData = dataResult(data);

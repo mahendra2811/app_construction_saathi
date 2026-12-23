@@ -21,6 +21,7 @@ import {
   BusinessDate,
   Choices,
   DatePeriod,
+  SiteField,
   businessDateError,
   dateError,
   dateToday,
@@ -508,9 +509,15 @@ export function Money({ account, workspace, onBack, onInsights, shortcut }: Prop
       "vendor_payment",
       "salary_rate",
     ].includes(action);
-    const chooseSite =
-      ["direct_expense", "transfer", "vendor", "vendor_payment", "salary_rate"].includes(action) &&
-      !workspace.site_id;
+    const siteFieldActions = [
+      "direct_expense",
+      "transfer",
+      "vendor",
+      "vendor_payment",
+      "salary_rate",
+    ];
+    const showSite = siteFieldActions.includes(action);
+    const chooseSite = showSite && !workspace.site_id;
     const rank = moneyRank[role];
     const recipients = data.staff.filter((item) => {
       if (values.site && item.siteId && item.siteId !== values.site) return false;
@@ -717,13 +724,18 @@ export function Money({ account, workspace, onBack, onInsights, shortcut }: Prop
               : "money"
           }
         >
-          {chooseSite
-            ? pick(
-                "site",
-                "Site",
-                action === "vendor" ? [option("", "Company-wide"), ...data.sites] : data.sites,
-              )
-            : null}
+          {showSite ? (
+            chooseSite && action === "vendor" ? (
+              pick("site", "Site", [option("", "Company-wide"), ...data.sites])
+            ) : (
+              <SiteField
+                items={data.sites}
+                value={values.site}
+                onChange={(value) => set("site", value)}
+                error={checked ? errors.site : undefined}
+              />
+            )
+          ) : null}
           {["vendor", "vendor_edit"].includes(action) ? (
             <>
               {field("name", "Vendor name")}

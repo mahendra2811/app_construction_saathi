@@ -59,8 +59,16 @@ Deno.serve(async (request) => {
     });
     if (inviteError)
       return Response.json(
-        { message: inviteError.message },
-        { status: inviteError.code === "42501" ? 403 : 400 },
+        {
+          message:
+            inviteError.code === "PGRST202" ||
+            inviteError.message.toLowerCase().includes("schema cache")
+              ? "Staff invitations are not fully enabled on this database yet. Apply the latest Supabase migrations and reload the API schema."
+              : inviteError.message,
+        },
+        {
+          status: inviteError.code === "42501" ? 403 : inviteError.code === "PGRST202" ? 503 : 400,
+        },
       );
     const saved = invite as {
       email: string;

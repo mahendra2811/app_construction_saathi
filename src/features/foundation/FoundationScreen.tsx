@@ -19,6 +19,7 @@ import { useAds } from "../ads/AdsProvider";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
 import { StaffIdentityFields } from "../company-admin/StaffIdentityFields";
 import { PendingInvitationList, usePendingCompanyInvites } from "./PendingInvitations";
+import { InviteHelp } from "./InviteHelp";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
 import { Money } from "../money/Money";
@@ -31,7 +32,7 @@ import { Profile } from "./Profile";
 import { WorkspaceHome, type HomeAction, type HomeData } from "../home/WorkspaceHome";
 import { Onboarding } from "../home/Onboarding";
 import { roleLabels, type Role, type Workspace } from "./choices";
-import { Choices } from "@/src/ui/workflowFields";
+import { Choices, SiteField } from "@/src/ui/workflowFields";
 
 type Mode =
   | "welcome"
@@ -244,6 +245,7 @@ export function FoundationScreen() {
   const [newTemporaryPassword, setNewTemporaryPassword] = useState("");
   const [confirmTemporaryPassword, setConfirmTemporaryPassword] = useState("");
   const [ownerConfirmsTemporaryAccess, setOwnerConfirmsTemporaryAccess] = useState(false);
+  const [showTemporaryAccess, setShowTemporaryAccess] = useState(false);
   const [confirmRevokeInvite, setConfirmRevokeInvite] = useState<string>();
   const [invite, setInvite] = useState<string>();
   const [activityLink, setActivityLink] = useState<ActivityLink>();
@@ -398,11 +400,25 @@ export function FoundationScreen() {
       return result.data as Site[];
     },
   });
+  useEffect(() => {
+    if (sites.data?.length !== 1) return;
+    const onlySite = sites.data[0]!.id;
+    setStaffWorkSite((current) => current ?? onlySite);
+    if (staffRole !== "accountant") setStaffSite((current) => current ?? onlySite);
+  }, [sites.data, staffRole]);
   const outgoingInvites = useQuery({
     queryKey: ["outgoing-company-invites", user, selection],
     enabled: Boolean(chosen?.role === "owner" && mode === "invite"),
-    queryFn: ({ signal }) =>
-      queryRpc<OutgoingInvite[]>("company_outgoing_invites", { p_grant: selection }, signal),
+    queryFn: async ({ signal }) => {
+      const request = db().rpc("company_outgoing_invites", { p_grant: selection });
+      const { data, error } = await (signal ? request.abortSignal(signal) : request);
+      if (error)
+        throw Object.assign(new Error(error.message), {
+          code: error.code,
+          details: error.details,
+        });
+      return data as OutgoingInvite[];
+    },
   });
 
   function changeMode(nextMode: Mode, shortcut?: HomeAction) {
@@ -431,6 +447,7 @@ export function FoundationScreen() {
       setStaffPersonId(undefined);
       setStaffOperation(Crypto.randomUUID());
       setOwnerConfirmsTemporaryAccess(false);
+      setShowTemporaryAccess(false);
     }
     changeMode(homeRoutes[action], action);
   }
@@ -1423,6 +1440,7 @@ export function FoundationScreen() {
           setStaffOperation(Crypto.randomUUID());
           setTemporaryPassword("");
           setOwnerConfirmsTemporaryAccess(false);
+          setShowTemporaryAccess(false);
           changeMode("invite");
         }}
       />,
@@ -1665,6 +1683,11 @@ export function FoundationScreen() {
     );
 
   if (mode === "invite") {
+    const outgoingInviteError = outgoingInvites.error?.message ?? "";
+    const outgoingInviteRpcMissing =
+      (outgoingInvites.error as (Error & { code?: string }) | null)?.code === "PGRST202" ||
+      outgoingInviteError.includes("company_outgoing_invites") ||
+      outgoingInviteError.toLowerCase().includes("schema cache");
     const staffEmailIssue = validEmail(staffEmail) ? undefined : "Enter a valid email address.";
     const staffNameIssue = staffName.trim().length ? undefined : "Enter the staff member’s name.";
     const staffPhoneIssue = /^\+?[0-9]{8,16}$/.test(staffPhone.replace(/[\s()-]/g, ""))
@@ -1743,7 +1766,13 @@ export function FoundationScreen() {
         p_role: staffRole,
         p_access_site: staffSite ?? null,
       });
-      if (result.error) throw new Error(result.error.message);
+      if (result.error)
+        throw new Error(
+          result.error.code === "PGRST202" ||
+            result.error.message.toLowerCase().includes("schema cache")
+            ? "Staff invitation setup is incomplete on this database. Apply the latest Supabase migrations, then retry."
+            : result.error.message,
+        );
       const data = result.data as {
         token: string;
         company_name: string;
@@ -1808,100 +1837,120 @@ export function FoundationScreen() {
           if (!busy) changeMode(inviteFromAdmin ? "admin" : "welcome");
         }}
       >
-        <StaffIdentityFields
-          name={staffName}
-          email={staffEmail}
-          phone={staffPhone}
-          skill={staffSkill}
-          errors={
-            formChecked
-              ? { name: staffNameIssue, email: staffEmailIssue, phone: staffPhoneIssue }
-              : undefined
-          }
-          onChange={(field, value) => {
-            setError("");
-            if (field === "name") setStaffName(value);
-            if (field === "email") setStaffEmail(value);
-            if (field === "phone") setStaffPhone(value);
-            if (field === "skill") setStaffSkill(value);
-          }}
-        />
-        {sites.isPending ? <Loading label="Loading company sites" /> : null}
-        {!sites.isPending && !sites.error ? (
-          <Choices
-            title="Staff work site"
-            items={(sites.data ?? []).map((item) => ({ id: item.id, name: item.name }))}
-            value={staffWorkSite ?? ""}
-            dropdown
-            error={formChecked ? workSiteIssue : undefined}
-            onChange={setStaffWorkSite}
+        <View style={{ gap: 10 }}>
+          <InviteHelp
+            title="Staff details"
+            explanation="Enter the staff member’s name, email and phone. The invitation is tied to this email, and the phone is saved on their company staff profile."
           />
-        ) : null}
-        <Choices
-          title="Company role"
-          items={roleChoices}
-          value={staffRole}
-          dropdown
-          onChange={(value) => {
-            setError("");
-            setStaffRole(value as Role);
-          }}
-        />
-        {sites.isPending ? <Loading label="Loading company sites" /> : null}
-        {sites.error ? (
-          <>
-            <Copy error>{sites.error.message}</Copy>
-            <Button
-              title="Retry loading sites"
-              variant="secondary"
-              busy={sites.isFetching}
-              onPress={() => void sites.refetch()}
-            />
-          </>
-        ) : null}
-        {!sites.isPending && !sites.error && !sites.data?.length && staffRole !== "accountant" ? (
-          <Copy>Add an active site before inviting staff in this role.</Copy>
-        ) : null}
-        {!sites.isPending && siteChoices.length ? (
-          <Choices
-            title={staffRole === "accountant" ? "Site scope (optional)" : "Site"}
-            items={siteChoices}
-            value={staffSite ?? ""}
-            dropdown
-            error={formChecked ? staffSiteIssue : undefined}
-            onChange={(value) => {
+          <StaffIdentityFields
+            name={staffName}
+            email={staffEmail}
+            phone={staffPhone}
+            skill={staffSkill}
+            errors={
+              formChecked
+                ? { name: staffNameIssue, email: staffEmailIssue, phone: staffPhoneIssue }
+                : undefined
+            }
+            onChange={(field, value) => {
               setError("");
-              setStaffSite(value || undefined);
+              if (field === "name") setStaffName(value);
+              if (field === "email") setStaffEmail(value);
+              if (field === "phone") setStaffPhone(value);
+              if (field === "skill") setStaffSkill(value);
             }}
           />
-        ) : null}
-        {formChecked && staffSiteIssue && !siteChoices.length ? (
-          <Copy error>{staffSiteIssue}</Copy>
-        ) : null}
-        <Panel title="Invitation details" category="people">
+        </View>
+        <View style={{ gap: 10 }}>
+          <InviteHelp
+            title="Company access"
+            explanation="Work site records where this person belongs. Role controls what they can do. Site scope limits which site data they can access; accountants can have company-wide access."
+          />
+          {sites.isPending ? <Loading label="Loading company sites" /> : null}
+          {!sites.isPending && !sites.error ? (
+            <SiteField
+              items={(sites.data ?? []).map((item) => ({ id: item.id, name: item.name }))}
+              value={staffWorkSite}
+              onChange={setStaffWorkSite}
+              error={formChecked ? workSiteIssue : undefined}
+            />
+          ) : null}
+          <Choices
+            title="Company role"
+            items={roleChoices}
+            value={staffRole}
+            dropdown
+            onChange={(value) => {
+              setError("");
+              setStaffRole(value as Role);
+              if (value === "accountant") setStaffSite(undefined);
+            }}
+          />
+          {sites.error ? (
+            <>
+              <Copy error>Could not load company sites. Please try again.</Copy>
+              <Button
+                title="Retry loading sites"
+                variant="secondary"
+                busy={sites.isFetching}
+                onPress={() => void sites.refetch()}
+              />
+            </>
+          ) : null}
+          {!sites.isPending && !sites.error && !sites.data?.length && staffRole !== "accountant" ? (
+            <Copy>Add an active site before inviting staff in this role.</Copy>
+          ) : null}
+          {!sites.isPending && siteChoices.length ? (
+            staffRole !== "accountant" && sites.data?.length === 1 ? (
+              <SiteField
+                items={siteChoices}
+                value={staffSite}
+                error={formChecked ? staffSiteIssue : undefined}
+                onChange={setStaffSite}
+              />
+            ) : (
+              <Choices
+                title={staffRole === "accountant" ? "Site scope (optional)" : "Site"}
+                items={siteChoices}
+                value={staffSite ?? ""}
+                dropdown
+                error={formChecked ? staffSiteIssue : undefined}
+                onChange={(value) => {
+                  setError("");
+                  setStaffSite(value || undefined);
+                }}
+              />
+            )
+          ) : null}
+          {formChecked && staffSiteIssue && !siteChoices.length ? (
+            <Copy error>{staffSiteIssue}</Copy>
+          ) : null}
+        </View>
+        <View style={{ gap: 8 }}>
+          <Copy>Invitation preview</Copy>
           <Copy>
-            {staffEmail.trim() || "The invited email address"} will be invited to join{" "}
-            {chosen.company_name} on Construction Saathi.
+            {staffEmail.trim() || "Staff email"} · {chosen.company_name}
           </Copy>
           <Copy>
-            Role: {roleLabels[staffRole]} · Site: {selectedSiteName ?? "Choose a site"}
+            {roleLabels[staffRole]} · {selectedSiteName ?? "Choose a site"}
           </Copy>
+        </View>
+        <View style={{ gap: 8 }}>
           <Copy>
-            The invitee must sign in with this email, verify it, and accept the invitation before
-            company access is added.
+            Invitations sent
+            {outgoingInvites.data?.length ? ` · ${outgoingInvites.data.length}` : ""}
           </Copy>
-        </Panel>
-        <Panel
-          title={`Invitations sent${outgoingInvites.data?.length ? ` · ${outgoingInvites.data.length}` : ""}`}
-          category="people"
-        >
           {outgoingInvites.isPending ? <Loading label="Loading sent invitations" /> : null}
           {outgoingInvites.error ? (
             <>
-              <Copy error>{outgoingInvites.error.message}</Copy>
+              <Copy>
+                {outgoingInviteRpcMissing
+                  ? "Sent-invitation history needs a database update. You can still send invitations."
+                  : "Couldn’t load invitation history. You can still send invitations."}
+              </Copy>
               <Button
-                title="Retry"
-                variant="secondary"
+                title="Retry list"
+                variant="text"
                 busy={outgoingInvites.isFetching}
                 onPress={() => void outgoingInvites.refetch()}
               />
@@ -1914,7 +1963,7 @@ export function FoundationScreen() {
             const expired = new Date(pendingInvite.expires_at).getTime() <= Date.now();
             const confirming = confirmRevokeInvite === pendingInvite.id;
             return (
-              <Panel key={pendingInvite.id}>
+              <View key={pendingInvite.id} style={{ gap: 8, paddingVertical: 8 }}>
                 <RecordRow
                   title={pendingInvite.email}
                   subtitle={[
@@ -1981,83 +2030,101 @@ export function FoundationScreen() {
                     onPress={() => setConfirmRevokeInvite(undefined)}
                   />
                 ) : null}
-              </Panel>
+              </View>
             );
           })}
-        </Panel>
+        </View>
         {feedback}
-        <Button
-          title="Send email invitation"
-          disabled={busy}
-          onPress={() =>
-            submitInvitation(async () => {
-              const result = await db().functions.invoke("invite-staff", {
-                body: {
-                  ...staffPayload,
-                },
-              });
-              if (result.error) {
-                const response: unknown = result.error.context;
-                if (response instanceof Response) {
-                  const details = (await response.json()) as { message?: string };
-                  throw new Error(details.message ?? "Invitation email is unavailable.");
+        <View style={{ gap: 10 }}>
+          <InviteHelp
+            title="Choose how to invite"
+            explanation="Email sends the invitation automatically. Create and share copies a ready-to-send message. Temporary password is a fallback when email access or verification is a problem."
+          />
+          <Button
+            title="Send email invitation"
+            disabled={busy}
+            onPress={() =>
+              submitInvitation(async () => {
+                const result = await db().functions.invoke("invite-staff", {
+                  body: {
+                    ...staffPayload,
+                  },
+                });
+                if (result.error) {
+                  const response: unknown = result.error.context;
+                  if (response instanceof Response) {
+                    const details = (await response.json()) as { message?: string };
+                    throw new Error(details.message ?? "Invitation email is unavailable.");
+                  }
+                  throw new Error(
+                    "Invitation email is unavailable. Try again or use the share option.",
+                  );
                 }
-                throw new Error(
-                  "Invitation email is unavailable. Try again or use the share option.",
+                const delivery = result.data as { sent?: boolean; message?: string } | null;
+                setMessage(
+                  delivery?.sent
+                    ? "Invitation email sent."
+                    : (delivery?.message ??
+                        "Invitation saved. The invited person can accept it in the app."),
                 );
-              }
-              const delivery = result.data as { sent?: boolean; message?: string } | null;
-              setMessage(
-                delivery?.sent
-                  ? "Invitation email sent."
-                  : (delivery?.message ??
-                      "Invitation saved. The invited person can accept it in the app."),
-              );
-              await Promise.all([
-                cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-                cache.invalidateQueries({
-                  queryKey: ["outgoing-company-invites", user, chosen.grant_id],
-                }),
-              ]);
-              setStaffPersonId((result.data as { person_id?: string } | null)?.person_id);
-              setStaffOperation(Crypto.randomUUID());
-            })
-          }
-        />
-        <Button
-          title="Create and share invitation"
-          variant="secondary"
-          disabled={busy}
-          onPress={() =>
-            submitInvitation(async () => {
-              await copyInvitation();
-            })
-          }
-        />
-        <Button
-          title="Create temporary password"
-          variant="secondary"
-          disabled={busy || !ownerConfirmsTemporaryAccess}
-          onPress={() => submitInvitation(provisionTemporary)}
-        />
-        <Panel title="Temporary access confirmation" category="people">
-          <Copy>
-            This creates or resets the password for this email login and marks the email as
-            confirmed. Creating it replaces any earlier invitation link. The staff member must
-            change the temporary password before company data opens.
-          </Copy>
+                await Promise.all([
+                  cache.invalidateQueries({ queryKey: ["company-admin", user] }),
+                  cache.invalidateQueries({
+                    queryKey: ["outgoing-company-invites", user, chosen.grant_id],
+                  }),
+                ]);
+                setStaffPersonId((result.data as { person_id?: string } | null)?.person_id);
+                setStaffOperation(Crypto.randomUUID());
+              })
+            }
+          />
+          <Button
+            title="Copy invitation message"
+            variant="secondary"
+            disabled={busy}
+            onPress={() =>
+              submitInvitation(async () => {
+                await copyInvitation();
+              })
+            }
+          />
           <Button
             title={
-              ownerConfirmsTemporaryAccess
-                ? "Confirmed · authorized to provide access"
-                : "I’m authorized to provide access to this email"
+              showTemporaryAccess ? "Hide temporary password option" : "Use a temporary password"
             }
-            variant={ownerConfirmsTemporaryAccess ? "primary" : "secondary"}
-            onPress={() => setOwnerConfirmsTemporaryAccess(!ownerConfirmsTemporaryAccess)}
+            variant="text"
+            icon="lock-simple"
+            onPress={() => setShowTemporaryAccess((current) => !current)}
           />
-        </Panel>
+        </View>
+        {showTemporaryAccess ? (
+          <View style={{ gap: 10 }}>
+            <Copy>Temporary access confirmation</Copy>
+            <Copy>
+              This creates or resets the password for this email login and marks the email as
+              confirmed. Creating it replaces any earlier invitation link. The staff member must
+              change the temporary password before company data opens.
+            </Copy>
+            <Button
+              title={
+                ownerConfirmsTemporaryAccess
+                  ? "Confirmed · authorized to provide access"
+                  : "I’m authorized to provide access to this email"
+              }
+              variant={ownerConfirmsTemporaryAccess ? "primary" : "secondary"}
+              onPress={() => setOwnerConfirmsTemporaryAccess(!ownerConfirmsTemporaryAccess)}
+            />
+            <Button
+              title="Create temporary password"
+              variant="secondary"
+              disabled={busy || !ownerConfirmsTemporaryAccess}
+              onPress={() => submitInvitation(provisionTemporary)}
+            />
+          </View>
+        ) : null}
         {temporaryPassword ? (
-          <Panel title="Temporary password · shown once" category="people">
+          <View style={{ gap: 10 }}>
+            <Copy>Temporary password · shown once</Copy>
             <Field
               label="Temporary password"
               value={temporaryPassword}
@@ -2085,7 +2152,7 @@ export function FoundationScreen() {
               Tell the staff member to sign in with this email and password. They must set a private
               password before accessing the company. This changes the password for this email login.
             </Copy>
-          </Panel>
+          </View>
         ) : null}
       </Screen>
     );

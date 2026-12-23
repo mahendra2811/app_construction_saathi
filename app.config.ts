@@ -124,6 +124,7 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     "expo-secure-store",
+    "@react-native-community/datetimepicker",
     ["react-native-google-mobile-ads", { androidAppId: admobAndroidAppId }],
     ["expo-sqlite", { enableFTS: false, useSQLCipher: true }],
     ["expo-build-properties", { android: { usesCleartextTraffic: false } }],

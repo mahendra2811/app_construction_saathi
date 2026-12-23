@@ -13,6 +13,7 @@ import {
   BusinessDate,
   Choices,
   HistoryPeriod,
+  SiteField,
   businessDateError,
   type HistoryRange,
 } from "@/src/ui/workflowFields";
@@ -321,14 +322,16 @@ function FieldRecords({ kind, ...props }: Props & { kind: RecordKind }) {
               onChange={(target) => update({ target })}
             />
           ) : null}
-          {workspace.site_name ? (
-            <Copy>{workspace.site_name}</Copy>
-          ) : bootstrap.data?.sites.length ? (
-            <Choices
-              title="Site"
-              items={bootstrap.data.sites.map((site) => ({ id: site.id, name: site.name }))}
-              value={draft.site ?? ""}
+          {!vehicleDamage && (workspace.site_id || bootstrap.data?.sites.length) ? (
+            <SiteField
+              items={
+                bootstrap.data?.sites.length
+                  ? bootstrap.data.sites.map((site) => ({ id: site.id, name: site.name }))
+                  : [{ id: workspace.site_id!, name: workspace.site_name ?? "Assigned site" }]
+              }
+              value={draft.site}
               onChange={(site) => update({ site })}
+              error={checked && scopeIssue?.includes("site") ? scopeIssue : undefined}
             />
           ) : null}
           {vehicleDamage ? (
@@ -737,8 +740,9 @@ function Materials(props: Props) {
   const otherMaterial = selectedMaterial?.name.trim().toLowerCase() === "other";
   const remarkIssue =
     otherMaterial && !remark.trim() ? "Describe what this material is." : undefined;
-  const sourceIssue =
-    kind === "RECEIVE" && !dispatch
+  const sourceIssue = !site
+    ? "Choose a site."
+    : kind === "RECEIVE" && !dispatch
       ? "Choose an incoming dispatch."
       : !selectedMaterial
         ? "Choose a material."
@@ -768,13 +772,18 @@ function Materials(props: Props) {
       }
     >
       {!workspace.site_id && !kind && allSites.data?.sites.length ? (
-        <Choices title="Site" items={allSites.data.sites} value={site} onChange={setSite} />
+        <SiteField items={allSites.data.sites} value={site} onChange={setSite} />
       ) : null}
       {action.error ? <Copy error>{action.error}</Copy> : null}
       {history.error ? <Copy error>{history.error.message}</Copy> : null}
       {action.message ? <Copy announce>{action.message}</Copy> : null}
       {kind ? (
         <Panel category="materials">
+          {!workspace.site_id && allSites.data?.sites.length ? (
+            <SiteField items={allSites.data.sites} value={site} onChange={setSite} />
+          ) : workspace.site_id ? (
+            <Copy>Site · {workspace.site_name ?? "Assigned site"}</Copy>
+          ) : null}
           {kind === "RECEIVE" ? (
             page?.incoming.length ? (
               <Choices

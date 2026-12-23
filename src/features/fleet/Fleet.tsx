@@ -2,7 +2,7 @@ import { useFieldFocus } from "@/src/ui/useFieldFocus";
 import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import {
@@ -20,6 +20,7 @@ import {
   BusinessDate,
   Choices,
   HistoryPeriod,
+  SiteField,
   businessDateError,
   dateError,
   dateToday,
@@ -59,6 +60,17 @@ type Issue = {
   business_date: string;
   ack_note?: string;
   voided_at?: string;
+};
+type OpenFuelBatch = {
+  id: string;
+  site_id: string;
+  site_name: string;
+  business_date: string;
+  created_at: string;
+  litres: number;
+  remaining: number;
+  price_paise: string | null;
+  total_paise: string | null;
 };
 type Fill = {
   id: string;
@@ -199,6 +211,7 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
   const [tripsOpen, setTripsOpen] = useState(false);
   const [vaultOpen, setVaultOpen] = useState(false);
   const [remindersOpen, setRemindersOpen] = useState(false);
+  const [showAllStockBatches, setShowAllStockBatches] = useState(false);
   const [vehicleOpen, setVehicleOpen] = useState<Vehicle>();
   const [vehicleName, setVehicleName] = useState("");
   const [vehicleStatus, setVehicleStatus] = useState("ACTIVE");
@@ -218,6 +231,16 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
           p_from: range?.from ?? null,
           p_to: range?.to ?? null,
         },
+        signal,
+      ),
+  });
+  const openBatchesQuery = useQuery({
+    queryKey: ["fuel-open-batches", account, grant, site ?? workspace.site_id],
+    enabled: page === "fuel" && !fuelView && role !== "driver",
+    queryFn: ({ signal }) =>
+      queryRpc<OpenFuelBatch[]>(
+        "fuel_open_batches",
+        { p_grant: grant, p_site: site ?? workspace.site_id ?? null },
         signal,
       ),
   });
@@ -255,6 +278,15 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
       ),
   });
   const data = query.data;
+  useEffect(() => {
+    if (!form || form.action !== "purchase" || form.values.site || !data?.sites.length) return;
+    const defaultSite =
+      workspace.site_id ?? (data.sites.length === 1 ? data.sites[0]?.id : undefined);
+    if (defaultSite)
+      setForm((current) =>
+        current ? { ...current, values: { ...current.values, site: defaultSite } } : current,
+      );
+  }, [data?.sites, form, workspace.site_id]);
   const operator = ["owner", "site_manager", "supervisor"].includes(role);
   const managesVehicles = role === "owner" || role === "site_manager";
   const reviewer = ["owner", "site_manager", "accountant"].includes(role);
@@ -813,8 +845,8 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
             }
             setForm(undefined);
             await Promise.all(
-              ["fleet", "fleet-trips", "vehicle-detail", "money", "home"].map((area) =>
-                cache.invalidateQueries({ queryKey: [area, account] }),
+              ["fleet", "fleet-trips", "fuel-open-batches", "vehicle-detail", "money", "home"].map(
+                (area) => cache.invalidateQueries({ queryKey: [area, account] }),
               ),
             );
             return "Saved.";
@@ -894,9 +926,14 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
               {metadata(fieldsForVehicle)}
             </>
           ) : null}
-          {(action === "vehicle" || stockPurchase) && !workspace.site_id
-            ? pick("site", "Site", data.sites)
-            : null}
+          {action === "vehicle" || stockPurchase ? (
+            <SiteField
+              items={data.sites}
+              value={values.site}
+              onChange={(value) => set("site", value)}
+              error={checked ? errors.site : undefined}
+            />
+          ) : null}
           {vehiclePicker
             ? pick(
                 "vehicle",
@@ -926,7 +963,6 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
             : null}
           {hasDate ? (
             <BusinessDate
-              inputRef={fieldRef("date")}
               value={values.date ?? ""}
               today={data.businessDate}
               window={window}
@@ -1030,7 +1066,16 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
         title="Diesel and fuel"
         eyebrow={workspace.site_name ?? workspace.company_name}
         onBack={onBack}
-        refresh={queryRefresh(query)}
+        refresh={{
+          fetching: query.isFetching || openBatchesQuery.isFetching,
+          updatedAt: Math.max(query.dataUpdatedAt, openBatchesQuery.dataUpdatedAt),
+          failed: query.isError || openBatchesQuery.isError,
+          onRefresh: () =>
+            Promise.all([
+              query.refetch({ throwOnError: true, cancelRefetch: false }),
+              openBatchesQuery.refetch({ throwOnError: true, cancelRefetch: false }),
+            ]),
+        }}
       >
         {feedback}
         {query.error ? <Copy error>{query.error.message}</Copy> : null}
@@ -1044,6 +1089,48 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
         ) : null}
         {data.stock != null ? (
           <Metric label="Diesel in stock" value={data.stock + " L"} category="fuel" />
+        ) : null}
+        {role !== "driver" ? (
+          <Panel title="Remaining stock by purchase · FIFO" category="fuel">
+            <Copy>
+              Oldest diesel is issued first. Each row shows the purchase rate and litres still left.
+            </Copy>
+            {openBatchesQuery.error ? <Copy error>{openBatchesQuery.error.message}</Copy> : null}
+            {openBatchesQuery.isPending ? (
+              <Loading label="Loading remaining diesel batches" />
+            ) : null}
+            {openBatchesQuery.data?.length === 0 ? (
+              <EmptyState category="fuel" title="No diesel stock remaining" />
+            ) : null}
+            {(openBatchesQuery.data ?? [])
+              .slice(0, showAllStockBatches ? undefined : 8)
+              .map((batch) => (
+                <RecordRow
+                  key={batch.id}
+                  title={`Bought ${fleetDate(batch.business_date)}`}
+                  subtitle={`${batch.site_name} · ${batch.price_paise ? `${rupees(batch.price_paise)}/L` : "Rate unavailable"} · ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(batch.litres)} L purchased`}
+                  amount={`${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(batch.remaining)} L left`}
+                  category="fuel"
+                />
+              ))}
+            {(openBatchesQuery.data?.length ?? 0) > 8 ? (
+              <SectionLink
+                title={
+                  showAllStockBatches
+                    ? "Show fewer batches"
+                    : `Show all ${openBatchesQuery.data!.length} batches`
+                }
+                subtitle={
+                  showAllStockBatches
+                    ? "Keep the oldest purchases at the top"
+                    : `${openBatchesQuery.data!.length - 8} more purchases · oldest first`
+                }
+                category="fuel"
+                icon="list"
+                onPress={() => setShowAllStockBatches((current) => !current)}
+              />
+            ) : null}
+          </Panel>
         ) : null}
         <Panel>
           {operator ? (
