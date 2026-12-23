@@ -89,30 +89,93 @@ async function invite(inviter, grant, recipient, role, site) {
   });
 }
 
+async function inviteStaff(inviter, grant, recipient, role, accessSite, workSite = accessSite) {
+  return rpc(inviter, "save_staff_and_invite", {
+    p_grant: grant,
+    p_operation: randomUUID(),
+    p_person: {
+      name: recipient.name ?? role,
+      email: recipient.email,
+      phone: recipient.phone ?? "1234567890",
+      skill: "SKILLED",
+      siteId: workSite,
+    },
+    p_role: role,
+    p_access_site: accessSite,
+  });
+}
+
 let workerGrant;
 for (const role of ["site_manager", "accountant", "supervisor", "driver", "worker"]) {
   const user = await verifiedUser(role);
-  const sent = await invite(owner.client, grantA, user, role, role === "accountant" ? null : siteA);
+  const sent = await inviteStaff(
+    owner.client,
+    grantA,
+    user,
+    role,
+    role === "accountant" ? null : siteA,
+  );
+  await denied(outsider.client, "accept_company_invite", { p_invite: sent.id });
   await denied(outsider.client, "accept_invite", { p_token: sent.token });
   const review = await rpc(user.client, "review_invite", { p_token: sent.token });
   assert.equal(review.role, role);
-  const grant = await rpc(user.client, "accept_invite", { p_token: sent.token });
+  const [grant, replayGrant] = await Promise.all([
+    rpc(user.client, "accept_company_invite", { p_invite: sent.id }),
+    rpc(user.client, "accept_company_invite", { p_invite: sent.id }),
+  ]);
+  assert.equal(replayGrant, grant);
   assert.equal(await rpc(user.client, "accept_invite", { p_token: sent.token }), grant);
+  assert.equal(
+    sql(
+      `select count(*) from app_private.audit where action='invite.accepted' and target_id='${sent.id}'`,
+    ),
+    "1",
+  );
   assert.equal((await rpc(user.client, "workspace_home", { p_grant: grant })).role, role);
   await denied(user.client, "invite_sites", { p_grant: grant });
   if (role === "worker") workerGrant = grant;
 }
 for (const [inviter, grant, role, site] of [
   [owner.client, grantA, "worker", siteA],
-  [owner.client, grantA, "worker", anotherSiteA],
+  [owner.client, grantA, "accountant", null],
   [owner.client, grantA, "site_manager", siteA],
   [otherOwner.client, grantB, "worker", siteB],
 ]) {
-  const sent = await invite(inviter, grant, mixed, role, site);
+  const sent = await inviteStaff(
+    inviter,
+    grant,
+    mixed,
+    role,
+    role === "accountant" ? null : site,
+    grant === grantB ? siteB : siteA,
+  );
   await rpc(mixed.client, "accept_invite", { p_token: sent.token });
 }
 assert.equal((await rpc(mixed.client, "workspaces")).length, 4);
+assert.equal(
+  sql(
+    `select count(*) from app_private.people where company_id='${companyA}' and email='${mixed.email}' and active`,
+  ),
+  "1",
+);
+const differentSiteInvite = await owner.client.rpc("save_staff_and_invite", {
+  p_grant: grantA,
+  p_operation: randomUUID(),
+  p_person: {
+    name: "Mixed",
+    email: mixed.email,
+    phone: "1234567890",
+    siteId: anotherSiteA,
+  },
+  p_role: "worker",
+  p_access_site: anotherSiteA,
+});
+assert.equal(differentSiteInvite.error?.code, "22023");
 await denied(mixed.client, "workspace_home", { p_grant: workerGrant });
+await denied(mixed.client, "service_record_invite_delivery", {
+  p_invite: randomUUID(),
+  p_status: "sent",
+});
 const revoked = await invite(owner.client, grantA, outsider, "worker", siteA);
 const current = await invite(owner.client, grantA, outsider, "worker", siteA);
 await denied(outsider.client, "review_invite", { p_token: revoked.token });
@@ -205,26 +268,33 @@ console.log(
 );
 
 if (process.env.CS_TEST_INVITE_DELIVERY === "1") {
+  const deliveryPerson = await verifiedUser("delivery-recipient");
   const result = await owner.client.functions.invoke("invite-staff", {
-    body: { grant: grantA, email: outsider.email, role: "worker", site: siteA },
+    body: {
+      grant: grantA,
+      operation: randomUUID(),
+      name: "Delivery Fixture",
+      email: deliveryPerson.email,
+      phone: "1234567890",
+      skill: "SKILLED",
+      workSite: siteA,
+      role: "worker",
+      site: siteA,
+    },
   });
   if (result.error?.context instanceof Response) {
     const detail = await result.error.context.text();
     throw new Error(`Invite delivery failed: ${detail}`);
   }
   assert.ifError(result.error);
-  const inbox = new URL("/api/v1/search", mail);
-  inbox.searchParams.set("query", `to:${outsider.email}`);
-  const response = await fetch(inbox).then((item) => item.json());
-  const invite = response.messages.find((item) => item.Subject === "Join Construction Saathi");
-  assert(invite);
-  const message = await fetch(new URL(`/api/v1/message/${invite.ID}`, mail)).then((item) =>
-    item.json(),
+  assert.equal(result.data.invitationCreated, true);
+  assert.equal(result.data.delivery, "sent");
+  assert.equal(typeof result.data.token, "string");
+  assert.equal(
+    (await rpc(deliveryPerson.client, "review_invite", { p_token: result.data.token })).role,
+    "worker",
   );
-  const token = (message.Text ?? "").match(/token=([0-9a-f]{64})/)?.[1];
-  assert(token);
-  assert.equal((await rpc(outsider.client, "review_invite", { p_token: token })).role, "worker");
-  console.log("PASS: verified owner sends a staff invitation via Edge Function and Mailpit.");
+  console.log("PASS: Resend accepted the staff invitation. Inbox arrival is not asserted.");
 }
 
 export {
@@ -242,4 +312,5 @@ export {
   siteB,
   denied,
   password,
+  inviteStaff,
 };

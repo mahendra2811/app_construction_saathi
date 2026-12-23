@@ -41,3 +41,9 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 ## Handoff prompt for the new repository
 
 > Start with the master plan and its phase gates. Read the supporting docs and use the pinned TechBuilder commit as the source for web behaviors, contracts and business rules. Establish a fresh Expo React Native Android app and local Supabase backend with synthetic fixture data for six organization roles. Turn the source inventory into a feature ledger, with positive and denied test cases for launch actions. Mark optional pages as held and keep them out of launch navigation. Implement the delivery stages in order and test with signed Android builds against an isolated staging project. Preserve scoped money, assignment, inventory and media behavior as specified. Record product gaps and differing legacy rules in the ledger. Keep production data import, existing Play listing migration and release behind the prerequisites in the migration and release docs.
+
+## Current implementation handoffs
+
+- [Invite and workspace access handoff](26-invite-access-handoff.md) — root causes, local SQL evidence and required owner actions.
+- [Photo upload release flag](27-photo-upload-flag.md) — disabled-by-default control, storage behavior and operator steps.
+- [Implementation prompt](25-codex-implementation-prompt.md) — scoped implementation requirements and acceptance checks.

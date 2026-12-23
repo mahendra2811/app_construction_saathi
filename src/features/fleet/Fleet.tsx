@@ -2,7 +2,7 @@ import { useFieldFocus } from "@/src/ui/useFieldFocus";
 import { queryRefresh } from "@/src/ui/queryRefresh";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { queryRpc } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen } from "@/src/ui/primitives";
 import {
@@ -278,15 +278,6 @@ export function Fleet({ account, workspace, page, onBack, shortcut }: Props) {
       ),
   });
   const data = query.data;
-  useEffect(() => {
-    if (!form || form.action !== "purchase" || form.values.site || !data?.sites.length) return;
-    const defaultSite =
-      workspace.site_id ?? (data.sites.length === 1 ? data.sites[0]?.id : undefined);
-    if (defaultSite)
-      setForm((current) =>
-        current ? { ...current, values: { ...current.values, site: defaultSite } } : current,
-      );
-  }, [data?.sites, form, workspace.site_id]);
   const operator = ["owner", "site_manager", "supervisor"].includes(role);
   const managesVehicles = role === "owner" || role === "site_manager";
   const reviewer = ["owner", "site_manager", "accountant"].includes(role);

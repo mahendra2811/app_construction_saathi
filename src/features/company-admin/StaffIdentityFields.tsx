@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Button, Field } from "@/src/ui/primitives";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Button, Field, Icon } from "@/src/ui/primitives";
 import { colors, font } from "@/src/ui/techBuilderTheme";
 
 const skills = [
@@ -27,6 +27,8 @@ export function StaffIdentityFields({
   disabled?: boolean;
   onChange: (field: "name" | "email" | "phone" | "skill", value: string) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const oneColumn = width < 360 || fontScale > 1.3;
   return (
     <>
       <Field
@@ -57,10 +59,14 @@ export function StaffIdentityFields({
         onChangeText={(value) => onChange("phone", value)}
       />
       <View style={styles.skillGroup}>
-        <Text accessibilityRole="header" style={styles.label}>
+        <Text accessibilityRole="header" nativeID="work-skill-label" style={styles.label}>
           Work skill (optional)
         </Text>
-        <View style={styles.options}>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Work skill, optional"
+          style={[styles.options, oneColumn && styles.oneColumn]}
+        >
           {skills.map((item) => {
             const selected = skill === item.id;
             return (
@@ -68,18 +74,21 @@ export function StaffIdentityFields({
                 key={item.id}
                 accessibilityRole="radio"
                 accessibilityLabel={item.label}
-                accessibilityState={{ selected, disabled }}
+                accessibilityState={{ checked: selected, disabled }}
                 disabled={disabled}
-                onPress={() => onChange("skill", selected ? "" : item.id)}
+                onPress={() => onChange("skill", item.id)}
                 style={({ pressed }) => [
                   styles.option,
+                  { width: oneColumn ? "100%" : "48%" },
                   selected && styles.optionSelected,
                   pressed && styles.optionPressed,
                   disabled && styles.optionDisabled,
                 ]}
               >
+                {selected ? (
+                  <Icon name="check-circle" size={20} color={colors.primaryDark} />
+                ) : null}
                 <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                  {selected ? "✓  " : "○  "}
                   {item.label}
                 </Text>
               </Pressable>
@@ -103,23 +112,28 @@ const styles = StyleSheet.create({
   skillGroup: { gap: 8 },
   label: { fontFamily: font.semibold, color: colors.ink, fontSize: 15, lineHeight: 22 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  oneColumn: { flexDirection: "column" },
   option: {
-    width: "48%",
     minHeight: 56,
     justifyContent: "center",
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     backgroundColor: colors.surface,
   },
   optionSelected: {
-    borderWidth: 2,
     borderColor: colors.primaryDark,
     backgroundColor: colors.primaryTint,
   },
   optionPressed: { opacity: 0.8 },
   optionDisabled: { opacity: 0.55 },
-  optionText: { color: colors.ink, fontFamily: font.medium, fontSize: 15, lineHeight: 22 },
+  optionText: {
+    color: colors.ink,
+    fontFamily: font.medium,
+    fontSize: 16,
+    lineHeight: 24,
+    flexShrink: 1,
+  },
   optionTextSelected: { color: colors.primaryDark, fontFamily: font.bold },
 });

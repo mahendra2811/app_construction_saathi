@@ -11,6 +11,7 @@ import * as Network from "expo-network";
 import { isOffline } from "@/src/infra/connectivity";
 import { AppState } from "react-native";
 import { AdsProvider } from "@/src/features/ads/AdsProvider";
+import { UnsavedChangesProvider } from "@/src/ui/UnsavedChanges";
 
 const cache = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: false } } });
 
@@ -42,7 +43,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={cache}>
       <AdsProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <UnsavedChangesProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </UnsavedChangesProvider>
       </AdsProvider>
     </QueryClientProvider>
   );

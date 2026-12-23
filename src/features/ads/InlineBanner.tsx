@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { colors, font } from "@/src/ui/techBuilderTheme";
 import { bannerUnitId, googleMobileAdsSdk, type AdPlacement } from "./config";
@@ -8,7 +8,16 @@ export function InlineBanner({ placement }: { placement: AdPlacement }) {
   const { ready } = useAds();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const sdk = googleMobileAdsSdk();
+  const [sdk, setSdk] = useState<Awaited<ReturnType<typeof googleMobileAdsSdk>>>(null);
+  useEffect(() => {
+    let active = true;
+    void googleMobileAdsSdk().then((loadedSdk) => {
+      if (active) setSdk(loadedSdk);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   if (!sdk || !ready || failed) return null;
   const BannerAd = sdk.BannerAd;
   return (

@@ -18,12 +18,12 @@ export function AdsProvider({ children }: { children: ReactNode }) {
   const [privacyOptionsRequired, setPrivacyOptionsRequired] = useState(false);
 
   useEffect(() => {
-    const sdk = googleMobileAdsSdk();
-    if (!sdk) return;
     let active = true;
     let initializing: Promise<void> | undefined;
     const prepare = async () => {
       try {
+        const sdk = await googleMobileAdsSdk();
+        if (!sdk || !active) return;
         const consent = await sdk.AdsConsent.gatherConsent();
         if (!active || !consent.canRequestAds) return;
         setPrivacyOptionsRequired(
@@ -61,7 +61,7 @@ export function AdsProvider({ children }: { children: ReactNode }) {
       ready,
       privacyOptionsRequired,
       showPrivacyOptions: async () => {
-        const sdk = googleMobileAdsSdk();
+        const sdk = await googleMobileAdsSdk();
         if (!sdk) return;
         try {
           await sdk.AdsConsent.showPrivacyOptionsForm();

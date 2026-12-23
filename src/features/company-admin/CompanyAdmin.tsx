@@ -55,7 +55,15 @@ type Grant = {
   siteId: string | null;
   userId: string;
 };
-type Invite = { id: string; email: string; role: Role; expired: boolean; siteId: string | null };
+type Invite = {
+  id: string;
+  email: string;
+  role: Role;
+  expired: boolean;
+  siteId: string | null;
+  deliveryStatus: "unknown" | "not_sent" | "sent" | "failed";
+  deliveryAttemptedAt: string | null;
+};
 export type StaffProfileSeed = {
   id?: string;
   name?: string;
@@ -75,6 +83,7 @@ type Snapshot = {
 type Form = {
   kind: "company" | "site" | "person" | "crew" | "material" | "grant";
   values: Record<string, unknown>;
+  initialValues?: Record<string, unknown>;
 };
 
 export function CompanyAdmin({
@@ -161,7 +170,7 @@ export function CompanyAdmin({
     setChecked(false);
     setShowMore(false);
     setMemberOperation(next.kind === "person" ? Crypto.randomUUID() : undefined);
-    setForm(next);
+    setForm({ ...next, initialValues: next.values });
   }
 
   function store(kind: string, values: Record<string, unknown>) {
@@ -224,7 +233,7 @@ export function CompanyAdmin({
     const string = (key: string) => (typeof values[key] === "string" ? values[key] : "");
     const set = (key: string, value: unknown) => {
       action.resetFeedback();
-      setForm({ kind, values: { ...values, [key]: value } });
+      setForm({ kind, values: { ...values, [key]: value }, initialValues: form.initialValues });
     };
     const existingPerson =
       kind === "person" ? data.people.find((person) => person.id === values.id) : undefined;
@@ -393,6 +402,7 @@ export function CompanyAdmin({
           }[kind]
         }
         appearance="form"
+        unsaved={JSON.stringify(values) !== JSON.stringify(form.initialValues ?? values)}
         parent="Company admin"
         onBack={() => {
           if (!action.busy) {
@@ -547,6 +557,7 @@ export function CompanyAdmin({
                 action.resetFeedback();
                 setForm({
                   kind,
+                  initialValues: form.initialValues,
                   values: {
                     ...values,
                     role,
@@ -574,6 +585,7 @@ export function CompanyAdmin({
                   action.resetFeedback();
                   setForm({
                     kind,
+                    initialValues: form.initialValues,
                     values: {
                       ...values,
                       siteId: value || null,
@@ -631,6 +643,7 @@ export function CompanyAdmin({
                 onChange={(supervisorId) =>
                   setForm({
                     kind,
+                    initialValues: form.initialValues,
                     values: {
                       ...values,
                       supervisorId: supervisorId || null,
@@ -649,6 +662,7 @@ export function CompanyAdmin({
                 onChange={(selectedMembers) =>
                   setForm({
                     kind,
+                    initialValues: form.initialValues,
                     values: {
                       ...values,
                       members: selectedMembers,
@@ -883,7 +897,17 @@ export function CompanyAdmin({
                 <RecordRow
                   title={invite.email}
                   subtitle={roleLabels[invite.role]}
-                  status={invite.expired ? "Expired" : "Pending"}
+                  status={
+                    invite.expired
+                      ? "Expired"
+                      : invite.deliveryStatus === "sent"
+                        ? "Email sent"
+                        : invite.deliveryStatus === "failed"
+                          ? "Email not sent"
+                          : invite.deliveryStatus === "not_sent"
+                            ? "Not emailed · share link"
+                            : "Waiting · status unknown"
+                  }
                   category="people"
                   icon="envelope"
                 />

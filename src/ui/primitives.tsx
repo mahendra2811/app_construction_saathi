@@ -30,8 +30,11 @@ import {
 import { isOffline } from "@/src/infra/connectivity";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { categories, colors, font, type Category } from "./techBuilderTheme";
-import { glyphs, type IconName } from "./techBuilderGlyphs";
+import { type IconName } from "./techBuilderGlyphs";
+import { Icon } from "./Icon";
+import { useLeaveGuard, useUnsavedChanges } from "./UnsavedChanges";
 import { useReducedMotion } from "./useReducedMotion";
+export { Icon } from "./Icon";
 
 type Destination = { id: string; title: string; icon: IconName; onPress: () => void };
 type Navigation = {
@@ -44,33 +47,6 @@ type Navigation = {
   onSignOut: () => void;
 };
 export const WorkspaceNavigation = createContext<Navigation | null>(null);
-
-export function Icon({
-  name,
-  size = 22,
-  color = colors.secondary,
-}: {
-  name: IconName;
-  size?: number;
-  color?: string;
-}) {
-  return (
-    <Text
-      accessible={false}
-      importantForAccessibility="no"
-      allowFontScaling={false}
-      style={{
-        fontFamily: "SaathiPhosphor",
-        fontSize: size,
-        lineHeight: size + 3,
-        color,
-        includeFontPadding: false,
-      }}
-    >
-      {glyphs[name]}
-    </Text>
-  );
-}
 
 type ScreenRefresh = {
   fetching: boolean;
@@ -189,14 +165,14 @@ export function Screen<Item extends { id: string }>({
   const drawerScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [pulling, setPulling] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
-  const [discard, setDiscard] = useState<(() => void) | null>(null);
+  const { confirmLeave } = useLeaveGuard();
+  useUnsavedChanges(unsaved);
   const pullingLock = useRef(false);
   const offline = isOffline(network);
 
   function navigate(destination: () => void) {
-    if (navigationDisabled || discard) return;
-    if (unsaved) setDiscard(() => destination);
-    else destination();
+    if (navigationDisabled) return;
+    confirmLeave(destination);
   }
 
   function refreshScreen(pull = false) {
@@ -212,25 +188,20 @@ export function Screen<Item extends { id: string }>({
         setPulling(false);
       });
   }
-  const [confirmBusy, setConfirmBusy] = useState(false);
   const auth = appearance === "auth";
   const entry = appearance === "entry";
   const form = appearance === "form";
   const signOut = onSignOut ?? nav?.onSignOut;
   const back = onBack ?? (form || homeRole ? undefined : nav?.onHome);
   useEffect(() => {
-    if (!drawer && !onBack && !discard) return;
+    if (!drawer && !onBack) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (discard) setDiscard(null);
-      else if (drawer) setDrawer(false);
-      else if (!navigationDisabled && onBack) {
-        if (unsaved) setDiscard(() => onBack);
-        else onBack();
-      }
+      if (drawer) setDrawer(false);
+      else if (!navigationDisabled && onBack) confirmLeave(onBack);
       return true;
     });
     return () => listener.remove();
-  }, [discard, drawer, onBack, navigationDisabled, unsaved]);
+  }, [confirmLeave, drawer, onBack, navigationDisabled]);
   useEffect(() => {
     if (!drawer) return;
     const frame = requestAnimationFrame(() =>
@@ -306,7 +277,7 @@ export function Screen<Item extends { id: string }>({
     </View>
   );
 
-  const contentHidden = drawer || Boolean(discard);
+  const contentHidden = drawer;
   const refreshControl = refresh ? (
     <RefreshControl
       colors={[colors.primary]}
@@ -457,7 +428,6 @@ export function Screen<Item extends { id: string }>({
         </View>
       ) : null}
       <KeyboardAvoidingView
-        pointerEvents={discard ? "none" : "auto"}
         behavior="padding"
         keyboardVerticalOffset={entry ? 72 : 0}
         style={[styles.body, entry && styles.entrySurface]}
@@ -603,67 +573,6 @@ export function Screen<Item extends { id: string }>({
           </View>
         ) : null}
       </KeyboardAvoidingView>
-      {discard ? (
-        <View style={styles.dialogLayer} accessibilityViewIsModal>
-          <Pressable
-            style={styles.dialogScrim}
-            accessibilityRole="button"
-            accessibilityLabel="Keep editing and close confirmation"
-            onPress={() => setDiscard(null)}
-          />
-          <View style={styles.dialog} accessibilityRole="alert">
-            <Text accessibilityRole="header" style={styles.dialogTitle}>
-              Discard unsaved changes?
-            </Text>
-            <Text style={styles.dialogMessage}>Your edits will be lost.</Text>
-            <View style={styles.dialogActions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Keep editing"
-                accessibilityState={{ disabled: confirmBusy }}
-                disabled={confirmBusy}
-                onPress={() => setDiscard(null)}
-                style={({ pressed }) => [
-                  styles.dialogAction,
-                  styles.dialogKeep,
-                  pressed && styles.pressed,
-                  confirmBusy && styles.disabled,
-                ]}
-              >
-                <Icon name="check-circle" size={19} color={colors.primaryDark} />
-                <Text numberOfLines={1} style={styles.dialogKeepText}>
-                  Keep
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Discard changes"
-                accessibilityState={{ disabled: confirmBusy }}
-                disabled={confirmBusy}
-                onPress={() => {
-                  if (confirmBusy) return;
-                  setConfirmBusy(true);
-                  const action = discard;
-                  setDiscard(null);
-                  action();
-                  requestAnimationFrame(() => setConfirmBusy(false));
-                }}
-                style={({ pressed }) => [
-                  styles.dialogAction,
-                  styles.dialogDiscard,
-                  pressed && styles.pressed,
-                  confirmBusy && styles.disabled,
-                ]}
-              >
-                <Icon name="x" size={19} color={colors.surface} />
-                <Text numberOfLines={1} style={styles.dialogDiscardText}>
-                  Discard
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      ) : null}
     </SafeAreaView>
   );
 }
@@ -810,8 +719,9 @@ export function Loading({
       </View>
     );
   return (
-    <View style={styles.loading}>
-      <ActivityIndicator accessibilityLabel={label} color={colors.primary} />
+    <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={label}>
+      <ActivityIndicator accessible={false} color={colors.primary} />
+      <Text style={styles.loadingLabel}>{label}</Text>
     </View>
   );
 }
@@ -1012,7 +922,14 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 108, textAlignVertical: "top" },
   copy: { color: colors.secondary, fontFamily: font.regular, fontSize: 16, lineHeight: 24 },
   error: { color: colors.danger },
-  loading: { alignItems: "center", paddingVertical: 16 },
+  loading: { alignItems: "center", paddingVertical: 16, gap: 8 },
+  loadingLabel: {
+    fontFamily: font.medium,
+    fontSize: 16,
+    lineHeight: 24,
+    color: colors.secondary,
+    textAlign: "center",
+  },
   offline: {
     flexDirection: "row",
     alignItems: "center",
@@ -1115,50 +1032,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   signOutText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 22, color: colors.danger },
-  dialogLayer: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 30,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-  },
-  dialogScrim: { ...StyleSheet.absoluteFill, backgroundColor: "#10182888" },
-  dialog: {
-    width: "100%",
-    maxWidth: 420,
-    padding: 20,
-    gap: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    elevation: 12,
-  },
-  dialogTitle: { fontFamily: font.bold, fontSize: 20, lineHeight: 28, color: colors.ink },
-  dialogMessage: {
-    fontFamily: font.regular,
-    fontSize: 16,
-    lineHeight: 24,
-    color: colors.secondary,
-    marginBottom: 4,
-  },
-  dialogActions: { flexDirection: "row", gap: 8 },
-  dialogAction: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 56,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  dialogKeep: { backgroundColor: colors.surface, borderColor: colors.border },
-  dialogDiscard: { backgroundColor: colors.danger, borderColor: colors.danger },
-  dialogKeepText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.primaryDark },
-  dialogDiscardText: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.surface },
 });
 const variants = StyleSheet.create({
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },

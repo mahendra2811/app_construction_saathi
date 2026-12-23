@@ -4,6 +4,7 @@ import { NativeModules, Platform } from "react-native";
 export type AdPlacement = "home" | "insights" | "calculators";
 type GoogleMobileAdsSdk = typeof import("react-native-google-mobile-ads");
 let cachedAdsSdk: GoogleMobileAdsSdk | null | undefined;
+let loadingAdsSdk: Promise<GoogleMobileAdsSdk | null> | undefined;
 const liveBannerUnit = "ca-app-pub-6987276683420538/3153453850";
 
 function isProductionBuild() {
@@ -22,14 +23,18 @@ export function adsAllowedOnDevice() {
   return Platform.OS === "android" && Constants.appOwnership !== "expo";
 }
 
-export function googleMobileAdsSdk(): GoogleMobileAdsSdk | null {
-  if (!adsAllowedOnDevice()) return null;
-  if (cachedAdsSdk !== undefined) return cachedAdsSdk;
-  try {
-    cachedAdsSdk = require("react-native-google-mobile-ads") as GoogleMobileAdsSdk;
-  } catch {
-    // Expo Go and stale development binaries may not contain this native module.
-    cachedAdsSdk = null;
-  }
-  return cachedAdsSdk;
+export function googleMobileAdsSdk(): Promise<GoogleMobileAdsSdk | null> {
+  if (!adsAllowedOnDevice()) return Promise.resolve(null);
+  if (cachedAdsSdk !== undefined) return Promise.resolve(cachedAdsSdk);
+  loadingAdsSdk ??= import("react-native-google-mobile-ads")
+    .then((sdk) => {
+      cachedAdsSdk = sdk as GoogleMobileAdsSdk;
+      return cachedAdsSdk;
+    })
+    .catch(() => {
+      // Expo Go and stale development binaries may not contain this native module.
+      cachedAdsSdk = null;
+      return null;
+    });
+  return loadingAdsSdk;
 }

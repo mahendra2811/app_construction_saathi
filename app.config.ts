@@ -124,6 +124,14 @@ const config: ExpoConfig = {
   plugins: [
     "expo-router",
     "expo-secure-store",
+    [
+      "expo-image-picker",
+      {
+        cameraPermission: "Allow Construction Saathi to take a site evidence photo.",
+        microphonePermission: false,
+        photosPermission: "Allow Construction Saathi to select a site evidence photo.",
+      },
+    ],
     "@react-native-community/datetimepicker",
     ["react-native-google-mobile-ads", { androidAppId: admobAndroidAppId }],
     ["expo-sqlite", { enableFTS: false, useSQLCipher: true }],

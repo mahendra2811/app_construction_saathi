@@ -79,3 +79,7 @@ On December 18, 2026, `npm run release:play -- --current` built the prepared ver
 Record the final artifact SHA-256, Git revision, backend migration version, Expo build ID, package, Android version code, upload and Play signing fingerprints, physical-device results, approved Play track, listing URLs and operator. Before rollout, confirm current [Play target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878), supported ABIs and current Play advisories. Test both an update from the public TWA and a new installation before production rollout.
 
 On launch, verify a clean install and all six roles against the approved backend. Watch Play vitals and Supabase errors. If a rollout needs to stop, the operator halts it in Play Console and checks compatibility with the last delivered binary before advancing the backend or releasing a corrected build. The release is complete when the owner-approved production listing is live and those checks pass.
+
+## Staff invite function deployment gate
+
+The replacement `invite-staff` function requires `INVITE_RESEND_API_KEY`, `INVITE_FROM_EMAIL` and HTTPS `INVITE_APP_REDIRECT` ending in `/join`. Do not deploy or change hosted secrets until the owner approves. Before rollout, undeploy the unsafe hosted `provision-staff` function and review any temporary passwords it may have issued. Check compatibility for older app versions because removing the function can affect them. See [invite handoff](26-invite-access-handoff.md).
