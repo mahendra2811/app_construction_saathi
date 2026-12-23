@@ -45,5 +45,6 @@ Read the [master plan](00-MASTER-PLAN.md) for the stack, five testable stages, a
 ## Current implementation handoffs
 
 - [Invite and workspace access handoff](26-invite-access-handoff.md) — root causes, local SQL evidence and required owner actions.
+- [Staff logins with a temporary password](28-staff-temporary-logins.md) — current way to add staff, security rules and deployment order.
 - [Photo upload release flag](27-photo-upload-flag.md) — disabled-by-default control, storage behavior and operator steps.
 - [Implementation prompt](25-codex-implementation-prompt.md) — scoped implementation requirements and acceptance checks.

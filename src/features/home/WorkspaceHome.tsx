@@ -207,7 +207,7 @@ export function WorkspaceHome({
       : []),
   ];
   const create = [
-    ...(owner ? [tile("invite", "Invite staff", "people", "envelope")] : []),
+    ...(owner ? [tile("invite", "Add staff", "people", "users")] : []),
     ...(owner || manager ? [tile("admin", "Company admin", "people")] : []),
     tile("complaint", "Complaints", "complaints", undefined, home.openComplaints),
   ];
@@ -259,7 +259,7 @@ export function WorkspaceHome({
       {owner && home.siteCount === 0 ? (
         <Panel title="Set up your company" category="sites">
           <Text style={styles.setupCopy}>
-            Start by adding your first site. Then add vehicles and invite your team.
+            Start by adding your first site. Then add vehicles and add your team.
           </Text>
           <RecordRow
             title="Add your first site"
@@ -269,10 +269,10 @@ export function WorkspaceHome({
             onPress={() => onAction("site")}
           />
           <RecordRow
-            title="Invite your team"
+            title="Add your team"
             subtitle="You can do this after adding a site"
             category="people"
-            icon="envelope"
+            icon="users"
             onPress={() => onAction("invite")}
           />
         </Panel>
@@ -280,7 +280,7 @@ export function WorkspaceHome({
       {owner && (home.siteCount ?? 0) > 0 && (metrics.activeVehicles ?? 0) === 0 ? (
         <Panel title="Continue setup" category="fleet">
           <Text style={styles.setupCopy}>
-            Your first site is ready. Add vehicles so you can track fleet activity, then invite your
+            Your first site is ready. Add vehicles so you can track fleet activity, then add your
             team.
           </Text>
           <RecordRow
@@ -291,10 +291,10 @@ export function WorkspaceHome({
             onPress={() => onAction("fleet")}
           />
           <RecordRow
-            title="Invite your team"
+            title="Add your team"
             subtitle="Give staff access to the right site"
             category="people"
-            icon="envelope"
+            icon="users"
             onPress={() => onAction("invite")}
           />
         </Panel>

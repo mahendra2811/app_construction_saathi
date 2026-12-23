@@ -22,7 +22,8 @@ export function StaffIdentityFields({
   name: string;
   email: string;
   phone: string;
-  skill: string;
+  /** Omit to leave the work skill off this form. */
+  skill?: string;
   errors?: { name?: string; email?: string; phone?: string };
   disabled?: boolean;
   onChange: (field: "name" | "email" | "phone" | "skill", value: string) => void;
@@ -58,52 +59,54 @@ export function StaffIdentityFields({
         error={errors?.phone}
         onChangeText={(value) => onChange("phone", value)}
       />
-      <View style={styles.skillGroup}>
-        <Text accessibilityRole="header" nativeID="work-skill-label" style={styles.label}>
-          Work skill (optional)
-        </Text>
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel="Work skill, optional"
-          style={[styles.options, oneColumn && styles.oneColumn]}
-        >
-          {skills.map((item) => {
-            const selected = skill === item.id;
-            return (
-              <Pressable
-                key={item.id}
-                accessibilityRole="radio"
-                accessibilityLabel={item.label}
-                accessibilityState={{ checked: selected, disabled }}
-                disabled={disabled}
-                onPress={() => onChange("skill", item.id)}
-                style={({ pressed }) => [
-                  styles.option,
-                  { width: oneColumn ? "100%" : "48%" },
-                  selected && styles.optionSelected,
-                  pressed && styles.optionPressed,
-                  disabled && styles.optionDisabled,
-                ]}
-              >
-                {selected ? (
-                  <Icon name="check-circle" size={20} color={colors.primaryDark} />
-                ) : null}
-                <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+      {skill === undefined ? null : (
+        <View style={styles.skillGroup}>
+          <Text accessibilityRole="header" nativeID="work-skill-label" style={styles.label}>
+            Work skill (optional)
+          </Text>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Work skill, optional"
+            style={[styles.options, oneColumn && styles.oneColumn]}
+          >
+            {skills.map((item) => {
+              const selected = skill === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="radio"
+                  accessibilityLabel={item.label}
+                  accessibilityState={{ checked: selected, disabled }}
+                  disabled={disabled}
+                  onPress={() => onChange("skill", item.id)}
+                  style={({ pressed }) => [
+                    styles.option,
+                    { width: oneColumn ? "100%" : "48%" },
+                    selected && styles.optionSelected,
+                    pressed && styles.optionPressed,
+                    disabled && styles.optionDisabled,
+                  ]}
+                >
+                  {selected ? (
+                    <Icon name="check-circle" size={20} color={colors.primaryDark} />
+                  ) : null}
+                  <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {skill ? (
+            <Button
+              title="Clear work skill"
+              variant="text"
+              disabled={disabled}
+              onPress={() => onChange("skill", "")}
+            />
+          ) : null}
         </View>
-        {skill ? (
-          <Button
-            title="Clear work skill"
-            variant="text"
-            disabled={disabled}
-            onPress={() => onChange("skill", "")}
-          />
-        ) : null}
-      </View>
+      )}
     </>
   );
 }

@@ -17,7 +17,11 @@ type Guard = {
   setDirty: (id: string, dirty: boolean) => void;
   confirmLeave: (action: () => void) => void;
 };
-const GuardContext = createContext<Guard | null>(null);
+// The app's error screen renders outside the provider and has nothing to protect.
+const GuardContext = createContext<Guard>({
+  setDirty: () => undefined,
+  confirmLeave: (action) => action(),
+});
 
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const dirtyForms = useRef(new Set<string>());
@@ -49,9 +53,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
 }
 
 export function useLeaveGuard() {
-  const value = useContext(GuardContext);
-  if (!value) throw new Error("UnsavedChangesProvider is missing.");
-  return value;
+  return useContext(GuardContext);
 }
 
 export function useUnsavedChanges(dirty: boolean) {

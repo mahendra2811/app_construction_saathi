@@ -30,3 +30,9 @@ verify_jwt = false
 
 [functions.account-deletion]
 verify_jwt = false
+
+[functions.create-staff-login]
+verify_jwt = false
+
+[functions.complete-temporary-password-change]
+verify_jwt = false

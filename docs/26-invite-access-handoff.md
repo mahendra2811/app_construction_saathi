@@ -1,5 +1,7 @@
 # Invite and access handoff
 
+> Superseded for adding staff by [docs/28](28-staff-temporary-logins.md). Resend and the `/join` link are no longer needed for that flow.
+
 ## Root cause and fix
 
 | Finding | Root cause                                                                                | Change                                                                                                                                     |

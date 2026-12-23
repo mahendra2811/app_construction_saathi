@@ -53,6 +53,8 @@ An isolated Supabase Auth stack verified signup through company setup, email-cod
 5. **Workspace chooser and Settings switch.** Test an email with two companies, two roles within one company and multiple sites for one role. Test a single-choice account, unsupported role/site combinations, a revoked last selection and an old response arriving after a switch. Confirm headers, role tools, drafts, notifications, totals and writes follow the selected workspace only.
 6. **Review and support.** Test the public signup path, password-reset email and real production-template delivery in staging. Give Play reviewers reusable pre-verified accounts to reach all six roles and instructions to create a fresh demo company if needed. Verify that both app and public deletion request paths work end to end.
 
-## Staff invite delivery and acceptance
+## Adding staff with a temporary password
 
-Staff invitations are created transactionally with the staff record and sent through the `invite-staff` Edge Function using Resend. The person must sign in with the invited email and verify it before accepting. The invitation creates/restores only its exact company, role and site grant. The app reloads grants and asks the user to select a workspace when more than one is available. Delivery is reported separately from invitation creation; a failed send keeps the invite available for retry or link sharing. Hosted setup and owner actions are recorded in [docs/26](26-invite-access-handoff.md).
+Owner decision, 23 December 2026: adding staff does not use an emailed link. The Owner enters name, email, phone, role and site, receives a temporary password once, and sends it by WhatsApp or SMS. The person logs in, must create a new password, and lands in that company. See [docs/28](28-staff-temporary-logins.md) for the rules, tests and deployment steps.
+
+An email that already has an account never receives a password. That person logs in as usual and accepts the invitation in the app. The older `invite-staff` email function remains in the repository for released app versions but the current app does not call it.

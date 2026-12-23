@@ -2,13 +2,11 @@ import { queryRefresh } from "@/src/ui/queryRefresh";
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import * as Clipboard from "expo-clipboard";
-import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Share, StyleSheet, View } from "react-native";
-import { applicationLink, isUuid, linkPath } from "@/src/infra/appLinks";
+import { StyleSheet, View } from "react-native";
+import { isUuid, linkPath } from "@/src/infra/appLinks";
 import { migrateLegacyDraftsForAccount } from "@/src/infra/drafts";
 import { Activity } from "../notifications/Activity";
 import { Reports } from "../reports/Reports";
@@ -17,9 +15,9 @@ import { Insights } from "../insights/Insights";
 import { DeleteAccount, Support } from "../support/Support";
 import { useAds } from "../ads/AdsProvider";
 import { CompanyAdmin } from "../company-admin/CompanyAdmin";
-import { StaffIdentityFields } from "../company-admin/StaffIdentityFields";
+import { AddStaff, type StaffSeed } from "../company-admin/AddStaff";
+import { callFunction } from "@/src/infra/functions";
 import { PendingInvitationList, usePendingCompanyInvites } from "./PendingInvitations";
-import { InviteHelp } from "./InviteHelp";
 import { WorkspaceChooser } from "./WorkspaceChooser";
 import { FieldWork, type FieldKind } from "../field/FieldWork";
 import { Fleet } from "../fleet/Fleet";
@@ -28,13 +26,12 @@ import { db, queryRpc, supabase } from "@/src/infra/supabase";
 import { Button, Copy, Field, Loading, Screen, WorkspaceNavigation } from "@/src/ui/primitives";
 import { colors } from "@/src/ui/techBuilderTheme";
 import { useLeaveGuard } from "@/src/ui/UnsavedChanges";
-import { EmptyState, Panel, RecordRow, SectionLink } from "@/src/ui/techBuilderViews";
+import { Panel, SectionLink } from "@/src/ui/techBuilderViews";
 import type { IconName } from "@/src/ui/techBuilderGlyphs";
 import { Profile } from "./Profile";
 import { WorkspaceHome, type HomeAction, type HomeData } from "../home/WorkspaceHome";
 import { Onboarding } from "../home/Onboarding";
 import { roleLabels, type Role, type Workspace } from "./choices";
-import { Choices, SiteField } from "@/src/ui/workflowFields";
 
 type Mode =
   | "welcome"
@@ -61,6 +58,12 @@ type Mode =
   | "delete-account"
   | "notifications"
   | FieldKind;
+const changeOwnerIssuedPassword = (password: string) =>
+  callFunction(
+    "complete-temporary-password-change",
+    { password },
+    "Could not update your password. Check your connection and try again.",
+  );
 type Destination = { id: Mode; title: string; icon: IconName; roles?: Role[] };
 const destinationList: Destination[] = [
   { id: "welcome", title: "Home", icon: "house" },
@@ -115,7 +118,7 @@ const shortcutsByRole: Record<Role, Mode[]> = {
   worker: ["welcome", "money", "complaint", "notifications"],
 };
 type CodeFlow = "signup" | "recovery" | "email";
-type CodeSource = "signup" | "login" | "forgot" | "code-login";
+type CodeSource = "signup" | "login" | "forgot" | "code-login" | "welcome";
 const validEmail = (value: string) =>
   value.trim().length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 const validCompanyUsername = (value: string) => /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(value);
@@ -128,24 +131,7 @@ function suggestCompanyUsername(value: string) {
     .replace(/-+$/g, "");
   return suggestion.length >= 3 ? suggestion : "my-company";
 }
-type Site = { id: string; name: string };
-type OutgoingInvite = {
-  id: string;
-  email: string;
-  role: Role;
-  site_id: string | null;
-  site_name: string | null;
-  expires_at: string;
-  expired: boolean;
-  delivery_status: "unknown" | "not_sent" | "sent" | "failed";
-  delivery_attempted_at: string | null;
-  person_id: string | null;
-};
 type ActivityLink = { grant: string; notice: string };
-const inviteRoles: Role[] = ["site_manager", "accountant", "supervisor", "driver", "worker"];
-const playStoreLink =
-  (Constants.expoConfig?.extra?.playStoreLink as string | undefined) ??
-  "https://play.google.com/store/apps/details?id=com.pooniya.constructionsaathi";
 const homeRoutes: Record<HomeAction, Mode> = {
   money: "money",
   requests: "money",
@@ -218,7 +204,6 @@ export function FoundationScreen() {
   const seenUrl = useRef<string | null>(null);
   const operation = useRef<{ name: string; username: string; id: string }>(null);
   const submitting = useRef(false);
-  const [staffBaseline, setStaffBaseline] = useState("");
   const [session, setSession] = useState<Session | null>();
   const [sessionSlow, setSessionSlow] = useState(false);
   const [mode, setMode] = useState<Mode>("welcome");
@@ -236,18 +221,9 @@ export function FoundationScreen() {
     from: CodeSource;
   }>({ flow: "signup", from: "signup" });
   const [publicHelp, setPublicHelp] = useState(false);
-  const [staffEmail, setStaffEmail] = useState("");
-  const [staffName, setStaffName] = useState("");
-  const [staffPhone, setStaffPhone] = useState("");
-  const [staffSkill, setStaffSkill] = useState("");
-  const [staffRole, setStaffRole] = useState<Role>("worker");
-  const [staffSite, setStaffSite] = useState<string>();
-  const [staffWorkSite, setStaffWorkSite] = useState<string>();
-  const [staffPersonId, setStaffPersonId] = useState<string>();
-  const [staffOperation, setStaffOperation] = useState(Crypto.randomUUID());
+  const [staffSeed, setStaffSeed] = useState<StaffSeed>();
   const [newTemporaryPassword, setNewTemporaryPassword] = useState("");
   const [confirmTemporaryPassword, setConfirmTemporaryPassword] = useState("");
-  const [confirmRevokeInvite, setConfirmRevokeInvite] = useState<string>();
   const [invite, setInvite] = useState<string>();
   const [activityLink, setActivityLink] = useState<ActivityLink>();
   const [deletionReceipt, setDeletionReceipt] = useState<string>();
@@ -255,7 +231,6 @@ export function FoundationScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingInviteActionId, setPendingInviteActionId] = useState<string>();
-  const [shareInvitationText, setShareInvitationText] = useState<string>();
   const [formChecked, setFormChecked] = useState(false);
   const [forceChoice, setForceChoice] = useState(false);
 
@@ -319,6 +294,8 @@ export function FoundationScreen() {
 
   const user = session?.user.id;
   const mustChangeTemporaryPassword = session?.user.app_metadata.force_password_change === true;
+  const emailUnconfirmed = session?.user.app_metadata.email_unconfirmed === true;
+  const ownerIssuedLogin = mustChangeTemporaryPassword || emailUnconfirmed;
   const pendingInvites = usePendingCompanyInvites(user, !mustChangeTemporaryPassword);
   const storedWorkspace = useQuery({
     queryKey: ["stored-workspace", user],
@@ -408,30 +385,6 @@ export function FoundationScreen() {
       return result.data as { companyName: string; siteName: string | null; role: Role };
     },
   });
-  const sites = useQuery({
-    queryKey: ["invite-sites", user, selection],
-    enabled: Boolean(chosen?.role === "owner" && mode === "invite"),
-    queryFn: async ({ signal }) => {
-      const result = await db().rpc("invite_sites", { p_grant: selection }).abortSignal(signal);
-      if (result.error) throw new Error(result.error.message);
-      return result.data as Site[];
-    },
-  });
-  const outgoingInvites = useQuery({
-    queryKey: ["outgoing-company-invites", user, selection],
-    enabled: Boolean(chosen?.role === "owner" && mode === "invite"),
-    queryFn: async ({ signal }) => {
-      const request = db().rpc("company_outgoing_invites", { p_grant: selection });
-      const { data, error } = await (signal ? request.abortSignal(signal) : request);
-      if (error)
-        throw Object.assign(new Error(error.message), {
-          code: error.code,
-          details: error.details,
-        });
-      return data as OutgoingInvite[];
-    },
-  });
-
   function changeMode(nextMode: Mode, shortcut?: HomeAction) {
     if (nextMode === "notifications" && user) void pendingInvites.refetch();
     setHomeShortcut(shortcut);
@@ -447,16 +400,7 @@ export function FoundationScreen() {
     if (action === "site") setName("");
     if (action === "invite") {
       setInviteFromAdmin(false);
-      setStaffEmail("");
-      setStaffRole("worker");
-      setStaffSite(undefined);
-      setStaffWorkSite(undefined);
-      setStaffName("");
-      setStaffPhone("");
-      setStaffSkill("");
-      setStaffPersonId(undefined);
-      setStaffOperation(Crypto.randomUUID());
-      setStaffBaseline(JSON.stringify(["", "", "", "", "worker", undefined, undefined]));
+      setStaffSeed(undefined);
     }
     changeMode(homeRoutes[action], action);
   }
@@ -466,8 +410,14 @@ export function FoundationScreen() {
     void SecureStore.setItemAsync(tourKey, "seen").catch(() => undefined);
   }
 
-  async function sendCode(flow: CodeFlow, from: CodeSource) {
-    const address = email.trim();
+  async function confirmEmail() {
+    const address = session?.user.email;
+    if (!address) throw new Error("This account does not have a login email.");
+    setEmail(address);
+    await sendCode("recovery", "welcome", address);
+  }
+
+  async function sendCode(flow: CodeFlow, from: CodeSource, address = email.trim()) {
     const auth = db().auth;
     const result =
       flow === "signup"
@@ -677,12 +627,14 @@ export function FoundationScreen() {
           }}
         />
         <View style={authStyles.codeLinks}>
-          <Button
-            title="Change email"
-            variant="text"
-            disabled={busy}
-            onPress={() => changeMode(codeSource)}
-          />
+          {codeSource === "welcome" ? null : (
+            <Button
+              title="Change email"
+              variant="text"
+              disabled={busy}
+              onPress={() => changeMode(codeSource)}
+            />
+          )}
           <Button
             title={
               codeFlow === "recovery"
@@ -726,10 +678,15 @@ export function FoundationScreen() {
             setFormChecked(true);
             if (passwordIssue) return;
             run(async () => {
-              const update = await db().auth.updateUser({ password });
-              if (update.error) throw new Error(update.error.message);
-              const signedOut = await db().auth.signOut({ scope: "global" });
-              if (signedOut.error) throw new Error(signedOut.error.message);
+              if (ownerIssuedLogin) {
+                await changeOwnerIssuedPassword(password);
+                await db().auth.signOut({ scope: "local" });
+              } else {
+                const update = await db().auth.updateUser({ password });
+                if (update.error) throw new Error(update.error.message);
+                const signedOut = await db().auth.signOut({ scope: "global" });
+                if (signedOut.error) throw new Error(signedOut.error.message);
+              }
               cache.clear();
               setActive(undefined);
               changeMode("login");
@@ -742,16 +699,16 @@ export function FoundationScreen() {
 
   if (mustChangeTemporaryPassword && session) {
     const passwordProblem =
-      newTemporaryPassword.length < 12
-        ? "Use at least 12 characters for your new password."
+      newTemporaryPassword.length < 8
+        ? "Use at least 8 characters for your new password."
         : newTemporaryPassword !== confirmTemporaryPassword
           ? "The passwords do not match."
           : "";
     return (
-      <Screen title="Set your password" appearance="entry" navigationDisabled={busy}>
+      <Screen title="Create new password" appearance="entry" navigationDisabled={busy}>
         <Copy>
-          Your company administrator gave you a temporary password. Set a private password before
-          opening company information. This changes the password for this email login.
+          You logged in with a temporary password. Create your own password to continue. Do not
+          share it with anyone, including your company.
         </Copy>
         <Field
           label="New password"
@@ -774,14 +731,12 @@ export function FoundationScreen() {
             setFormChecked(true);
             if (passwordProblem) return;
             run(async () => {
-              const result = await db().functions.invoke("complete-temporary-password-change", {
-                body: { password: newTemporaryPassword },
-              });
-              if (result.error) throw new Error("Could not update your password. Try again.");
+              await changeOwnerIssuedPassword(newTemporaryPassword);
               const emailAddress = session.user.email;
               const passwordValue = newTemporaryPassword;
               await db().auth.signOut({ scope: "local" });
-              await new Promise((resolve) => setTimeout(resolve, 1200));
+              // The server refuses tokens from the same second as the password change.
+              await new Promise((resolve) => setTimeout(resolve, 2000));
               if (!emailAddress) throw new Error("This account does not have a login email.");
               const login = await db().auth.signInWithPassword({
                 email: emailAddress,
@@ -1258,13 +1213,10 @@ export function FoundationScreen() {
         ) : removedAccess.isPending ? (
           <Loading label="Checking previous company access" />
         ) : removedAccess.error ? (
-          <Copy error>
-            Could not confirm company access history. Try again before creating a workspace.
-          </Copy>
+          <Copy>Could not check your earlier company access.</Copy>
         ) : removedAccess.data ? (
           <Copy>
-            Your company access was removed. Ask the company Owner to restore your access or send a
-            new invitation.
+            You no longer have access to your company. Ask the company Owner to add you again.
           </Copy>
         ) : (
           <>
@@ -1276,9 +1228,18 @@ export function FoundationScreen() {
           </>
         )}
         {feedback}
-        {!pendingInvites.data?.length && removedAccess.isSuccess && !removedAccess.data ? (
+        {emailUnconfirmed ? (
+          <>
+            <Copy>
+              To join another company or create your own, confirm your email. We will send you a
+              code and ask you to set a new password.
+            </Copy>
+            <Button title="Confirm email" disabled={busy} onPress={() => run(confirmEmail)} />
+          </>
+        ) : (
           <Button
             title="Create your company"
+            variant={pendingInvites.data?.length ? "secondary" : undefined}
             disabled={busy}
             onPress={() => {
               setName("");
@@ -1288,7 +1249,7 @@ export function FoundationScreen() {
               changeMode("company-create");
             }}
           />
-        ) : null}
+        )}
       </Screen>
     );
   }
@@ -1414,28 +1375,9 @@ export function FoundationScreen() {
         account={user}
         workspace={chosen}
         onBack={() => changeMode("welcome")}
-        onInvite={(item, person) => {
+        onInvite={(seed) => {
           setInviteFromAdmin(true);
-          setStaffEmail(person?.email ?? item?.email ?? "");
-          setStaffName(person?.name ?? "");
-          setStaffPhone(person?.phone ?? "");
-          setStaffSkill(person?.skill ?? "");
-          setStaffPersonId(person?.id);
-          setStaffWorkSite(person?.siteId);
-          setStaffRole(item?.role ?? "worker");
-          setStaffSite(item?.siteId ?? undefined);
-          setStaffOperation(Crypto.randomUUID());
-          setStaffBaseline(
-            JSON.stringify([
-              person?.name ?? "",
-              person?.email ?? item?.email ?? "",
-              person?.phone ?? "",
-              person?.skill ?? "",
-              item?.role ?? "worker",
-              item?.siteId ?? undefined,
-              person?.siteId,
-            ]),
-          );
+          setStaffSeed(seed);
           changeMode("invite");
         }}
       />,
@@ -1599,6 +1541,21 @@ export function FoundationScreen() {
             icon="identification-card"
             onPress={() => changeMode("profile")}
           />
+          {emailUnconfirmed ? (
+            <>
+              <Copy>
+                Confirm your email to reset a forgotten password yourself or join another company.
+                We will send you a code and ask you to set a new password.
+              </Copy>
+              <Button
+                title="Confirm email"
+                variant="secondary"
+                icon="envelope"
+                disabled={busy}
+                onPress={() => run(confirmEmail)}
+              />
+            </>
+          ) : null}
           {["owner", "site_manager"].includes(chosen.role) ? (
             <SectionLink
               title="Company admin"
@@ -1641,6 +1598,7 @@ export function FoundationScreen() {
         title="Add first site"
         parent="Company admin"
         appearance="form"
+        unsaved={Boolean(name)}
         onBack={() => changeMode("welcome")}
       >
         <Field
@@ -1674,542 +1632,15 @@ export function FoundationScreen() {
       </Screen>
     );
 
-  if (mode === "invite") {
-    const staffSignature = JSON.stringify([
-      staffName,
-      staffEmail,
-      staffPhone,
-      staffSkill,
-      staffRole,
-      staffSite,
-      staffWorkSite,
-    ]);
-    const outgoingInviteError = outgoingInvites.error?.message ?? "";
-    const outgoingInviteRpcMissing =
-      (outgoingInvites.error as (Error & { code?: string }) | null)?.code === "PGRST202" ||
-      outgoingInviteError.includes("company_outgoing_invites") ||
-      outgoingInviteError.toLowerCase().includes("schema cache");
-    const staffEmailIssue = validEmail(staffEmail) ? undefined : "Enter a valid email address.";
-    const staffNameIssue = staffName.trim().length ? undefined : "Enter the staff member’s name.";
-    const staffPhoneIssue = /^\+?[0-9]{8,15}$/.test(staffPhone.replace(/[\s()-]/g, ""))
-      ? undefined
-      : "Enter a valid phone number.";
-    const effectiveWorkSite =
-      staffWorkSite ?? (sites.data?.length === 1 ? sites.data[0]?.id : undefined);
-    const effectiveStaffSite =
-      staffRole !== "accountant" && !staffSite && sites.data?.length === 1
-        ? sites.data[0]?.id
-        : staffSite;
-    const workSiteIssue = sites.data?.some((item) => item.id === effectiveWorkSite)
-      ? undefined
-      : "Choose the staff member’s work site.";
-    const staffSiteIssue =
-      staffRole !== "accountant" && !sites.data?.some((item) => item.id === effectiveStaffSite)
-        ? "Choose an active site for this role."
-        : undefined;
-    const roleChoices = inviteRoles.map((role) => ({ id: role, name: roleLabels[role] }));
-    const siteChoices = [
-      ...(staffRole === "accountant" ? [{ id: "", name: "Company-wide" }] : []),
-      ...(sites.data ?? []).map((item) => ({ id: item.id, name: item.name })),
-    ];
-    const selectedSiteName = effectiveStaffSite
-      ? sites.data?.find((item) => item.id === effectiveStaffSite)?.name
-      : staffRole === "accountant"
-        ? "Company-wide"
-        : "Choose a site";
-    function submitInvitation(operation: () => Promise<void>) {
-      setFormChecked(true);
-      if (
-        !staffEmailIssue &&
-        !staffSiteIssue &&
-        !staffNameIssue &&
-        !staffPhoneIssue &&
-        !workSiteIssue
-      )
-        run(operation);
-    }
-    const staffPayload = {
-      grant: chosen.grant_id,
-      operation: staffOperation,
-      company: chosen.company_id,
-      personId: staffPersonId,
-      name: staffName.trim(),
-      email: staffEmail.trim().toLowerCase(),
-      phone: staffPhone.replace(/[\s()-]/g, ""),
-      skill: staffSkill,
-      workSite: effectiveWorkSite,
-      role: staffRole,
-      site: effectiveStaffSite ?? null,
-    };
-    const makeInvitationMessage = (data: {
-      token: string;
-      company_name?: string;
-      site_name?: string | null;
-    }) => {
-      const link = applicationLink("join", { token: data.token });
-      return [
-        `You have been invited to join ${data.company_name ?? chosen.company_name} on Construction Saathi.`,
-        `Your role: ${roleLabels[staffRole]}.`,
-        `Site: ${data.site_name ?? selectedSiteName}.`,
-        `Sign in with ${staffEmail.trim().toLowerCase()} and accept the invitation to access the company.`,
-        `Install the app: ${playStoreLink}`,
-        `Invitation link: ${link}`,
-        "This invitation expires in 7 days.",
-      ].join("\n\n");
-    };
-    async function readInvitePerson(personId: string | null, inviteEmail: string) {
-      const snapshot = await queryRpc<{
-        people: {
-          id: string;
-          name: string;
-          email: string | null;
-          phone: string;
-          skill: string | null;
-          site_id: string;
-        }[];
-      }>("company_admin_snapshot", { p_grant: chosen!.grant_id });
-      return snapshot.people.find(
-        (person) => person.id === personId || person.email?.toLowerCase() === inviteEmail,
-      );
-    }
-    async function resendInvite(pendingInvite: OutgoingInvite) {
-      const person = await readInvitePerson(pendingInvite.person_id, pendingInvite.email);
-      if (!person)
-        throw new Error(
-          "Staff details are unavailable. Open the invite form to update this person.",
-        );
-      const result = await db().functions.invoke("invite-staff", {
-        body: {
-          grant: chosen!.grant_id,
-          operation: Crypto.randomUUID(),
-          personId: person.id,
-          name: person.name,
-          email: pendingInvite.email,
-          phone: person.phone,
-          skill: person.skill,
-          workSite: person.site_id,
-          role: pendingInvite.role,
-          site: pendingInvite.site_id,
-        },
-      });
-      if (result.error) throw new Error("Could not send the invitation. Try again or share it.");
-      await Promise.all([
-        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-        cache.invalidateQueries({ queryKey: ["outgoing-company-invites", user, chosen!.grant_id] }),
-      ]);
-      const resultData = result.data as { delivery?: string; message?: string };
-      if (resultData.delivery === "sent") setMessage(resultData.message ?? "Email sent.");
-      else setError(resultData.message ?? "Email not sent. Share the invitation link instead.");
-    }
-    async function shareInvite(pendingInvite: OutgoingInvite) {
-      const person = await readInvitePerson(pendingInvite.person_id, pendingInvite.email);
-      if (!person)
-        throw new Error(
-          "Staff details are unavailable. Open the invite form to update this person.",
-        );
-      const result = await db().rpc("save_staff_and_invite", {
-        p_grant: chosen!.grant_id,
-        p_operation: Crypto.randomUUID(),
-        p_person: {
-          id: person.id,
-          name: person.name,
-          email: pendingInvite.email,
-          phone: person.phone,
-          skill: person.skill,
-          siteId: person.site_id,
-        },
-        p_role: pendingInvite.role,
-        p_access_site: pendingInvite.site_id,
-      });
-      if (result.error) throw new Error(result.error.message);
-      const data = result.data as {
-        token: string;
-        company_name: string;
-        site_name: string | null;
-      };
-      const text = [
-        `You have been invited to join ${data.company_name} on Construction Saathi.`,
-        `Your role: ${roleLabels[pendingInvite.role]}.`,
-        `Site: ${data.site_name ?? "Company-wide"}.`,
-        `Sign in with ${pendingInvite.email} and accept the invitation to access the company.`,
-        `Install the app: ${playStoreLink}`,
-        `Invitation link: ${applicationLink("join", { token: data.token })}`,
-        "This invitation expires in 7 days.",
-      ].join("\n\n");
-      await Share.share({ message: text });
-      await Promise.all([
-        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-        cache.invalidateQueries({ queryKey: ["outgoing-company-invites", user, chosen!.grant_id] }),
-      ]);
-    }
-    const copyInvitation = async () => {
-      const result = await db().rpc("save_staff_and_invite", {
-        p_grant: chosen.grant_id,
-        p_operation: staffOperation,
-        p_person: {
-          id: staffPersonId,
-          name: staffName.trim(),
-          email: staffEmail.trim().toLowerCase(),
-          phone: staffPhone.replace(/[\s()-]/g, ""),
-          skill: staffSkill || null,
-          siteId: effectiveWorkSite,
-        },
-        p_role: staffRole,
-        p_access_site: effectiveStaffSite ?? null,
-      });
-      if (result.error)
-        throw new Error(
-          result.error.code === "PGRST202" ||
-            result.error.message.toLowerCase().includes("schema cache")
-            ? "Staff invitation setup is incomplete on this database. Apply the latest Supabase migrations, then retry."
-            : result.error.message,
-        );
-      const data = result.data as {
-        token: string;
-        company_name: string;
-        site_name: string | null;
-        person_id: string;
-      };
-      setStaffPersonId(data.person_id);
-      setStaffOperation(Crypto.randomUUID());
-      const text = makeInvitationMessage(data);
-      setShareInvitationText(text);
-      await Clipboard.setStringAsync(text, {
-        android: { isSensitive: true },
-      });
-      await Promise.all([
-        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-        cache.invalidateQueries({ queryKey: ["outgoing-company-invites", user, chosen.grant_id] }),
-      ]);
-      setMessage("Staff details saved. Invitation message copied.");
-    };
+  if (mode === "invite" && user)
     return (
-      <Screen
-        title="Invite staff"
-        parent="Company admin"
-        appearance="form"
-        unsaved={staffSignature !== staffBaseline}
-        refresh={queryRefresh(outgoingInvites)}
-        onBack={() => {
-          if (!busy) changeMode(inviteFromAdmin ? "admin" : "welcome");
-        }}
-      >
-        <View style={{ gap: 10 }}>
-          <InviteHelp
-            title="Staff details"
-            explanation="Enter the staff member’s name, email and phone. The invitation is tied to this email, and the phone is saved on their company staff profile."
-          />
-          <StaffIdentityFields
-            name={staffName}
-            email={staffEmail}
-            phone={staffPhone}
-            skill={staffSkill}
-            errors={
-              formChecked
-                ? { name: staffNameIssue, email: staffEmailIssue, phone: staffPhoneIssue }
-                : undefined
-            }
-            onChange={(field, value) => {
-              setError("");
-              if (field === "name") setStaffName(value);
-              if (field === "email") setStaffEmail(value);
-              if (field === "phone") setStaffPhone(value);
-              if (field === "skill") setStaffSkill(value);
-            }}
-          />
-        </View>
-        <View style={{ gap: 10 }}>
-          <InviteHelp
-            title="Company access"
-            explanation="Work site records where this person belongs. Role controls what they can do. Site scope limits which site data they can access; accountants can have company-wide access."
-          />
-          {sites.isPending ? <Loading label="Loading company sites" /> : null}
-          {!sites.isPending && !sites.error ? (
-            <SiteField
-              items={(sites.data ?? []).map((item) => ({ id: item.id, name: item.name }))}
-              value={effectiveWorkSite}
-              onChange={setStaffWorkSite}
-              error={formChecked ? workSiteIssue : undefined}
-            />
-          ) : null}
-          <Choices
-            title="Company role"
-            items={roleChoices}
-            value={staffRole}
-            dropdown
-            onChange={(value) => {
-              setError("");
-              setStaffRole(value as Role);
-              if (value === "accountant") setStaffSite(undefined);
-            }}
-          />
-          {sites.error ? (
-            <>
-              <Copy error>Could not load company sites. Please try again.</Copy>
-              <Button
-                title="Retry loading sites"
-                variant="secondary"
-                busy={sites.isFetching}
-                onPress={() => void sites.refetch()}
-              />
-            </>
-          ) : null}
-          {!sites.isPending && !sites.error && !sites.data?.length && staffRole !== "accountant" ? (
-            <Copy>Add an active site before inviting staff in this role.</Copy>
-          ) : null}
-          {!sites.isPending && siteChoices.length ? (
-            staffRole !== "accountant" && sites.data?.length === 1 ? (
-              <SiteField
-                items={siteChoices}
-                value={effectiveStaffSite}
-                error={formChecked ? staffSiteIssue : undefined}
-                onChange={setStaffSite}
-              />
-            ) : (
-              <Choices
-                title={staffRole === "accountant" ? "Site scope (optional)" : "Site"}
-                items={siteChoices}
-                value={effectiveStaffSite ?? ""}
-                dropdown
-                error={formChecked ? staffSiteIssue : undefined}
-                onChange={(value) => {
-                  setError("");
-                  setStaffSite(value || undefined);
-                }}
-              />
-            )
-          ) : null}
-          {formChecked && staffSiteIssue && !siteChoices.length ? (
-            <Copy error>{staffSiteIssue}</Copy>
-          ) : null}
-        </View>
-        <View style={{ gap: 8 }}>
-          <Copy>Invitation preview</Copy>
-          <Copy>
-            {staffEmail.trim() || "Staff email"} · {chosen.company_name}
-          </Copy>
-          <Copy>
-            {roleLabels[staffRole]} · {selectedSiteName ?? "Choose a site"}
-          </Copy>
-        </View>
-        <View style={{ gap: 8 }}>
-          <Copy>
-            Invitations sent
-            {outgoingInvites.data?.length ? ` · ${outgoingInvites.data.length}` : ""}
-          </Copy>
-          {outgoingInvites.isPending ? <Loading label="Loading sent invitations" /> : null}
-          {outgoingInvites.error ? (
-            <>
-              <Copy>
-                {outgoingInviteRpcMissing
-                  ? "Sent-invitation history needs a database update. You can still send invitations."
-                  : "Couldn’t load invitation history. You can still send invitations."}
-              </Copy>
-              <Button
-                title="Retry list"
-                variant="text"
-                busy={outgoingInvites.isFetching}
-                onPress={() => void outgoingInvites.refetch()}
-              />
-            </>
-          ) : null}
-          {outgoingInvites.isSuccess && !outgoingInvites.data.length ? (
-            <EmptyState category="people" title="No invitations sent yet" />
-          ) : null}
-          {outgoingInvites.data?.map((pendingInvite) => {
-            const expired = pendingInvite.expired;
-            const confirming = confirmRevokeInvite === pendingInvite.id;
-            return (
-              <View key={pendingInvite.id} style={{ gap: 8, paddingVertical: 8 }}>
-                <RecordRow
-                  title={pendingInvite.email}
-                  subtitle={[
-                    roleLabels[pendingInvite.role],
-                    pendingInvite.site_name ?? "Company-wide",
-                  ].join(" · ")}
-                  status={
-                    expired
-                      ? "Expired"
-                      : pendingInvite.delivery_status === "sent"
-                        ? "Email sent"
-                        : pendingInvite.delivery_status === "failed"
-                          ? "Email not sent"
-                          : pendingInvite.delivery_status === "not_sent"
-                            ? "Not emailed · share link"
-                            : "Waiting · status unknown"
-                  }
-                  category="people"
-                  icon="envelope"
-                />
-                <Copy>
-                  {expired ? "Expired" : "Expires"} ·{" "}
-                  {new Date(pendingInvite.expires_at).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </Copy>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  <Button
-                    title="Send again"
-                    variant="secondary"
-                    disabled={busy}
-                    onPress={() => run(() => resendInvite(pendingInvite))}
-                  />
-                  <Button
-                    title="Share"
-                    variant="secondary"
-                    disabled={busy}
-                    onPress={() => run(() => shareInvite(pendingInvite))}
-                  />
-                </View>
-                {confirming ? (
-                  <Copy error>
-                    {expired
-                      ? "Remove this expired invitation?"
-                      : "Revoke this invitation? The recipient will no longer be able to accept it."}
-                  </Copy>
-                ) : null}
-                <Button
-                  title={
-                    confirming
-                      ? "Confirm revoke"
-                      : expired
-                        ? "Remove invitation"
-                        : "Revoke invitation"
-                  }
-                  variant="danger"
-                  disabled={busy}
-                  onPress={() => {
-                    if (!confirming) {
-                      setConfirmRevokeInvite(pendingInvite.id);
-                      return;
-                    }
-                    run(async () => {
-                      const result = await db().rpc("company_admin_save", {
-                        p_grant: chosen.grant_id,
-                        p_action: "revoke_invite",
-                        p_data: { id: pendingInvite.id },
-                      });
-                      if (result.error) throw new Error(result.error.message);
-                      await Promise.all([
-                        cache.invalidateQueries({
-                          queryKey: ["outgoing-company-invites", user, chosen.grant_id],
-                        }),
-                        cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-                      ]);
-                      setConfirmRevokeInvite(undefined);
-                      setMessage("Invitation revoked.");
-                    });
-                  }}
-                />
-                {confirming ? (
-                  <Button
-                    title="Keep invitation"
-                    variant="secondary"
-                    disabled={busy}
-                    onPress={() => setConfirmRevokeInvite(undefined)}
-                  />
-                ) : null}
-              </View>
-            );
-          })}
-        </View>
-        {feedback}
-        <View style={{ gap: 10 }}>
-          <InviteHelp
-            title="Choose how to invite"
-            explanation="Email sends the invitation automatically. If delivery is unavailable, create and share a secure invitation link. The recipient must sign in with the invited email address."
-          />
-          <Button
-            title="Send email invitation"
-            disabled={busy}
-            onPress={() =>
-              submitInvitation(async () => {
-                const result = await db().functions.invoke("invite-staff", {
-                  body: {
-                    ...staffPayload,
-                  },
-                });
-                if (result.error) {
-                  const response: unknown = result.error.context;
-                  if (response instanceof Response) {
-                    const details = (await response.json()) as { message?: string };
-                    throw new Error(details.message ?? "Invitation email is unavailable.");
-                  }
-                  throw new Error(
-                    "Invitation email is unavailable. Try again or use the share option.",
-                  );
-                }
-                const delivery = result.data as {
-                  delivery?: "sent" | "failed";
-                  message?: string;
-                  token?: string;
-                } | null;
-                if (delivery?.delivery === "sent") {
-                  setMessage(delivery.message ?? "Invitation email sent.");
-                  setStaffName("");
-                  setStaffEmail("");
-                  setStaffPhone("");
-                  setStaffSkill("");
-                  setStaffRole("worker");
-                  setStaffSite(undefined);
-                  setStaffWorkSite(undefined);
-                  setStaffPersonId(undefined);
-                  setStaffBaseline(
-                    JSON.stringify(["", "", "", "", "worker", undefined, undefined]),
-                  );
-                } else {
-                  setError(
-                    delivery?.message ??
-                      "Invitation email was not sent. Try again or share the invitation link.",
-                  );
-                  if (delivery?.token) {
-                    setShareInvitationText(
-                      makeInvitationMessage({
-                        token: delivery.token,
-                        company_name: chosen.company_name,
-                        site_name: selectedSiteName,
-                      }),
-                    );
-                  }
-                }
-                await Promise.all([
-                  cache.invalidateQueries({ queryKey: ["company-admin", user] }),
-                  cache.invalidateQueries({
-                    queryKey: ["outgoing-company-invites", user, chosen.grant_id],
-                  }),
-                ]);
-                setStaffPersonId((result.data as { person_id?: string } | null)?.person_id);
-                setStaffOperation(Crypto.randomUUID());
-              })
-            }
-          />
-          <Button
-            title="Copy invitation message"
-            variant="secondary"
-            disabled={busy}
-            onPress={() =>
-              submitInvitation(async () => {
-                await copyInvitation();
-              })
-            }
-          />
-          {shareInvitationText ? (
-            <Button
-              title="Share invitation"
-              variant="secondary"
-              disabled={busy}
-              onPress={() => {
-                void Share.share({ message: shareInvitationText });
-              }}
-            />
-          ) : null}
-        </View>
-        {feedback}
-      </Screen>
+      <AddStaff
+        account={user}
+        workspace={chosen}
+        seed={staffSeed}
+        onBack={() => changeMode(inviteFromAdmin ? "admin" : "welcome")}
+      />
     );
-  }
 
   if (tour.isPending)
     return (

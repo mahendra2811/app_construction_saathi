@@ -11,6 +11,8 @@ import { FormPolicySettings } from "./FormPolicySettings";
 import { SiteContactsSettings } from "./SiteContactsSettings";
 import { FormConfigurationSettings } from "./FormConfigurationSettings";
 import { StaffIdentityFields } from "./StaffIdentityFields";
+import { requestStaffLogin, StaffLoginResult, type StaffLogin } from "./StaffLoginResult";
+import type { StaffSeed } from "./AddStaff";
 import { Choices, MultiChoices, dateError, option } from "@/src/ui/workflowFields";
 import { moneyAmountError, rupees, toPaise } from "../money/paise";
 
@@ -61,16 +63,13 @@ type Invite = {
   role: Role;
   expired: boolean;
   siteId: string | null;
-  deliveryStatus: "unknown" | "not_sent" | "sent" | "failed";
-  deliveryAttemptedAt: string | null;
 };
-export type StaffProfileSeed = {
-  id?: string;
-  name?: string;
-  email?: string | null;
-  phone?: string;
-  skill?: string | null;
-  siteId?: string;
+type ManagedLogin = {
+  user_id: string;
+  email: string;
+  name: string;
+  must_change: boolean;
+  expired: boolean;
 };
 type Snapshot = {
   company: { name: string; email: string | null; cutoff: string };
@@ -95,7 +94,7 @@ export function CompanyAdmin({
   account: string;
   workspace: Workspace;
   onBack: () => void;
-  onInvite: (invite?: Invite, person?: StaffProfileSeed) => void;
+  onInvite: (seed?: StaffSeed) => void;
 }) {
   const cache = useQueryClient();
   const action = useAction();
@@ -115,6 +114,15 @@ export function CompanyAdmin({
     queryFn: ({ signal }) =>
       queryRpc<Snapshot>("company_admin_snapshot", { p_grant: workspace.grant_id }, signal),
   });
+  // Logins this Owner may still give a new temporary password.
+  const logins = useQuery({
+    queryKey: ["staff-logins", account, workspace.grant_id],
+    enabled: isOwner && section === "accounts",
+    queryFn: ({ signal }) =>
+      queryRpc<ManagedLogin[]>("staff_logins", { p_grant: workspace.grant_id }, signal),
+  });
+  const [resetting, setResetting] = useState<ManagedLogin>();
+  const [issued, setIssued] = useState<StaffLogin>();
   const memberId = form?.kind === "person" ? form.values.id : undefined;
   const pay = useQuery({
     queryKey: ["member-pay", account, workspace.grant_id, memberId],
@@ -206,6 +214,49 @@ export function CompanyAdmin({
       return "Saved.";
     });
   }
+
+  if (issued)
+    return (
+      <StaffLoginResult
+        login={issued}
+        company={workspace.company_name}
+        onDone={() => setIssued(undefined)}
+      />
+    );
+  if (resetting)
+    return (
+      <Screen
+        title="New temporary password"
+        appearance="form"
+        parent="Company admin"
+        navigationDisabled={action.busy}
+        onBack={() => setResetting(undefined)}
+      >
+        <Copy>
+          {resetting.name} · {resetting.email}
+        </Copy>
+        <Copy>
+          Their current password will stop working. They must create a new one before they can open
+          the company again.
+        </Copy>
+        {feedback}
+        <Button
+          title="Create new password"
+          disabled={action.busy}
+          onPress={() =>
+            action.run(async () => {
+              const login = await requestStaffLogin({
+                grant: workspace.grant_id,
+                resetUser: resetting.user_id,
+              });
+              setIssued(login);
+              setResetting(undefined);
+              void cache.invalidateQueries({ queryKey: ["staff-logins", account] });
+            })
+          }
+        />
+      </Screen>
+    );
 
   if (review)
     return (
@@ -765,7 +816,7 @@ export function CompanyAdmin({
           {isOwner ? (
             <SectionLink
               title="Staff access"
-              subtitle="Invitations and workspace roles"
+              subtitle="Logins, passwords and workspace roles"
               category="people"
               icon="lock-simple"
               onPress={() => setSection("accounts")}
@@ -834,14 +885,14 @@ export function CompanyAdmin({
                 category="people"
                 status={person.active ? "Active" : "Inactive"}
                 onPress={() =>
-                  isOwner
-                    ? onInvite(undefined, {
-                        id: person.id,
+                  // Someone without a login needs one; everyone else opens for editing.
+                  isOwner && !person.user_id
+                    ? onInvite({
+                        personId: person.id,
                         name: person.name,
-                        email: person.email,
+                        email: person.email ?? undefined,
                         phone: person.phone,
-                        skill: person.skill,
-                        siteId: person.site_id,
+                        site: person.site_id,
                       })
                     : start({
                         kind: "person",
@@ -887,62 +938,93 @@ export function CompanyAdmin({
       ) : null}
       {section === "accounts" && isOwner ? (
         <>
-          <Button title="Invite staff" icon="envelope" onPress={() => onInvite()} />
-          <Panel title="Invitations">
+          <Button title="Add staff" icon="users" onPress={() => onInvite()} />
+          <Panel title="Waiting to join">
             {!data.invites.length ? (
-              <EmptyState category="people" title="No pending invitations" />
+              <EmptyState category="people" title="Nobody is waiting" />
             ) : null}
             {data.invites.map((invite) => (
               <Panel key={invite.id}>
                 <RecordRow
                   title={invite.email}
                   subtitle={roleLabels[invite.role]}
-                  status={
-                    invite.expired
-                      ? "Expired"
-                      : invite.deliveryStatus === "sent"
-                        ? "Email sent"
-                        : invite.deliveryStatus === "failed"
-                          ? "Email not sent"
-                          : invite.deliveryStatus === "not_sent"
-                            ? "Not emailed · share link"
-                            : "Waiting · status unknown"
-                  }
+                  status={invite.expired ? "Expired" : "Not joined yet"}
                   category="people"
                   icon="envelope"
                 />
                 <Button
-                  title="Resend invitation"
+                  title="Send details again"
                   variant="secondary"
                   onPress={() => {
                     const person = data.people.find(
                       (candidate) => candidate.email?.toLowerCase() === invite.email.toLowerCase(),
                     );
-                    onInvite(
-                      invite,
-                      person
-                        ? {
-                            id: person.id,
-                            name: person.name,
-                            email: person.email,
-                            phone: person.phone,
-                            skill: person.skill,
-                            siteId: person.site_id,
-                          }
-                        : undefined,
-                    );
+                    onInvite({
+                      personId: person?.id,
+                      name: person?.name,
+                      email: invite.email,
+                      phone: person?.phone,
+                      role: invite.role,
+                      site: invite.siteId ?? person?.site_id,
+                      companyWide: invite.siteId === null,
+                    });
                   }}
                 />
                 <Button
-                  title="Revoke invitation"
+                  title="Cancel access"
                   variant="secondary"
                   onPress={() =>
                     setReview({
                       action: "revoke_invite",
                       id: invite.id,
-                      title: `Revoke invitation for ${invite.email}?`,
+                      title: `Cancel access for ${invite.email}?`,
                     })
                   }
+                />
+              </Panel>
+            ))}
+          </Panel>
+          <Panel title="Passwords">
+            <Copy>
+              You can give a new temporary password until the person confirms their email. After
+              that, they use Forgot password.
+            </Copy>
+            {logins.isPending ? <Loading label="Loading staff logins" /> : null}
+            {logins.error ? (
+              <>
+                <Copy error>Could not load staff logins.</Copy>
+                <Button
+                  title="Retry"
+                  variant="secondary"
+                  busy={logins.isFetching}
+                  onPress={() => void logins.refetch()}
+                />
+              </>
+            ) : null}
+            {logins.data?.length === 0 ? (
+              <EmptyState category="people" title="No passwords to manage" />
+            ) : null}
+            {logins.data?.map((login) => (
+              <Panel key={login.user_id}>
+                <RecordRow
+                  title={login.name}
+                  subtitle={login.email}
+                  status={
+                    login.expired
+                      ? "Password expired"
+                      : login.must_change
+                        ? "Not logged in yet"
+                        : "Password set"
+                  }
+                  category="people"
+                />
+                <Button
+                  title="New temporary password"
+                  variant="secondary"
+                  onPress={() => {
+                    action.resetFeedback();
+                    setResetting(login);
+                  }}
                 />
               </Panel>
             ))}
