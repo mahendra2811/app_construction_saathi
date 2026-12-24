@@ -1,7 +1,7 @@
 {
   "name": "construction-saathi",
-  "version": "2.0.4",
-  "androidVersionCode": 9,
+  "version": "2.0.5",
+  "androidVersionCode": 10,
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -19,6 +19,7 @@
     "db:test:field": "node scripts/test-field.mjs",
     "db:test:stage3": "node scripts/test-stage3.mjs",
     "release:play": "python3 scripts/release-play.py",
+    "live:check": "node scripts/live-check.mjs",
     "release:check": "node scripts/release-preflight.mjs"
   },
   "dependencies": {
