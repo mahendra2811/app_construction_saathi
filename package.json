@@ -1,7 +1,7 @@
 {
   "name": "construction-saathi",
-  "version": "2.0.5",
-  "androidVersionCode": 10,
+  "version": "2.0.6",
+  "androidVersionCode": 11,
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
